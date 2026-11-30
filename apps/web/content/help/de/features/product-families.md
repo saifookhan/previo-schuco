@@ -159,6 +159,14 @@ sehen ihn — nicht die Unternehmen, mit denen die Familie geteilt wurde.
 
 Die Filter sind Teil der Seitenadresse: Sie können sie speichern oder teilen, und **Zurück** macht die letzte Änderung rückgängig.
 
+## Bilder
+
+Eine Familie hat drei verwaltete Bildplätze — **Generale**, **Dettaglio** und **Sezione**, sofern die Excel-Datei sie
+nicht anders benennt — und bis zu sieben weitere. Keines ist Pflicht. Auf der Seite der Familie kann man ein Bild
+hochladen, ersetzen und löschen (PNG, JPEG, WebP oder GIF, bis 5 MB) und es vergrößern. Die drei verwalteten Bilder
+werden mit der Familie im Angebot gedruckt; die anderen am Ende. **Bilder** in den Druckeinstellungen des Angebots
+schaltet das ein oder aus. Neue Angebote starten mit der Option an.
+
 ## Von Hand bearbeiten
 
 Ein Hersteller mit `catalog.edit` kann eine Familie ohne Excel aufbauen und jedes Katalogfeld auf der Seite der Familie ändern. Die Änderung bleibt auf der aktuellen Version. Eine veröffentlichte Familie lässt sich bearbeiten, außer die Umgebung ist auf Entwürfe beschränkt.
@@ -169,6 +177,6 @@ Bei **Produktlinien**: **Produktlinie hinzufügen**, und **Bearbeiten** oder **L
 
 Bei **Merkmalen**: **Merkmal hinzufügen** (es gilt für jede aktuelle Linie; das ändert man danach an jeder Linie), ein Merkmal umbenennen oder löschen (Löschen entfernt seine Optionen) und **Option hinzufügen** an einem Merkmal. Eine Option hat denselben Preis und dieselben Wirtschaftswerte wie eine Linie.
 
-**Bilder**: **Bild hochladen** (PNG, JPEG, GIF, WebP oder BMP, bis 8 MB), ein optionaler Titel und **Entfernen**. Eine von Hand angelegte Familie startet ohne Bilder.
+**Bilder** nutzen die Plätze oben. Eine von Hand angelegte Familie startet ohne Bilder, bis eines hochgeladen wird.
 
 Neue Linien und Merkmale kommen ans Ende. Jede Änderung steht in der Historie der Familie.

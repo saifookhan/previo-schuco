@@ -1,265 +1,284 @@
 'use client'
 
-import * as Dialog from '@radix-ui/react-dialog'
-import { ImagePlus, Loader2, Pencil, Trash2, X } from 'lucide-react'
+import { ImagePlus, RotateCcw, Trash2, Upload, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
-import { ConfirmDialog } from '@/components/confirm-dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { useAuth } from '@/hooks/use-auth'
 import { useRouter } from '@/i18n/navigation'
 import { showToast } from '@/lib/toast'
 import type { ProductFamilyImage } from '@/types/product-family'
 
+/** Matches the API: three managed slots, ten in total. */
+const MANAGED_SLOTS = 3
+const MAX_IMAGES = 10
+const MAX_BYTES = 5 * 1024 * 1024
+const ACCEPTED = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+const FALLBACK_TITLES = ['Generale', 'Dettaglio', 'Sezione']
+
 interface ProductFamilyImageGalleryProps {
   familyId: string
   familyName: string
   images: ProductFamilyImage[]
-  /** Server edit policy and ownership. The role is checked here too. */
-  canEdit?: boolean
+  /** Owning company (or super-admin) and the family's edit policy allows changes. */
+  canEdit: boolean
 }
 
-/** Thumbnail strip that opens a full-size lightbox. Owners can upload, retitle and remove images. */
-export const ProductFamilyImageGallery = ({ familyId, familyName, images, canEdit = false }: ProductFamilyImageGalleryProps) => {
-  const t = useTranslations('productFamilyManual')
-  const tEdit = useTranslations('productFamilyEdit')
+const slotTitle = (image: ProductFamilyImage): string =>
+  image.title?.trim() || (image.sortOrder < MANAGED_SLOTS ? FALLBACK_TITLES[image.sortOrder] ?? '' : '')
+
+/** Image slots for a product family: upload, replace, delete, and a zoomable lightbox. */
+export const ProductFamilyImageGallery = ({ familyId, familyName, images, canEdit }: ProductFamilyImageGalleryProps) => {
+  const t = useTranslations('productFamilyImages')
   const router = useRouter()
   const { user, can } = useAuth()
-  const editable = canEdit && !!user && can('catalog.edit')
-  const [openIndex, setOpenIndex] = useState<number | null>(null)
-  const [uploading, setUploading] = useState(false)
-  const [uploadOpen, setUploadOpen] = useState(false)
-  const [title, setTitle] = useState('')
-  const [file, setFile] = useState<File | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [editing, setEditing] = useState<ProductFamilyImage | null>(null)
-  const [editTitle, setEditTitle] = useState('')
-  const [savingTitle, setSavingTitle] = useState(false)
-  const [pendingDelete, setPendingDelete] = useState<ProductFamilyImage | null>(null)
-  const [deleting, setDeleting] = useState(false)
+  const editable = canEdit && Boolean(user) && can('catalog.edit')
   const inputRef = useRef<HTMLInputElement>(null)
+  const targetRef = useRef<string | 'new' | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [scale, setScale] = useState(1)
+  const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null)
+
+  const ordered = [...images].sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
+  const managed = ordered.filter((image) => image.sortOrder < MANAGED_SLOTS)
+  const extra = ordered.filter((image) => image.sortOrder >= MANAGED_SLOTS)
+  const filled = ordered.filter((image) => image.localPath)
+  // Viewers only see pictures. Editors also see the empty slots they can fill.
+  const shownManaged = editable ? managed : managed.filter((image) => image.localPath)
+  const shownExtra = editable ? extra : extra.filter((image) => image.localPath)
+  const openIndex = filled.findIndex((image) => image.id === openId)
 
   useEffect(() => {
-    if (openIndex === null) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenIndex(null)
-      else if (e.key === 'ArrowRight') setOpenIndex((i) => (i === null ? null : (i + 1) % images.length))
-      else if (e.key === 'ArrowLeft') setOpenIndex((i) => (i === null ? null : (i - 1 + images.length) % images.length))
+    setScale(1)
+    setOffset({ x: 0, y: 0 })
+  }, [openId])
+
+  useEffect(() => {
+    if (openId === null) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenId(null)
+      else if (event.key === 'ArrowRight' && filled.length > 1) {
+        setOpenId(filled[(openIndex + 1) % filled.length]?.id ?? null)
+      } else if (event.key === 'ArrowLeft' && filled.length > 1) {
+        setOpenId(filled[(openIndex - 1 + filled.length) % filled.length]?.id ?? null)
+      } else if (event.key === '+' || event.key === '=') setScale((current) => clampScale(current * 1.25))
+      else if (event.key === '-' || event.key === '_') setScale((current) => clampScale(current / 1.25))
+      else if (event.key === '0') {
+        setScale(1)
+        setOffset({ x: 0, y: 0 })
+      }
+    }
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      setScale((current) => clampScale(current * (event.deltaY < 0 ? 1.12 : 1 / 1.12)))
     }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [openIndex, images.length])
+    window.addEventListener('wheel', onWheel, { passive: false })
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('wheel', onWheel)
+    }
+  }, [openId, openIndex, filled])
 
-  if (images.length === 0 && !editable) return null
+  if (!editable && filled.length === 0) return null
 
   const imageUrl = (imageId: string) => `/api/product-families/${familyId}/images/${imageId}`
 
-  const upload = async (event: React.FormEvent) => {
-    event.preventDefault()
-    if (!file) {
-      setError(t('imageFileRequired'))
+  const chooseFile = (target: string | 'new') => {
+    targetRef.current = target
+    if (inputRef.current) inputRef.current.value = ''
+    inputRef.current?.click()
+  }
+
+  const upload = async (file: File) => {
+    const target = targetRef.current
+    if (!target) return
+    if (!ACCEPTED.has(file.type === 'image/jpg' ? 'image/jpeg' : file.type)) {
+      showToast(t('wrongType'))
       return
     }
-    const body = new FormData()
-    body.append('file', file)
-    body.append('title', title)
-    setUploading(true)
-    setError(null)
+    if (file.size > MAX_BYTES) {
+      showToast(t('tooLarge'))
+      return
+    }
+    const form = new FormData()
+    form.set('file', file)
+    if (target !== 'new') form.set('imageId', target)
+    setBusy(target)
     try {
-      const response = await fetch(`/api/product-families/${familyId}/images`, { method: 'POST', body })
+      const response = await fetch(`/api/product-families/${familyId}/images`, { method: 'POST', body: form })
       if (!response.ok) {
         const data = (await response.json().catch(() => ({}))) as { error?: string }
-        setError(data.error ? `${t('saveFailed')}: ${data.error}` : t('saveFailed'))
+        showToast(data.error ? `${t('saveFailed')}: ${data.error}` : t('saveFailed'))
         return
       }
-      showToast(t('imageSaved'))
-      setUploadOpen(false)
-      setFile(null)
-      setTitle('')
+      showToast(t('saved'))
       router.refresh()
     } catch {
-      setError(t('saveFailedUnreachable'))
+      showToast(t('saveFailed'))
     } finally {
-      setUploading(false)
+      setBusy(null)
     }
   }
 
-  const saveTitle = async (event: React.FormEvent) => {
-    event.preventDefault()
-    if (!editing) return
-    setSavingTitle(true)
-    setError(null)
+  const remove = async (imageId: string) => {
+    setBusy(imageId)
     try {
-      const response = await fetch(`/api/product-families/${familyId}/images/${editing.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: editTitle }),
-      })
+      const response = await fetch(`/api/product-families/${familyId}/images/${imageId}`, { method: 'DELETE' })
       if (!response.ok) {
         const data = (await response.json().catch(() => ({}))) as { error?: string }
-        setError(data.error ? `${t('saveFailed')}: ${data.error}` : t('saveFailed'))
+        showToast(data.error ? `${t('deleteFailed')}: ${data.error}` : t('deleteFailed'))
         return
       }
-      showToast(t('imageTitleSaved'))
-      setEditing(null)
+      if (openId === imageId) setOpenId(null)
+      showToast(t('removed'))
       router.refresh()
     } catch {
-      setError(t('saveFailedUnreachable'))
+      showToast(t('deleteFailed'))
     } finally {
-      setSavingTitle(false)
+      setBusy(null)
     }
   }
 
-  const remove = async () => {
-    if (!pendingDelete) return
-    setDeleting(true)
-    try {
-      const response = await fetch(`/api/product-families/${familyId}/images/${pendingDelete.id}`, { method: 'DELETE' })
-      if (!response.ok) {
-        showToast(t('saveFailed'))
-        return
-      }
-      showToast(t('imageRemoved'))
-      setPendingDelete(null)
-      setOpenIndex(null)
-      router.refresh()
-    } catch {
-      showToast(t('saveFailedUnreachable'))
-    } finally {
-      setDeleting(false)
-    }
+  const resetZoom = () => {
+    setScale(1)
+    setOffset({ x: 0, y: 0 })
   }
+
+  const slot = (image: ProductFamilyImage) => {
+    const title = slotTitle(image) || familyName
+    const hasFile = Boolean(image.localPath)
+    return (
+      <figure key={image.id} className="flex flex-col gap-2">
+        {hasFile ? (
+          <button type="button" onClick={() => setOpenId(image.id)} className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={imageUrl(image.id)} alt={title} className="aspect-square w-full cursor-zoom-in object-cover transition-opacity hover:opacity-90" />
+          </button>
+        ) : (
+          <div className="flex aspect-square items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 px-2 text-center text-xs text-slate-400">
+            {t('empty')}
+          </div>
+        )}
+        <figcaption className="truncate text-sm font-medium text-slate-800">{slotTitle(image) || '—'}</figcaption>
+        {editable ? (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => chooseFile(image.id)}
+              className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              {hasFile ? t('replace') : t('upload')}
+            </button>
+            {hasFile ? (
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={() => void remove(image.id)}
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-700 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {t('delete')}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </figure>
+    )
+  }
+
+  const openImage = openIndex >= 0 ? filled[openIndex] : null
 
   return (
-    <>
-      <div className="mb-6">
-        {editable ? (
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="text-sm text-slate-500">{images.length === 0 ? t('noImages') : t('imageHint')}</p>
-            <Button type="button" size="sm" variant="outline" className="gap-1" onClick={() => { setError(null); setUploadOpen(true) }}>
-              <ImagePlus className="h-3.5 w-3.5" /> {t('uploadImage')}
-            </Button>
-          </div>
-        ) : null}
-        {images.length > 0 ? (
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-            {images.map((image, index) => (
-              <div key={image.id} className="group relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={imageUrl(image.id)}
-                  alt={image.title ?? familyName}
-                  onClick={() => setOpenIndex(index)}
-                  className="aspect-square w-full cursor-zoom-in rounded-lg border border-slate-200 object-cover transition-opacity hover:opacity-90"
-                />
-                {image.title ? <p className="mt-1 truncate text-xs text-slate-600">{image.title}</p> : null}
-                {editable ? (
-                  <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                    <button
-                      type="button"
-                      className="rounded bg-white/90 p-1 text-slate-600 shadow hover:text-brand"
-                      aria-label={t('editImageTitle')}
-                      onClick={() => { setEditing(image); setEditTitle(image.title ?? ''); setError(null) }}
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded bg-white/90 p-1 text-slate-600 shadow hover:text-red-600"
-                      aria-label={t('deleteImage')}
-                      onClick={() => setPendingDelete(image)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        ) : null}
-      </div>
+    <section className="mb-6">
+      <h2 className="text-sm font-semibold text-slate-900">{t('title')}</h2>
+      <p className="mt-1 max-w-3xl text-sm text-slate-500">{t('hint')}</p>
 
-      {openIndex !== null && images[openIndex] ? (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 p-6" onClick={() => setOpenIndex(null)}>
-          <button type="button" onClick={() => setOpenIndex(null)} className="absolute right-6 top-6 rounded-full bg-white/10 p-2 text-white hover:bg-white/20" aria-label={tEdit('close')}>
-            <X className="h-5 w-5" />
-          </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={imageUrl(images[openIndex].id)}
-            alt={images[openIndex].title ?? familyName}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-full max-w-full rounded-lg object-contain"
-          />
-          {images.length > 1 ? (
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 text-xs text-white">
-              {openIndex + 1} / {images.length}
-            </div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          if (file) void upload(file)
+        }}
+      />
+
+      {shownManaged.length > 0 ? (
+        <div className="mt-4">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400">{t('managed')}</p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">{shownManaged.map(slot)}</div>
+        </div>
+      ) : null}
+
+      {shownExtra.length > 0 || editable ? (
+        <div className="mt-6">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400">{t('additional')}</p>
+          {shownExtra.length > 0 ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">{shownExtra.map(slot)}</div> : null}
+          {editable && ordered.length < MAX_IMAGES ? (
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => chooseFile('new')}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              <ImagePlus className="h-4 w-4" />
+              {t('add')}
+            </button>
           ) : null}
         </div>
       ) : null}
 
-      <Dialog.Root open={uploadOpen} onOpenChange={(next) => (!uploading ? setUploadOpen(next) : undefined)}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[60] bg-slate-950/60" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[60] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-5 shadow-xl focus:outline-none">
-            <form onSubmit={(e) => void upload(e)} className="space-y-4">
-              <Dialog.Title className="text-lg font-semibold text-slate-900">{t('uploadImage')}</Dialog.Title>
-              <p className="text-sm text-slate-500">{t('imageHint')}</p>
-              <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-              <Button type="button" variant="outline" onClick={() => inputRef.current?.click()}>
-                {file ? file.name : t('chooseImage')}
-              </Button>
-              <div className="space-y-1.5">
-                <Label htmlFor="image-title">{t('imageTitle')}</Label>
-                <Input id="image-title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
-              </div>
-              {error && uploadOpen ? <p className="text-sm text-red-600">{error}</p> : null}
-              <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" disabled={uploading} onClick={() => setUploadOpen(false)}>{tEdit('cancel')}</Button>
-                <Button type="submit" disabled={uploading} className="gap-2">
-                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                  {uploading ? tEdit('saving') : t('uploadImage')}
-                </Button>
-              </div>
-            </form>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
-
-      <Dialog.Root open={editing !== null} onOpenChange={(next) => (!next && !savingTitle ? setEditing(null) : undefined)}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[60] bg-slate-950/60" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[60] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-5 shadow-xl focus:outline-none">
-            <form onSubmit={(e) => void saveTitle(e)} className="space-y-4">
-              <Dialog.Title className="text-lg font-semibold text-slate-900">{t('editImageTitle')}</Dialog.Title>
-              <div className="space-y-1.5">
-                <Label htmlFor="image-title-edit">{t('imageTitle')}</Label>
-                <Input id="image-title-edit" value={editTitle} maxLength={200} onChange={(e) => setEditTitle(e.target.value)} />
-              </div>
-              {error && editing ? <p className="text-sm text-red-600">{error}</p> : null}
-              <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" disabled={savingTitle} onClick={() => setEditing(null)}>{tEdit('cancel')}</Button>
-                <Button type="submit" disabled={savingTitle}>{savingTitle ? tEdit('saving') : tEdit('save')}</Button>
-              </div>
-            </form>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
-
-      <ConfirmDialog
-        open={pendingDelete !== null}
-        title={t('deleteImageTitle')}
-        description={t('deleteImageDescription')}
-        confirmLabel={t('delete')}
-        cancelLabel={tEdit('cancel')}
-        busy={deleting}
-        onConfirm={() => void remove()}
-        onCancel={() => setPendingDelete(null)}
-      />
-    </>
+      {openImage ? (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 p-6" onClick={() => setOpenId(null)}>
+          <div className="absolute right-6 top-6 flex items-center gap-2">
+            <button type="button" onClick={(event) => { event.stopPropagation(); setScale((current) => clampScale(current / 1.25)) }} className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20" aria-label={t('zoomOut')}>
+              <ZoomOut className="h-5 w-5" />
+            </button>
+            <button type="button" onClick={(event) => { event.stopPropagation(); setScale((current) => clampScale(current * 1.25)) }} className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20" aria-label={t('zoomIn')}>
+              <ZoomIn className="h-5 w-5" />
+            </button>
+            <button type="button" onClick={(event) => { event.stopPropagation(); resetZoom() }} className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20" aria-label={t('zoomReset')}>
+              <RotateCcw className="h-5 w-5" />
+            </button>
+            <button type="button" onClick={() => setOpenId(null)} className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20" aria-label={t('close')}>
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imageUrl(openImage.id)}
+            alt={slotTitle(openImage) || familyName}
+            onClick={(event) => event.stopPropagation()}
+            onPointerDown={(event) => {
+              if (scale <= 1) return
+              drag.current = { x: event.clientX, y: event.clientY, ox: offset.x, oy: offset.y }
+              event.currentTarget.setPointerCapture(event.pointerId)
+            }}
+            onPointerMove={(event) => {
+              if (!drag.current) return
+              setOffset({ x: drag.current.ox + event.clientX - drag.current.x, y: drag.current.oy + event.clientY - drag.current.y })
+            }}
+            onPointerUp={() => {
+              drag.current = null
+            }}
+            style={{ transform: scale === 1 ? undefined : `translate(${offset.x}px, ${offset.y}px) scale(${scale})`, cursor: scale > 1 ? 'grab' : 'default' }}
+            className="max-h-full max-w-full rounded-lg object-contain"
+          />
+          {filled.length > 1 ? (
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 text-xs text-white">
+              {openIndex + 1} / {filled.length}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
   )
 }
+
+const clampScale = (value: number): number => Math.min(6, Math.max(1, value))

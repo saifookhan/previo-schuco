@@ -154,6 +154,14 @@ Sopra l'elenco, per la scheda aperta:
 
 I filtri fanno parte dell'indirizzo della pagina: puoi salvarlo o condividerlo, e **Indietro** annulla l'ultima modifica.
 
+## Immagini
+
+Una famiglia ha tre slot immagine gestiti — **Generale**, **Dettaglio** e **Sezione**, se il file Excel non dà altri
+nomi — e fino a sette altri. Nessuna è obbligatoria. Nella pagina della famiglia si può caricare, sostituire ed
+eliminare un'immagine (PNG, JPEG, WebP o GIF, fino a 5 MB) e ingrandirla. Le tre gestite si stampano con la famiglia
+nel preventivo; le altre alla fine. **Immagini** nelle impostazioni di stampa del preventivo le accende o le spegne.
+I preventivi nuovi nascono con l'opzione attiva.
+
 ## Modifica a mano
 
 Un produttore con `catalog.edit` può costruire una famiglia senza Excel e cambiare ogni campo del catalogo nella pagina della famiglia. La modifica resta sulla versione attuale. Una famiglia pubblicata si può modificare, salvo che l'ambiente sia impostato solo sulle bozze.
@@ -164,6 +172,6 @@ Su **Linee di prodotto**: **Aggiungi linea di prodotto**, e **Modifica** o **Eli
 
 Su **Caratteristiche**: **Aggiungi caratteristica** (vale per ogni linea attuale; si cambia poi su ogni linea), rinomina o elimina una caratteristica (eliminarla toglie le sue opzioni) e **Aggiungi opzione** su una caratteristica. Un'opzione ha lo stesso prezzo e gli stessi valori economici di una linea.
 
-**Immagini**: **Carica immagine** (PNG, JPEG, GIF, WebP o BMP, fino a 8 MB), un titolo facoltativo e **Rimuovi**. Una famiglia creata a mano parte senza immagini.
+**Immagini** usano gli slot sopra. Una famiglia creata a mano parte senza immagini finché non se ne carica una.
 
 Le linee e le caratteristiche nuove si aggiungono in fondo. Ogni modifica compare nella cronologia della famiglia.

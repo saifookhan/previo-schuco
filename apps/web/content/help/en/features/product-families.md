@@ -151,6 +151,13 @@ Above the list, for the tab you're on:
 
 Filters are part of the page address, so you can bookmark or share a filtered list, and **Back** undoes the last change.
 
+## Images
+
+A family has three managed image slots — **Generale**, **Dettaglio** and **Sezione**, unless the Excel file names them
+otherwise — and up to seven more. None are required. On the family's page you can upload, replace and delete a picture
+(PNG, JPEG, WebP or GIF, up to 5 MB) and zoom it. The three managed pictures print with the family in the preventivo;
+the others print at the end. **Images** in the quote's print settings turns that on or off. New quotes start with it on.
+
 ## Editing by hand
 
 A manufacturer with `catalog.edit` can build a family without Excel, and change every catalog field on the family page. The change stays on the current version. A published family can be edited unless the environment is set to drafts only.
@@ -161,6 +168,6 @@ On **Product lines**: **Add product line**, and **Edit** or **Delete** on each r
 
 On **Characteristics**: **Add characteristic** (it applies to every current line; change that on each line), rename or delete a characteristic (deleting removes its options), and **Add option** on a characteristic. An option has the same price and economics as a line.
 
-**Images**: **Upload image** (PNG, JPEG, GIF, WebP or BMP, up to 8 MB), an optional title, and **Remove**. A family created by hand starts with none.
+**Images** use the slots above. A family created by hand starts with none until a picture is uploaded.
 
 New lines and characteristics are added at the end. Each change is listed in the family's history.
