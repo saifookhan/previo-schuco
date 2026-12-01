@@ -428,6 +428,26 @@ export const QuoteEditor = ({ initialDetail, families, profile, initialTemplates
     }
   }
 
+  const branchVariant = async (variant: QuoteVariantRef) => {
+    if (dirty && !window.confirm(t('discardChanges'))) return
+    setActionBusy(variant.id)
+    try {
+      const response = await fetch(`/api/sales-quotes/${quote.id}/versions/${variant.id}/branch`, { method: 'POST' })
+      if (!response.ok) {
+        showToast(await errorMessage(response, t('alternativeFailed')), 'error')
+        return
+      }
+      const next = (await response.json()) as SalesQuoteDetailResponse
+      applyDetail(next)
+      setMatrixOpen(false)
+      showToast(t('alternativeCreated', { code: quoteVariantCode(next.version.version, next.version.alternative) }))
+    } catch {
+      showToast(t('alternativeFailed'), 'error')
+    } finally {
+      setActionBusy(null)
+    }
+  }
+
   const toggleFavorite = async (variant: QuoteVariantRef = version) => {
     setActionBusy(variant.id)
     try {
@@ -780,6 +800,7 @@ export const QuoteEditor = ({ initialDetail, families, profile, initialTemplates
                   selectVariant(variant.version, variant.alternative)
                 }}
                 onPromote={(variant) => void promoteVariant(variant)}
+                onBranch={(variant) => void branchVariant(variant)}
                 onToggleFavorite={(variant) => void toggleFavorite(variant)}
               />
             </Dialog.Content>

@@ -812,6 +812,50 @@ const insertPromotedVariant = async (
 }
 
 /**
+ * Copies one variant to the next alternative on the same version (V1A2 → V1A3).
+ * The cell immediately to the right is the target; a hole is not skipped.
+ * Refuses when that cell already exists.
+ */
+const insertBranchedVariant = async (
+  tx: DbLike,
+  actor: QuoteActor,
+  quoteId: string,
+  source: QuoteVersionRow,
+  document: QuoteDocument,
+  totalPrice: string,
+): Promise<number> => {
+  const targetAlternative = source.alternative + 1
+  const taken = (await listQuoteVersionRows(tx, quoteId)).some(
+    (row) => row.version === source.version && row.alternative === targetAlternative,
+  )
+  if (taken) {
+    throw new QuoteValidationError(`V${source.version}A${targetAlternative} already exists`)
+  }
+  const created = await insertQuoteVersion(tx, {
+    quoteId,
+    version: source.version,
+    alternative: targetAlternative,
+    label: source.label,
+    status: 'draft',
+    document,
+    totalPrice,
+    createdByUserId: actor.actorUserId,
+  })
+  await insertQuoteRevision(tx, {
+    quoteVersionId: created.id,
+    revision: 1,
+    document,
+    totalPrice,
+    changes: [],
+    fromVersion: source.version,
+    fromAlternative: source.alternative,
+    savedByUserId: actor.actorUserId,
+  })
+  await syncQuoteMirror(tx, quoteId)
+  return targetAlternative
+}
+
+/**
  * Saves the builder's document. `update` fixes this variant in place (drafts only). `newVersion`
  * copies only this alternative to the next version (V1A2 → V2A2) and leaves every other cell empty.
  * @throws {QuoteValidationError} no such version, a non-draft fixed in place, the next cell already exists, or an invalid document
@@ -1043,6 +1087,35 @@ export const promoteQuoteVariant = async (
     })
     const fresh = await getQuoteRow(tx, quoteId)
     return (await loadDetail(tx, ctx.effectiveCompanyId, fresh!, targetVersion, version.alternative))!
+  })
+
+/**
+ * Copies a saved variant to the next alternative on the same version. Used by the matrix:
+ * hovering a cell creates the one to its right, and hovering an empty cell copies the one
+ * to its left. The stored document is copied; unsaved editor changes are not. The copy keeps
+ * the label, starts as a draft, and is neither final nor a favorite.
+ */
+export const branchQuoteAlternative = async (
+  ctx: TenantContext,
+  actor: QuoteActor,
+  quoteId: string,
+  versionId: string,
+): Promise<SalesQuoteDetailResponse> =>
+  withTenantDb(ctx, async (tx) => {
+    const quote = await lockQuote(tx, quoteId)
+    if (!quote) throw new QuoteValidationError('Quote not found')
+    const version = await getQuoteVersionById(tx, quoteId, versionId)
+    if (!version) throw new QuoteValidationError('Version not found')
+    const document = quoteDocumentSchema.parse(version.document)
+    const targetAlternative = await insertBranchedVariant(tx, actor, quoteId, version, document, version.totalPrice)
+    await recordAuditEvent(tx, auditActor(actor), ctx.effectiveCompanyId, {
+      action: 'quote.new_alternative',
+      resourceType: 'quote',
+      resourceId: quoteId,
+      metadata: { version: version.version, alternative: targetAlternative, fromAlternative: version.alternative },
+    })
+    const fresh = await getQuoteRow(tx, quoteId)
+    return (await loadDetail(tx, ctx.effectiveCompanyId, fresh!, version.version, targetAlternative))!
   })
 
 /** Marks or clears a favorite on this variant. The final offer, and the other variants, stay as they are. */

@@ -66,9 +66,9 @@ Un preventivo è una griglia: versioni in verticale, alternative in orizzontale 
 
 - **Nuova alternativa** copia solo la cella aperta sulla prossima alternativa libera della stessa versione (`V1A2` → `V1A3`).
 - **Salva come nuova versione** copia solo quell'alternativa sulla versione successiva (`V1A2` → `V2A2`). Le altre colonne restano vuote.
-- La **matrice versioni** (nell'editor e nella riga espansa dell'elenco) mostra la griglia. Passa su una cella salvata
-  per creare quella sotto. Passa su una cella vuota, se quella sopra esiste, per copiare quel documento salvato. Le
-  modifiche non salvate dell'editor non sono incluse.
+- La **matrice versioni** (nell'editor e sotto **Crea varianti** nella riga espansa dell'elenco) mostra la griglia. Passa su una cella salvata
+  per creare quella sotto o quella a destra. Passa su una cella vuota per copiare il documento salvato da quella sopra
+  o da quella a sinistra, se esiste. Le modifiche non salvate dell'editor non sono incluse.
 - La stella blu segna questa variante come **preferita**. Se ne possono segnare più di una. Non cambia quale è finale, e una nuova versione o un duplicato nascono senza.
 - Il menu della variante imposta il nome, duplica questa variante come nuovo preventivo (solo `V1A1`), la segna **finale** (stella ambra, quella usata dalla dashboard) e imposta lo stato **bozza**, **fatturato** o **accettato** — uno qualsiasi tranne quello attuale.
   Solo una bozza si modifica sul posto. Fatturato o accettato richiedono famiglie di catalogo con prezzi validi oggi.
@@ -82,8 +82,7 @@ Un preventivo è una griglia: versioni in verticale, alternative in orizzontale 
 ## Elenco, archivio e occhiata
 
 L'elenco cerca riferimento, cliente e progetto e filtra per stato. **Archiviati** resta spento finché non lo spunti.
-Ogni riga mostra le alternative dell'ultima versione. La stella blu segna una variante preferita (se ne possono segnare più di una); la stella ambra è l'offerta finale usata dalla dashboard. **Preferiti** resta spento finché non lo spunti. Apri la riga per la matrice, **Duplica** di una variante e
-**Archivia** (amministratori di azienda e super admin). L'occhio è una sintesi di famiglie e linee. L'archivio nasconde
+Ogni riga mostra le alternative dell'ultima versione. La stella blu segna una variante preferita (se ne possono segnare più di una); la stella ambra è l'offerta finale usata dalla dashboard. **Preferiti** resta spento finché non lo spunti. Apri la riga per le cifre del preventivo: quante varianti, la versione più alta, l'offerta finale, i preferiti, e totale e ultimo aggiornamento di ogni variante. **Crea varianti** apre la matrice e **Duplica** di una variante. **Archivia** (amministratori di azienda e super admin) resta con le cifre. L'occhio è una sintesi di famiglie e linee. L'archivio nasconde
 il preventivo dall'elenco; il link diretto lo apre ancora. Lo stesso archivio vale per le famiglie di prodotto, una versione alla volta.
 
 ## Cronologia

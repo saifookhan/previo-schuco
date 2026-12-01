@@ -67,8 +67,8 @@ Ein Angebot ist ein Raster: Versionen nach unten, Alternativen nach rechts (`V1A
 
 - **Neue Alternative** kopiert nur die offene Zelle auf die nächste freie Alternative derselben Version (`V1A2` → `V1A3`).
 - **Als neue Version speichern** kopiert nur diese Alternative auf die nächste Version (`V1A2` → `V2A2`). Die anderen Spalten bleiben leer.
-- Die **Versionsmatrix** (im Editor und in der aufgeklappten Zeile der Liste) zeigt das Raster. Über einer gespeicherten Zelle
-  entsteht die darunter. Über einer leeren Zelle, wenn die darüber existiert, wird das gespeicherte Dokument nach unten kopiert.
+- Die **Versionsmatrix** (im Editor und unter **Varianten erstellen** in der aufgeklappten Zeile der Liste) zeigt das Raster. Über einer gespeicherten Zelle
+  entsteht die darunter oder die rechts daneben. Über einer leeren Zelle wird das gespeicherte Dokument von oben oder von links kopiert, wenn diese Zelle existiert.
   Ungespeicherte Änderungen im Editor sind nicht dabei.
 - Der blaue Stern markiert diese Variante als **Favorit**. Mehrere Varianten können Favoriten sein. Er ändert nicht, welche final ist, und eine neue Version oder ein Duplikat startet ohne Markierung.
 - Das Variantenmenü setzt den Namen, dupliziert diese Variante als neues Angebot (nur `V1A1`), markiert sie als **final** (gelber Stern, die das Dashboard nutzt) und setzt den Status auf **Entwurf**, **fakturiert** oder **angenommen** — jeder außer dem aktuellen.
@@ -83,8 +83,7 @@ Ein Angebot ist ein Raster: Versionen nach unten, Alternativen nach rechts (`V1A
 ## Liste, Archiv und Kurzansicht
 
 Die Liste sucht Referenz, Kunde und Projekt und filtert nach Status. **Archiviert** bleibt aus, bis es angehakt wird.
-Jede Zeile zeigt die Alternativen der letzten Version. Der blaue Stern markiert eine Favoriten-Variante (mehrere sind möglich); der gelbe Stern ist das finale Angebot, das das Dashboard nutzt. **Favoriten** bleibt aus, bis es angehakt wird. Die Zeile öffnen für die Matrix, **Duplizieren** einer Variante und
-**Archivieren** (Unternehmensadmins und Super-Admins). Das Auge ist eine kurze Übersicht von Familien und Linien. Archivieren
+Jede Zeile zeigt die Alternativen der letzten Version. Der blaue Stern markiert eine Favoriten-Variante (mehrere sind möglich); der gelbe Stern ist das finale Angebot, das das Dashboard nutzt. **Favoriten** bleibt aus, bis es angehakt wird. Die Zeile öffnen für die Zahlen des Angebots: wie viele Varianten, die höchste Version, das finale Angebot, Favoriten, und Summe und letzte Änderung jeder Variante. **Varianten erstellen** öffnet die Matrix und **Duplizieren** einer Variante. **Archivieren** (Unternehmensadmins und Super-Admins) bleibt bei den Zahlen. Das Auge ist eine kurze Übersicht von Familien und Linien. Archivieren
 blendet das Angebot aus der Liste aus; der direkte Link öffnet es weiter. Dasselbe Archiv gilt für Produktfamilien, eine Version nach der anderen.
 
 ## Verlauf

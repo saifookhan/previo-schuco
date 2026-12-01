@@ -10,9 +10,10 @@ const keyOf = (version: number, alternative: number) => `${version}:${alternativ
 
 /**
  * Versions down the side, alternatives across. A new version copies only the cell you
- * start from (V1A2 → V2A2). An empty cell is the same either way: nothing was copied there.
- * Hover a filled cell to create the one below it. Hover an empty cell, when the one above
- * exists, to copy that one down.
+ * start from (V1A2 → V2A2). A new alternative copies only that cell to the right (V1A2 → V1A3).
+ * An empty cell is the same either way: nothing was copied there.
+ * Hover a filled cell to create the one below it, or the one to its right.
+ * Hover an empty cell to copy from the cell above or the cell to the left, when that cell exists.
  */
 export const QuoteVariantMatrix = ({
   variants,
@@ -21,6 +22,7 @@ export const QuoteVariantMatrix = ({
   busyId,
   onOpen,
   onPromote,
+  onBranch,
   onToggleFavorite,
 }: {
   variants: QuoteVariantRef[]
@@ -31,6 +33,8 @@ export const QuoteVariantMatrix = ({
   onOpen: (variant: QuoteVariantRef) => void
   /** Copies this saved variant to version + 1, same alternative. */
   onPromote: (variant: QuoteVariantRef) => void
+  /** Copies this saved variant to alternative + 1, same version. */
+  onBranch: (variant: QuoteVariantRef) => void
   onToggleFavorite: (variant: QuoteVariantRef) => void
 }) => {
   const t = useTranslations('quoteEditor')
@@ -64,10 +68,14 @@ export const QuoteVariantMatrix = ({
                 const variant = byKey.get(keyOf(version, alternative))
                 const above = byKey.get(keyOf(version - 1, alternative))
                 const below = byKey.get(keyOf(version + 1, alternative))
+                const left = byKey.get(keyOf(version, alternative - 1))
+                const right = byKey.get(keyOf(version, alternative + 1))
                 const code = quoteVariantCode(version, alternative)
                 const selected = active?.version === version && active.alternative === alternative
                 if (!variant) {
-                  const canCopy = canEdit && above && !busyId
+                  const canCopyDown = Boolean(canEdit && above && !busyId)
+                  const canCopyAcross = Boolean(canEdit && left && !busyId)
+                  const canCopy = canCopyDown || canCopyAcross
                   return (
                     <td key={alternative}>
                       <div
@@ -78,20 +86,35 @@ export const QuoteVariantMatrix = ({
                       >
                         <span className={cn(canCopy && 'group-hover:opacity-0')}>{t('matrixEmpty')}</span>
                         {canCopy ? (
-                          <button
-                            type="button"
-                            disabled={busyId !== null}
-                            onClick={() => onPromote(above)}
-                            className="absolute inset-1 hidden items-center justify-center rounded-lg bg-brand px-2 text-center text-xs font-medium text-white group-hover:flex"
-                          >
-                            {busyId === above.id ? t('matrixCopying') : t('matrixCopy', { code: quoteVariantCode(version - 1, alternative), next: code })}
-                          </button>
+                          <div className="absolute inset-1 hidden flex-col justify-center gap-1 group-hover:flex">
+                            {canCopyDown ? (
+                              <button
+                                type="button"
+                                disabled={busyId !== null}
+                                onClick={() => onPromote(above!)}
+                                className="flex flex-1 items-center justify-center rounded-lg bg-brand px-2 text-center text-xs font-medium text-white"
+                              >
+                                {busyId === above!.id ? t('matrixCopying') : t('matrixCopy', { code: quoteVariantCode(version - 1, alternative), next: code })}
+                              </button>
+                            ) : null}
+                            {canCopyAcross ? (
+                              <button
+                                type="button"
+                                disabled={busyId !== null}
+                                onClick={() => onBranch(left!)}
+                                className="flex flex-1 items-center justify-center rounded-lg bg-brand px-2 text-center text-xs font-medium text-white"
+                              >
+                                {busyId === left!.id ? t('matrixCopying') : t('matrixCopy', { code: quoteVariantCode(version, alternative - 1), next: code })}
+                              </button>
+                            ) : null}
+                          </div>
                         ) : null}
                       </div>
                     </td>
                   )
                 }
                 const canPromote = canEdit && !below
+                const canBranch = canEdit && !right
                 return (
                   <td key={alternative}>
                     <div
@@ -127,15 +150,29 @@ export const QuoteVariantMatrix = ({
                       ) : variant.isFavorite ? (
                         <Star className="absolute right-1.5 top-1.5 h-3.5 w-3.5 fill-sky-500 text-sky-500" />
                       ) : null}
-                      {canPromote ? (
-                        <button
-                          type="button"
-                          disabled={busyId !== null}
-                          onClick={() => onPromote(variant)}
-                          className="absolute inset-x-1 bottom-1 hidden rounded-md bg-brand px-2 py-1 text-[11px] font-medium text-white group-hover:block"
-                        >
-                          {busyId === variant.id ? t('matrixCopying') : t('matrixNewVersion', { code, next: quoteVariantCode(version + 1, alternative) })}
-                        </button>
+                      {canPromote || canBranch ? (
+                        <div className="absolute inset-x-1 bottom-1 z-10 hidden flex-col gap-1 group-hover:flex">
+                          {canBranch ? (
+                            <button
+                              type="button"
+                              disabled={busyId !== null}
+                              onClick={() => onBranch(variant)}
+                              className="rounded-md bg-brand px-2 py-1 text-[11px] font-medium text-white"
+                            >
+                              {busyId === variant.id ? t('matrixCopying') : t('matrixNewAlternative', { next: quoteVariantCode(version, alternative + 1) })}
+                            </button>
+                          ) : null}
+                          {canPromote ? (
+                            <button
+                              type="button"
+                              disabled={busyId !== null}
+                              onClick={() => onPromote(variant)}
+                              className="rounded-md bg-brand px-2 py-1 text-[11px] font-medium text-white"
+                            >
+                              {busyId === variant.id ? t('matrixCopying') : t('matrixNewVersion', { next: quoteVariantCode(version + 1, alternative) })}
+                            </button>
+                          ) : null}
+                        </div>
                       ) : null}
                     </div>
                   </td>

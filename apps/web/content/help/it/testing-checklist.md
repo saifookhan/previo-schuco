@@ -56,7 +56,8 @@ Un percorso completo dei flussi principali. Usa gli [Accessi demo](./demo-logins
 - [ ] Duplica, trascina, sposta con le frecce ed elimina linee e famiglie; riordina i blocchi di chiusura, le categorie e le rate; trascina un'attività tra *Incluse* e *Non incluse*.
 - [ ] Aggiungi un testo d'intestazione, salvalo come testo salvato e aggiungilo di nuovo da **Testi salvati**.
 - [ ] **Salva** → correggi `V1A1`; segnala come **Fatturato**; modifica di nuovo → c'è solo **Salva come nuova versione**, e compare solo `V2A1`.
-- [ ] **Nuova alternativa** da `V1A1` crea `V1A2` e lascia `V1A1` com'era. Nella **matrice versioni**, passa su `V1A2` → solo `V2A2`; passa sulla cella vuota sotto `V1A1` → `V2A1`.
+- [ ] **Nuova alternativa** da `V1A1` crea `V1A2` e lascia `V1A1` com'era. Nella **matrice versioni**, passa su `V1A2` → solo `V2A2`; passa sulla cella vuota sotto `V1A1` → `V2A1`. Passare su `V1A2` offre anche **Nuova alternativa** `V1A3`. La cella vuota a sinistra di una salvata copia in orizzontale.
+- [ ] Apri una riga dei preventivi: prima le cifre (conteggi, offerta finale, totale di ogni variante). **Crea varianti** apre la griglia e **Duplica**.
 - [ ] Dai un nome a una variante, segnala **finale** e duplicala: l'unico variante del nuovo preventivo è `V1A1`. Le card preventivi della dashboard seguono la variante finale.
 - [ ] Segna `V1A2` e una versione di famiglia come **preferiti**. **Preferiti** in ogni elenco mostra solo quelli. Le altre versioni restano non preferite, e la dashboard segue ancora la variante finale.
 - [ ] Come amministratore di azienda, **Archivia** il preventivo — esce dall'elenco finché **Archiviati** è spuntato, e il link diretto lo apre ancora. Un utente vendite lo vede col filtro e non può archiviarlo.
