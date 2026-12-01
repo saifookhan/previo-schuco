@@ -10,7 +10,7 @@ How the monorepo is organized today and how it could evolve toward separately de
 | **One gateway** | `apps/api` is the only service that authenticates users and decides what they may do (session JWT, RBAC + permissions, tenant context); anything else would sit behind it on the internal network |
 | **Shared contracts** | `@schuco/contracts` holds Zod schemas, the permission map and the OpenAPI document so the web app and API don't drift |
 | **The database enforces tenancy** | Postgres Row-Level Security does tenant isolation and share visibility; application code never relies on filtering alone ([ADR 0006](./adr/0006-rls-request-scoped-transaction.md)) |
-| **Handbook in the app** | Public testing handbook at `/help` in `apps/web` (EN/IT/DE, same language cookie as the app). Repo `docs/` stays the place for ADRs and internal notes |
+| **Handbook in the app** | Testing handbook at `/help` in `apps/web` (EN/IT/DE, same language cookie as the app, signed-in users only). Repo `docs/` stays the place for ADRs and internal notes |
 
 ---
 
@@ -132,7 +132,7 @@ Workflow (future): run `pnpm changeset` when changing a package; on merge, a Git
 
 | Content | Location |
 |---------|----------|
-| Testing handbook (features, URLs, demo logins) | `apps/web` at `/help` (`apps/web/content/help/{en,it,de}`). Public, no login. Language follows the app cookie |
+| Testing handbook (features, URLs, demo logins) | `apps/web` at `/help` (`apps/web/content/help/{en,it,de}`). Signed-in users only. Language follows the app cookie |
 | API reference | `@schuco/contracts` OpenAPI + Swagger UI at `/docs` on the API (Caddy sends `/docs` to `api`, so the handbook cannot use that path) |
 | Deployment runbooks | [`deployment.md`](./deployment.md) |
 | ADRs, internal architecture | Repo [`docs/`](.) |

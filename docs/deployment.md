@@ -9,7 +9,7 @@ One server, one `docker compose --profile selfhost` stack:
 | Service | Image / build | Role |
 |---|---|---|
 | `caddy` | `caddy:2-alpine` | Public entry point: ports 80/443, automatic Let's Encrypt HTTPS, reverse-proxies to `web` (and optionally Mailpit). `/docs` and `/openapi.json` go to `api` |
-| `web` | `apps/web/Dockerfile` | Next.js. The browser only ever talks to this service; its `/api/*` routes proxy to `api` over Docker's internal network. The public testing handbook is `/help` |
+| `web` | `apps/web/Dockerfile` | Next.js. The browser only ever talks to this service; its `/api/*` routes proxy to `api` over Docker's internal network. The testing handbook is `/help` (signed in) |
 | `api` | `apps/api/Dockerfile` | Hono API (auth, RBAC/permissions, quotes, catalog) |
 | `worker` | same image as `api` | BullMQ worker (background jobs) |
 | `migrate` | `apps/api/Dockerfile` (target `migrate`) | One-shot job on every `up`: Drizzle migrations → RLS policies/grants → app-role password → idempotent seed. Exits `0` when done |

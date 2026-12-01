@@ -15,9 +15,6 @@ const HomePage = () => (
           <span className="text-lg font-bold text-slate-900">Schuco</span>
         </div>
         <div className="flex items-center gap-4">
-          <Link href="/help" className="text-sm font-medium text-slate-600 hover:text-slate-900">
-            Handbook
-          </Link>
           <Link href="/login">
             <Button variant="outline">Sign in</Button>
           </Link>

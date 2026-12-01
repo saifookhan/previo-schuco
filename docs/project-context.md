@@ -19,7 +19,7 @@ PREVIO is a B2B platform where companies create **invoices** and **quotations** 
 | Hosting | One Hetzner server, Docker Compose, Caddy (HTTPS) |
 | Delivery | GitHub Actions CI → SSH deploy ([deployment.md](./deployment.md), [ADR 0013](./adr/0013-single-server-docker-compose-deployment.md)) |
 | Monorepo | pnpm + Turborepo + Changesets (planned) |
-| Handbook | Public testing handbook at `/help` in `apps/web` |
+| Handbook | Testing handbook at `/help` in `apps/web` (signed-in users only) |
 
 ## Actors
 

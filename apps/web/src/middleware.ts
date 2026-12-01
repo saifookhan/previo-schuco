@@ -47,10 +47,10 @@ const intlMiddleware = createMiddleware({
   localePrefix: 'never',
 })
 
-const protectedPrefixes = ['/app', '/admin', '/print']
+const protectedPrefixes = ['/app', '/admin', '/print', '/help']
 
 /**
- * Protect /app routes; delegate i18n to next-intl middleware.
+ * Protect signed-in routes; delegate i18n to next-intl middleware.
  */
 export default async function middleware(request: NextRequest) {
   const forbidden = await adminApiForbidden(request)
@@ -69,6 +69,9 @@ export default async function middleware(request: NextRequest) {
       loginUrl.searchParams.set('next', pathname)
       return NextResponse.redirect(loginUrl)
     }
+    // Screenshots and the sample workbook live under /help too. Skip locale
+    // handling so next-intl does not rewrite a static file.
+    if (pathname.includes('.')) return NextResponse.next()
   }
 
   if (pathname === '/login') {
@@ -85,5 +88,5 @@ export default async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/((?!api|health|_next|_vercel|.*\\..*).*)'],
+  matcher: ['/', '/((?!api|health|_next|_vercel|.*\\..*).*)', '/help/:path*'],
 }
