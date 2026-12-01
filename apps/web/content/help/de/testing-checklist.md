@@ -56,7 +56,8 @@ Ein kompletter Durchlauf der wichtigsten Abläufe. Mit den [Demo-Anmeldungen](./
 - [ ] Linien und Familien duplizieren, ziehen, mit Pfeilen verschieben und löschen; Abschlussblöcke, Kategorien und Raten umsortieren; eine Leistung zwischen *Inbegriffen* und *Nicht inbegriffen* ziehen.
 - [ ] Einen Einleitungstext hinzufügen, als gespeicherten Text sichern und über **Gespeicherte Texte** erneut einfügen.
 - [ ] **Speichern** → `V1A1` korrigieren; als **Fakturiert** markieren; erneut ändern → nur **Als neue Version speichern**, und nur `V2A1` erscheint.
-- [ ] **Neue Alternative** aus `V1A1` erzeugt `V1A2` und lässt `V1A1` unverändert. In der **Versionsmatrix** über `V1A2` → nur `V2A2`; über der leeren Zelle unter `V1A1` → `V2A1`.
+- [ ] **Neue Alternative** aus `V1A1` erzeugt `V1A2` und lässt `V1A1` unverändert. In der **Versionsmatrix** über `V1A2` → nur `V2A2`; über der leeren Zelle unter `V1A1` → `V2A1`. Über `V1A2` gibt es auch **Neue Alternative** `V1A3`. Die leere Zelle links neben einer gespeicherten kopiert quer.
+- [ ] Eine Angebotszeile öffnen: zuerst die Zahlen (Anzahl, finales Angebot, Summe jeder Variante). **Varianten erstellen** öffnet das Raster und **Duplizieren**.
 - [ ] Eine Variante benennen, als **final** markieren und duplizieren: die einzige Variante des neuen Angebots ist `V1A1`. Die Angebotskarten im Dashboard folgen der finalen Variante.
 - [ ] `V1A2` und eine Produktfamilien-Version als **Favoriten** markieren. **Favoriten** in jeder Liste zeigt nur diese. Die anderen Versionen bleiben ohne Markierung, und das Dashboard folgt weiter der finalen Variante.
 - [ ] Als Unternehmensadmin **Archivieren** — es verschwindet aus der Liste, bis **Archiviert** angehakt ist, und der direkte Link öffnet es weiter. Ein Vertriebsnutzer sieht es mit dem Filter und kann nicht archivieren.

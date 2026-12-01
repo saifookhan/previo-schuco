@@ -66,9 +66,9 @@ A quote is a grid: versions down the side, alternatives across (`V1A1`, `V1A2`, 
 
 - **New alternative** copies only the open cell to the next free alternative on the same version (`V1A2` → `V1A3`).
 - **Save as a new version** copies only that alternative to the next version (`V1A2` → `V2A2`). The other columns stay empty.
-- The **version matrix** (in the editor, and in the expanded row on the quotes list) shows the grid. Hover a saved cell
-  to create the one below it. Hover an empty cell, when the one above exists, to copy that saved document down.
-  Unsaved editor edits are not included.
+- The **version matrix** (in the editor, and under **Make variants** on an expanded quotes row) shows the grid. Hover a saved cell
+  to create the one below it, or the one to its right. Hover an empty cell to copy the saved document from the cell above
+  or the cell to the left, when that cell exists. Unsaved editor edits are not included.
 - The blue star marks this variant as a **favorite**. Any number of variants can be favorites. It does not change which one is final, and a new version or a duplicate starts without it.
 - The variant menu sets a name, duplicates this variant as a new quote (`V1A1` only), marks it **final** (the amber star, the one the
   dashboard uses), and sets the status to **draft**, **invoiced** or **accepted** — any of them except the current one.
@@ -83,8 +83,7 @@ A quote is a grid: versions down the side, alternatives across (`V1A1`, `V1A2`, 
 ## List, archive and quick look
 
 The quotes list searches reference, customer and project, and filters by status. **Archived** is off until you tick it.
-Each row shows the alternatives of the latest version. The blue star marks a favorite variant (any number of them); the amber star is the final offer the dashboard uses. **Favorites** is off until you tick it. Open the row for the matrix, **Duplicate** of one variant, and
-**Archive** (company admins and super admins). The eye is a short overview of families and lines. Archiving hides the
+Each row shows the alternatives of the latest version. The blue star marks a favorite variant (any number of them); the amber star is the final offer the dashboard uses. **Favorites** is off until you tick it. Open the row for the quote's stats: how many variants, the highest version, the final offer, favorites, and each variant's total and last update. **Make variants** opens the matrix and **Duplicate** for one variant. **Archive** (company admins and super admins) stays with the stats. The eye is a short overview of families and lines. Archiving hides the
 quote from the list; a direct link still opens it. The same archive exists on product families, one version at a time.
 
 ## History

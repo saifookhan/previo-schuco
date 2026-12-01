@@ -29,7 +29,7 @@ const hrefFor = (quoteId: string, variant?: { version: number; alternative: numb
 
 /**
  * Quotes list. One row per quote, with the latest version's codes as tags.
- * The row opens like a product family: chevron, new tab, quick look, then the variants.
+ * The row opens onto stats. Make variants holds the grid and the duplicate actions.
  */
 export const QuotesTable = ({ quotes }: { quotes: QuoteSummary[] }) => {
   const t = useTranslations('quotes')
@@ -76,6 +76,23 @@ export const QuotesTable = ({ quotes }: { quotes: QuoteSummary[] }) => {
     setBusyId(variant.id)
     try {
       const response = await fetch(`/api/sales-quotes/${quoteId}/versions/${variant.id}/promote`, { method: 'POST' })
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { error?: string } | null
+        showToast(body?.error ?? t('promoteFailed'), 'error')
+        return
+      }
+      router.refresh()
+    } catch {
+      showToast(t('promoteFailed'), 'error')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const branch = async (quoteId: string, variant: QuoteVariantRef) => {
+    setBusyId(variant.id)
+    try {
+      const response = await fetch(`/api/sales-quotes/${quoteId}/versions/${variant.id}/branch`, { method: 'POST' })
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as { error?: string } | null
         showToast(body?.error ?? t('promoteFailed'), 'error')
@@ -236,37 +253,22 @@ export const QuotesTable = ({ quotes }: { quotes: QuoteSummary[] }) => {
                 {open ? (
                   <tr className="border-b border-slate-100 bg-slate-50/80">
                     <td colSpan={7} className="px-6 py-4">
-                      <QuoteVariantMatrix
-                        variants={quote.variants}
+                      <ExpandedQuote
+                        quote={quote}
                         canEdit={canEdit}
+                        canArchive={canArchive}
                         busyId={busyId}
                         onOpen={(variant) => router.push(hrefFor(quote.id, variant))}
                         onPromote={(variant) => void promote(quote.id, variant)}
+                        onBranch={(variant) => void branch(quote.id, variant)}
                         onToggleFavorite={(variant) => void toggleFavorite(quote.id, variant)}
+                        onDuplicate={(variant) => {
+                          setDuplicate({ quote, variant })
+                          setDuplicateReference(`${quote.reference} copy`)
+                          setDuplicateError(null)
+                        }}
+                        onArchive={() => setArchiveTarget(quote)}
                       />
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {quote.variants.map((variant) => (
-                          <Button
-                            key={variant.id}
-                            type="button"
-                            variant="outline"
-                            className="h-8 text-xs"
-                            disabled={!canEdit}
-                            onClick={() => {
-                              setDuplicate({ quote, variant })
-                              setDuplicateReference(`${quote.reference} copy`)
-                              setDuplicateError(null)
-                            }}
-                          >
-                            {t('duplicate')} {quoteVariantCode(variant.version, variant.alternative)}
-                          </Button>
-                        ))}
-                        {canArchive ? (
-                          <Button type="button" variant="outline" className="h-8 text-xs" onClick={() => setArchiveTarget(quote)}>
-                            {quote.archivedAt ? t('restore') : t('archive')}
-                          </Button>
-                        ) : null}
-                      </div>
                     </td>
                   </tr>
                 ) : null}
@@ -307,3 +309,128 @@ export const QuotesTable = ({ quotes }: { quotes: QuoteSummary[] }) => {
     </>
   )
 }
+
+/** Counts, the final offer, and every variant. The grid sits one disclosure further in. */
+const ExpandedQuote = ({
+  quote,
+  canEdit,
+  canArchive,
+  busyId,
+  onOpen,
+  onPromote,
+  onBranch,
+  onToggleFavorite,
+  onDuplicate,
+  onArchive,
+}: {
+  quote: QuoteSummary
+  canEdit: boolean
+  canArchive: boolean
+  busyId: string | null
+  onOpen: (variant: QuoteVariantRef) => void
+  onPromote: (variant: QuoteVariantRef) => void
+  onBranch: (variant: QuoteVariantRef) => void
+  onToggleFavorite: (variant: QuoteVariantRef) => void
+  onDuplicate: (variant: QuoteVariantRef) => void
+  onArchive: () => void
+}) => {
+  const t = useTranslations('quotes')
+  const ts = useTranslations('quotes.statusValue')
+  const [variantsOpen, setVariantsOpen] = useState(false)
+  const ordered = [...quote.variants].sort((a, b) => a.version - b.version || a.alternative - b.alternative)
+  const latestCount = ordered.filter((variant) => variant.version === quote.latestVersion).length
+  const finalVariant = ordered.find((variant) => variant.isFinal)
+  const favorites = ordered.filter((variant) => variant.isFavorite)
+  const when = (value: string) => new Date(value).toLocaleDateString('it-IT')
+
+  return (
+    <div className="space-y-4">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+        <Stat label={t('statVariants')} value={String(ordered.length)} />
+        <Stat label={t('statHighestVersion')} value={`V${quote.latestVersion}`} />
+        <Stat label={t('statLatestAlternatives')} value={String(latestCount)} />
+        <Stat
+          label={t('statFinal')}
+          value={
+            finalVariant
+              ? `${quoteVariantCode(finalVariant.version, finalVariant.alternative)} · ${ts(finalVariant.status)} · ${EUR.format(Number(finalVariant.totalPrice))}`
+              : t('statNoFinal')
+          }
+        />
+        {favorites.length > 0 ? (
+          <Stat
+            label={t('statFavorites')}
+            value={favorites.map((variant) => quoteVariantCode(variant.version, variant.alternative)).join(', ')}
+          />
+        ) : null}
+      </dl>
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-lg border border-slate-200 bg-white">
+        {ordered.map((variant) => {
+          const code = quoteVariantCode(variant.version, variant.alternative)
+          return (
+            <li key={variant.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2 text-sm">
+              <span className="font-medium text-slate-800">
+                {code}
+                {variant.label ? <span className="font-normal text-slate-500"> · {variant.label}</span> : null}
+                {variant.isFinal ? <Star className="ml-1 inline h-3 w-3 fill-amber-400 text-amber-500" /> : null}
+              </span>
+              <span className="text-slate-500">{ts(variant.status)}</span>
+              <span className="font-mono text-slate-700">{EUR.format(Number(variant.totalPrice))}</span>
+              <span className="text-slate-400">{when(variant.updatedAt)}</span>
+            </li>
+          )
+        })}
+      </ul>
+      {canArchive ? (
+        <Button type="button" variant="outline" className="h-8 text-xs" onClick={onArchive}>
+          {quote.archivedAt ? t('restore') : t('archive')}
+        </Button>
+      ) : null}
+      <div>
+        <button
+          type="button"
+          aria-expanded={variantsOpen}
+          className="inline-flex items-center gap-1 text-sm font-medium text-slate-700"
+          onClick={() => setVariantsOpen((open) => !open)}
+        >
+          <ChevronRight className={cn('h-4 w-4 transition-transform', variantsOpen && 'rotate-90')} />
+          {t('makeVariants')}
+        </button>
+        {variantsOpen ? (
+          <div className="mt-3">
+            <QuoteVariantMatrix
+              variants={quote.variants}
+              canEdit={canEdit}
+              busyId={busyId}
+              onOpen={onOpen}
+              onPromote={onPromote}
+              onBranch={onBranch}
+              onToggleFavorite={onToggleFavorite}
+            />
+            <div className="mt-3 flex flex-wrap gap-2">
+              {ordered.map((variant) => (
+                <Button
+                  key={variant.id}
+                  type="button"
+                  variant="outline"
+                  className="h-8 text-xs"
+                  disabled={!canEdit}
+                  onClick={() => onDuplicate(variant)}
+                >
+                  {t('duplicate')} {quoteVariantCode(variant.version, variant.alternative)}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+const Stat = ({ label, value }: { label: string; value: string }) => (
+  <div>
+    <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</dt>
+    <dd className="mt-0.5 text-sm text-slate-800">{value}</dd>
+  </div>
+)

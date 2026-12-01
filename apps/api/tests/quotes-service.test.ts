@@ -40,6 +40,7 @@ import {
   QuoteConflictError,
   QuoteForbiddenError,
   QuoteValidationError,
+  branchQuoteAlternative,
   createQuote,
   createQuoteAlternative,
   duplicateQuoteVariant,
@@ -625,6 +626,14 @@ describe('alternatives, final and archive', () => {
       [2, 2],
     ])
     await expect(promoteQuoteVariant(ctx(), actor, quote.quote.id, labeled.version.id)).rejects.toThrow(/V2A2 already exists/)
+
+    const branched = await newQuote('TEST-Q-SVC-BRANCH')
+    const branchedA2 = await branchQuoteAlternative(ctx(), actor, branched.quote.id, branched.version.id)
+    expect(branchedA2.version).toMatchObject({ version: 1, alternative: 2, label: null, isFinal: false, isFavorite: false, status: 'draft' })
+    await expect(branchQuoteAlternative(ctx(), actor, branched.quote.id, branched.version.id)).rejects.toThrow(/V1A2 already exists/)
+    const labeledBranch = await setQuoteVariantLabelById(ctx(), actor, branched.quote.id, branchedA2.version.id, { label: 'Wood' })
+    const a3 = await branchQuoteAlternative(ctx(), actor, branched.quote.id, labeledBranch.version.id)
+    expect(a3.version).toMatchObject({ version: 1, alternative: 3, label: 'Wood', isFinal: false, isFavorite: false, status: 'draft' })
 
     await setQuoteVariantFinal(ctx(), actor, quote.quote.id, quote.version.id)
     const final = await setQuoteVariantFinal(ctx(), actor, quote.quote.id, labeled.version.id)

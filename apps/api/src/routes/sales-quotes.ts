@@ -18,6 +18,7 @@ import {
   QuoteConflictError,
   QuoteForbiddenError,
   QuoteValidationError,
+  branchQuoteAlternative,
   createQuote,
   createQuoteAlternative,
   duplicateQuoteVariant,
@@ -193,6 +194,15 @@ salesQuotes.put('/:id/versions/:versionId', rejectNonUuidParams, requireAuth, re
 salesQuotes.post('/:id/versions/:versionId/promote', rejectNonUuidParams, requireAuth, requirePermission('quote.edit'), async (c) => {
   try {
     return c.json(await promoteQuoteVariant(ctxFrom(c), actorFrom(c), c.req.param('id')!, c.req.param('versionId')!), 201)
+  } catch (error) {
+    return quoteErrorResponse(c, error)
+  }
+})
+
+/** Copies this variant to the next alternative on the same version (V1A2 → V1A3). */
+salesQuotes.post('/:id/versions/:versionId/branch', rejectNonUuidParams, requireAuth, requirePermission('quote.edit'), async (c) => {
+  try {
+    return c.json(await branchQuoteAlternative(ctxFrom(c), actorFrom(c), c.req.param('id')!, c.req.param('versionId')!), 201)
   } catch (error) {
     return quoteErrorResponse(c, error)
   }
