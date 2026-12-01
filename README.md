@@ -48,7 +48,7 @@ pnpm dev                          # Web on :3000 — MUST be `pnpm dev`, not `pn
 - API: http://localhost:3001
 - Swagger UI: http://localhost:3001/docs
 - OpenAPI spec: http://localhost:3001/openapi.json
-- **Testing handbook** (features, URLs, demo logins, Mailpit): http://localhost:3000/help — public, same language picker as the app (Italian by default). Source in [`apps/web/content/help`](apps/web/content/help)
+- **Testing handbook** (features, URLs, demo logins, Mailpit): http://localhost:3000/help — signed-in users only, same language picker as the app (Italian by default). Source in [`apps/web/content/help`](apps/web/content/help)
 - **Demo product family** for testers: `pnpm --filter @schuco/api seed:demo-family` (idempotent; the server runs it on every deploy)
 - **Mailpit (local email inbox):** http://localhost:8025 — invite and password-reset emails land here instead of a real inbox (no `RESEND_API_KEY` needed for local dev); apps/api is already pointed at it by default (see `.env.example`)
 - Login: go to `/login` and sign in as one of the seeded demo users via the "dev seed login" shortcut (no password needed for these — real accounts go through email+password, invited from the admin panel and set via the `/set-password` link that shows up in Mailpit):
@@ -187,7 +187,7 @@ Spins up a real `previo_test` Postgres database (dropped/recreated each run) and
 
 ```
 apps/
-  web/     → Next.js frontend (+ server-side proxy to the API). Public testing handbook at `/help`
+  web/     → Next.js frontend (+ server-side proxy to the API). Testing handbook at `/help` (signed in)
   api/     → Hono API (Docker); also the BullMQ worker entrypoint (src/worker.ts)
 packages/
   calculation/  → Quote pricing engine

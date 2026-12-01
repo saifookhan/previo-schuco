@@ -6,7 +6,7 @@ import { LanguageSwitcher } from '@/components/language-switcher'
 import { helpChrome, toLocale } from '@/lib/help/nav'
 
 /**
- * Public handbook chrome. Language follows the app cookie, so the URL stays `/help/...`.
+ * Handbook chrome for a signed-in user. Language follows the app cookie, so the URL stays `/help/...`.
  */
 const HelpLayout = async ({ children }: { children: React.ReactNode }) => {
   const chrome = helpChrome(toLocale(await getLocale()))
@@ -23,8 +23,8 @@ const HelpLayout = async ({ children }: { children: React.ReactNode }) => {
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSwitcher variant="inline" />
-            <Link href="/login" className="text-sm font-medium text-brand hover:text-brand-dark">
-              {chrome.signIn}
+            <Link href="/app/dashboard" className="text-sm font-medium text-brand hover:text-brand-dark">
+              {chrome.openApp}
             </Link>
           </div>
         </div>

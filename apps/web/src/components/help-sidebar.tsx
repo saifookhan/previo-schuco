@@ -37,7 +37,7 @@ const NavLink = ({
   )
 }
 
-/** Sidebar for the public testing handbook. Titles come from each page's frontmatter. */
+/** Sidebar for the testing handbook. Titles come from each page's frontmatter. */
 export const HelpSidebar = ({ locale, current, titles }: HelpSidebarProps) => (
   <nav aria-label={helpChrome(locale).pages} className="space-y-0.5">
     {helpNav.map((entry) => {

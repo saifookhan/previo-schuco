@@ -71,11 +71,11 @@ const groupLabels: Record<GroupId, Record<Locale, string>> = {
 
 const chrome: Record<
   Locale,
-  { handbook: string; signIn: string; pages: string; previous: string; next: string }
+  { handbook: string; openApp: string; pages: string; previous: string; next: string }
 > = {
-  en: { handbook: 'Handbook', signIn: 'Sign in', pages: 'Pages', previous: 'Previous', next: 'Next' },
-  it: { handbook: 'Manuale', signIn: 'Accedi', pages: 'Pagine', previous: 'Precedente', next: 'Avanti' },
-  de: { handbook: 'Handbuch', signIn: 'Anmelden', pages: 'Seiten', previous: 'Zurück', next: 'Weiter' },
+  en: { handbook: 'Handbook', openApp: 'Open app', pages: 'Pages', previous: 'Previous', next: 'Next' },
+  it: { handbook: 'Manuale', openApp: 'Apri app', pages: 'Pagine', previous: 'Precedente', next: 'Avanti' },
+  de: { handbook: 'Handbuch', openApp: 'App öffnen', pages: 'Seiten', previous: 'Zurück', next: 'Weiter' },
 }
 
 const admonitionLabels: Record<string, Record<Locale, string>> = {
