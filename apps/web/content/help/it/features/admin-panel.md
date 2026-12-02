@@ -10,7 +10,7 @@ Solo super-admin (`admin@schuco-demo.it`). Si apre da **Admin portal** nella bar
 | Pagina | Cosa fa |
 |---|---|
 | Dashboard | Totali: utenti, utenti attivi, aziende, super-admin; utenti recenti |
-| Utenti | Tutti gli utenti di tutte le aziende, più le **approvazioni in attesa** (approva / rifiuta inviti) |
+| Utenti | Tutti gli utenti di tutte le aziende, **Aggiungi utente** (scegli azienda e tipo di utente — l'email di invito parte subito), più le **approvazioni in attesa** (approva / rifiuta inviti richiesti da un admin aziendale) |
 | Aziende | Crea e modifica aziende, imposta le capacità (manufacturer / supplier / client / platform), disattiva e riattiva |
 | Registro attività | Ogni modifica sulla piattaforma — chi, cosa, quando, su quale elemento — per tutte le aziende; filtri per azienda, tipo, date, persona o ID richiesta |
 

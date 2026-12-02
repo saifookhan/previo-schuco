@@ -10,7 +10,7 @@ Super-admin only (`admin@schuco-demo.it`). Open it from **Admin portal** in the 
 | Page | What it does |
 |---|---|
 | Dashboard | Totals: users, active users, companies, super-admins; recent users |
-| Users | Every user across all companies, plus **pending approvals** (approve / reject invites) |
+| Users | Every user across all companies, **Add user** (pick company and user type — the invite email goes out immediately), plus **pending approvals** (approve / reject invites a company admin requested) |
 | Companies | Create and edit companies, set capabilities (manufacturer / supplier / client / platform), deactivate and re-activate |
 | Audit log | Every change on the platform — who, what, when, which record — across all companies; filter by company, type, dates, person or request ID |
 
