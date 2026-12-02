@@ -1,0 +1,27 @@
+{
+  "id": "demo-logins",
+  "title": "Accessi demo",
+  "description": "Il database contiene aziende demo e un utente per ogni ruolo. Nella pagina di login, nella sezione",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/demo-logins.md",
+  "sourceDirName": ".",
+  "slug": "/demo-logins",
+  "permalink": "/it/demo-logins",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 3,
+  "frontMatter": {
+    "sidebar_position": 3,
+    "title": "Accessi demo"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "URL",
+    "permalink": "/it/urls"
+  },
+  "next": {
+    "title": "Email e Mailpit",
+    "permalink": "/it/email-mailpit"
+  }
+}

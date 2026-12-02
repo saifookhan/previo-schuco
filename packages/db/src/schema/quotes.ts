@@ -4,7 +4,7 @@ import { boolean, index, integer, jsonb, numeric, pgEnum, pgTable, text, timesta
 import { companies } from './companies'
 import { users } from './users'
 
-export const quoteStatusEnum = pgEnum('quote_status', ['draft', 'invoiced', 'accepted'])
+export const quoteStatusEnum = pgEnum('quote_status', ['draft', 'invoiced', 'accepted', 'lost', 'on_hold', 'archived'])
 
 /**
  * A supplier's quote (preventivo) to an end customer. Its content lives in versions

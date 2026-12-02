@@ -1,0 +1,27 @@
+{
+  "id": "email-mailpit",
+  "title": "E-Mail & Mailpit",
+  "description": "Die App verschickt zwei Arten von E-Mails: Einladungen (mit einem Link zum Festlegen des Passworts) und Passwort-Resets.",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/email-mailpit.mdx",
+  "sourceDirName": ".",
+  "slug": "/email-mailpit",
+  "permalink": "/de/email-mailpit",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 4,
+  "frontMatter": {
+    "sidebar_position": 4,
+    "title": "E-Mail & Mailpit"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Demo-Anmeldungen",
+    "permalink": "/de/demo-logins"
+  },
+  "next": {
+    "title": "Demo-Daten",
+    "permalink": "/de/demo-data"
+  }
+}

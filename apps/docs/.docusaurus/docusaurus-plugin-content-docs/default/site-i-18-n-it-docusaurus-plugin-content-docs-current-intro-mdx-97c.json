@@ -1,0 +1,24 @@
+{
+  "id": "intro",
+  "title": "Benvenuto",
+  "description": "PREVIO è una piattaforma multi-azienda per i preventivi di finestre e porte. I produttori pubblicano",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/intro.mdx",
+  "sourceDirName": ".",
+  "slug": "/",
+  "permalink": "/it/",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 1,
+  "frontMatter": {
+    "slug": "/",
+    "sidebar_position": 1,
+    "title": "Benvenuto"
+  },
+  "sidebar": "docs",
+  "next": {
+    "title": "URL",
+    "permalink": "/it/urls"
+  }
+}

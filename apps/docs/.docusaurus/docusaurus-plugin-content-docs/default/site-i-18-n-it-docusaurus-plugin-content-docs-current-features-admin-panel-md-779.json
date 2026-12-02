@@ -1,0 +1,27 @@
+{
+  "id": "features/admin-panel",
+  "title": "Pannello admin",
+  "description": "Solo super-admin (admin@schuco-demo.it). Si apre da Admin portal nella barra laterale.",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/features/admin-panel.md",
+  "sourceDirName": "features",
+  "slug": "/features/admin-panel",
+  "permalink": "/it/features/admin-panel",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 6,
+  "frontMatter": {
+    "sidebar_position": 6,
+    "title": "Pannello admin"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Ruoli e permessi",
+    "permalink": "/it/features/roles-and-permissions"
+  },
+  "next": {
+    "title": "Formato di importazione Excel",
+    "permalink": "/it/excel-format"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "features/product-families",
+  "title": "Product families (catalog)",
+  "description": "A product family is a manufacturer's catalog of one product type (for example a window series).",
+  "source": "@site/docs/features/product-families.md",
+  "sourceDirName": "features",
+  "slug": "/features/product-families",
+  "permalink": "/features/product-families",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 1,
+  "frontMatter": {
+    "sidebar_position": 1,
+    "title": "Product families (catalog)"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Demo data",
+    "permalink": "/demo-data"
+  },
+  "next": {
+    "title": "Partners",
+    "permalink": "/features/partners"
+  }
+}

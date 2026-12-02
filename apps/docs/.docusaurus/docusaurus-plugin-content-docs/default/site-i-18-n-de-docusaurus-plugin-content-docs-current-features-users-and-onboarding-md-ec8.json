@@ -1,0 +1,27 @@
+{
+  "id": "features/users-and-onboarding",
+  "title": "Benutzer & Onboarding",
+  "description": "Es gibt keine öffentliche Registrierung. Benutzer kommen nur per Einladung dazu.",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/features/users-and-onboarding.md",
+  "sourceDirName": "features",
+  "slug": "/features/users-and-onboarding",
+  "permalink": "/de/features/users-and-onboarding",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 4,
+  "frontMatter": {
+    "sidebar_position": 4,
+    "title": "Benutzer & Onboarding"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Angebote",
+    "permalink": "/de/features/quotes"
+  },
+  "next": {
+    "title": "Rollen & Berechtigungen",
+    "permalink": "/de/features/roles-and-permissions"
+  }
+}

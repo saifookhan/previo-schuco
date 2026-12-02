@@ -1,0 +1,27 @@
+{
+  "id": "known-gaps",
+  "title": "Not built yet",
+  "description": "Things testers should not report as bugs — they are known and planned:",
+  "source": "@site/docs/known-gaps.md",
+  "sourceDirName": ".",
+  "slug": "/known-gaps",
+  "permalink": "/known-gaps",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 11,
+  "frontMatter": {
+    "sidebar_position": 11,
+    "title": "Not built yet"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Testing checklist",
+    "permalink": "/testing-checklist"
+  },
+  "next": {
+    "title": "Reporting a bug",
+    "permalink": "/reporting-bugs"
+  }
+}

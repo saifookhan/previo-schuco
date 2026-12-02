@@ -1,0 +1,27 @@
+{
+  "id": "features/partners",
+  "title": "Partner",
+  "description": "Prima di potersi condividere famiglie di prodotto, due aziende si connettono nella pagina Partner: una",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/features/partners.md",
+  "sourceDirName": "features",
+  "slug": "/features/partners",
+  "permalink": "/it/features/partners",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 2,
+  "frontMatter": {
+    "sidebar_position": 2,
+    "title": "Partner"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Famiglie di prodotto (catalogo)",
+    "permalink": "/it/features/product-families"
+  },
+  "next": {
+    "title": "Condivisione delle famiglie",
+    "permalink": "/it/features/sharing"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "reporting-bugs",
+  "title": "Reporting a bug",
+  "description": "Before reporting, check Not built yet — those are known.",
+  "source": "@site/docs/reporting-bugs.md",
+  "sourceDirName": ".",
+  "slug": "/reporting-bugs",
+  "permalink": "/reporting-bugs",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 12,
+  "frontMatter": {
+    "sidebar_position": 12,
+    "title": "Reporting a bug"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Not built yet",
+    "permalink": "/known-gaps"
+  },
+  "next": {
+    "title": "Release notes",
+    "permalink": "/release-notes"
+  }
+}

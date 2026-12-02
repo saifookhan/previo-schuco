@@ -1,0 +1,27 @@
+{
+  "id": "features/quotes",
+  "title": "Quotes",
+  "description": "Where: Quotes in the sidebar · viewing needs quote.view, creating and editing needs quote.edit,",
+  "source": "@site/docs/features/quotes.md",
+  "sourceDirName": "features",
+  "slug": "/features/quotes",
+  "permalink": "/features/quotes",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 3,
+  "frontMatter": {
+    "sidebar_position": 3,
+    "title": "Quotes"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Family sharing",
+    "permalink": "/features/sharing"
+  },
+  "next": {
+    "title": "Users & onboarding",
+    "permalink": "/features/users-and-onboarding"
+  }
+}

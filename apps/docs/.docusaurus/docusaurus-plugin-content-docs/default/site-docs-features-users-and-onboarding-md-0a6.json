@@ -1,0 +1,27 @@
+{
+  "id": "features/users-and-onboarding",
+  "title": "Users & onboarding",
+  "description": "There is no public sign-up. Users only join by invite.",
+  "source": "@site/docs/features/users-and-onboarding.md",
+  "sourceDirName": "features",
+  "slug": "/features/users-and-onboarding",
+  "permalink": "/features/users-and-onboarding",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 4,
+  "frontMatter": {
+    "sidebar_position": 4,
+    "title": "Users & onboarding"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Quotes",
+    "permalink": "/features/quotes"
+  },
+  "next": {
+    "title": "Roles & permissions",
+    "permalink": "/features/roles-and-permissions"
+  }
+}

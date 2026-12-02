@@ -1,0 +1,23 @@
+{
+  "id": "release-notes",
+  "title": "Release notes",
+  "description": "What changed, newest first. Use it to see what's new to test.",
+  "source": "@site/docs/release-notes.md",
+  "sourceDirName": ".",
+  "slug": "/release-notes",
+  "permalink": "/release-notes",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 14,
+  "frontMatter": {
+    "sidebar_position": 14,
+    "title": "Release notes"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Reporting a bug",
+    "permalink": "/reporting-bugs"
+  }
+}

@@ -48,6 +48,7 @@ import {
   priceValidityStatus,
   priceValidityToday,
   quoteDocumentSchema,
+  quoteStatusSchema,
   quoteTotal,
   type AuditLogListResponse,
   type ClosingBlock,
@@ -924,10 +925,8 @@ export const saveQuoteVersion = async (
     return (await loadDetail(tx, ctx.effectiveCompanyId, fresh!, savedVersion, version.alternative))!
   })
 
-const QUOTE_STATUSES: QuoteStatus[] = ['draft', 'invoiced', 'accepted']
-
 /**
- * Sets a variant to draft, invoiced or accepted. Leaving draft (invoicing or accepting) requires
+ * Sets a variant's status (see `quoteStatusSchema`). Finalising or winning a variant never sent requires
  * every catalog family to have prices valid today. Only a draft can be edited in place.
  * @throws {QuoteValidationError} no such version, the same status again, or a family that can't price today
  */
@@ -943,16 +942,16 @@ export const setQuoteVersionStatusById = async (
     if (!quote) throw new QuoteValidationError('Quote not found')
     const version = await getQuoteVersionById(tx, quoteId, versionId)
     if (!version) throw new QuoteValidationError('Version not found')
-    if (!QUOTE_STATUSES.includes(status)) {
-      throw new QuoteValidationError('Status must be draft, invoiced, or accepted')
+    if (!quoteStatusSchema.safeParse(status).success) {
+      throw new QuoteValidationError(`Status must be one of ${quoteStatusSchema.options.join(', ')}`)
     }
     if (status === version.status) {
       throw new QuoteValidationError(`This version is already ${status}`)
     }
     const document = quoteDocumentSchema.parse(version.document)
-    // Leaving a draft (to invoiced or accepted) still needs catalog families that can price today.
-    // A quote already invoiced can be accepted later, even after those prices expire.
-    if (version.status === 'draft' && (status === 'invoiced' || status === 'accepted')) {
+    // Finalising or winning a variant the customer never received needs catalog families that can price
+    // today, whatever status it comes from (on hold, lost…). One already sent can be won after they expire.
+    if (!version.sentAt && (status === 'invoiced' || status === 'accepted')) {
       const blocked = (await familyStatuses(tx, ctx.effectiveCompanyId, document)).find((family) => family.status !== 'current')
       if (blocked) {
         throw new QuoteValidationError(

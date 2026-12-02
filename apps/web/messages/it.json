@@ -702,9 +702,12 @@
     "total": "Totale",
     "created": "Creato",
     "statusValue": {
-      "draft": "Bozza",
-      "invoiced": "Fatturato",
-      "accepted": "Accettato"
+      "draft": "In inserimento",
+      "invoiced": "Finalizzata",
+      "accepted": "Offerta vinta",
+      "lost": "Offerta persa",
+      "on_hold": "Sospesa",
+      "archived": "Archiviata"
     },
     "newQuote": "Nuovo preventivo",
     "newQuoteTitle": "Nuovo preventivo",
@@ -905,7 +908,6 @@
     "matrixNewAlternative": "Nuova alternativa {next}",
     "newAlternative": "Nuova alternativa da {code}",
     "duplicateThis": "Duplica {code} in un nuovo preventivo",
-    "duplicate": "Duplica",
     "duplicateTitle": "Duplica {code} in un nuovo preventivo",
     "duplicateHint": "La copia è un nuovo preventivo la cui unica variante è V1A1. Le modifiche non salvate non sono incluse.",
     "duplicateRequired": "Il riferimento è obbligatorio",
@@ -926,9 +928,12 @@
     "archivedNotice": "Questo preventivo è archiviato. Resta fuori dall'elenco finché qualcuno non lo ripristina.",
     "markAs": "Segna come",
     "markStatus": {
-      "draft": "Bozza",
-      "invoiced": "Fatturato",
-      "accepted": "Accettato"
+      "draft": "In inserimento",
+      "invoiced": "Finalizzata",
+      "accepted": "Offerta vinta",
+      "lost": "Offerta persa",
+      "on_hold": "Sospesa",
+      "archived": "Archiviata"
     },
     "saveBeforeStatus": "Salva le modifiche prima di cambiare stato",
     "customerCompany": "Cliente / Azienda",
@@ -1300,7 +1305,7 @@
       "product_family_characteristic_delete": "{item, select, none {Caratteristica eliminata} other {Eliminata {item}}}",
       "product_family_image_create": "{item, select, none {Immagine aggiunta} other {Immagine {item} aggiunta}}",
       "product_family_image_update": "{item, select, none {Titolo dell'immagine modificato} other {Titolo dell'immagine impostato su {item}}}",
-      "product_family_image_delete": "{item, select, none {Immagine rimossa} other {Immagine {item} rimossa}}",
+      "product_family_image_delete": "Immagine rimossa",
       "product_family_matrix_update": "{item, select, none {Tabella prezzi modificata} other {Tabella prezzi di {item} modificata}}",
       "product_family_share_update": "{count, plural, =0 {Condivisione rimossa per tutte le aziende} one {Condivisa con # azienda} other {Condivisa con # aziende}}",
       "product_family_price_validity_update": "{validTo, select, none {Validità prezzi impostata: dal {validFrom}} other {Validità prezzi impostata: {validFrom} – {validTo}}}",
@@ -1310,8 +1315,7 @@
       "product_family_price_list_unset": "Segnata senza listino",
       "product_family_library_add": "Rimessa nella libreria aziendale",
       "product_family_library_remove": "Tolta dalla libreria aziendale",
-      "product_family_image_upload": "Immagine caricata",
-      "product_family_image_delete": "Immagine rimossa"
+      "product_family_image_upload": "Immagine caricata"
     }
   },
   "productFamilyUpload": {
@@ -1565,6 +1569,81 @@
       "newQuote": "Nuovo preventivo per Studio Rossi",
       "count": "Quanti prodotti ci sono in Cassonetto Coibentato MyBox Revo?",
       "example": "Aggiungi una riga MyBox Revo Light profondità 150, 1200×1400 mm, quantità 1"
+    }
+  },
+  "v2": {
+    "shell": {
+      "workspace": "Workspace",
+      "searchEverything": "Cerca ovunque…",
+      "toggleSidebar": "Mostra/nascondi barra laterale",
+      "notifications": "Notifiche",
+      "language": "Lingua",
+      "handbook": "Manuale",
+      "companySettings": "Impostazioni azienda",
+      "signOut": "Esci",
+      "nav": {
+        "dashboard": "Cruscotto",
+        "quotes": "Preventivi",
+        "productFamilies": "Famiglie di prodotto",
+        "partners": "Partner",
+        "settings": "Impostazioni",
+        "handbook": "Manuale",
+        "adminPortal": "Portale admin"
+      }
+    },
+    "quotes": {
+      "title": "Preventivi",
+      "tab": {
+        "all": "Tutti",
+        "favorites": "Preferiti",
+        "archived": "Archiviati"
+      },
+      "newQuote": "Nuovo preventivo",
+      "searchPlaceholder": "Cerca per riferimento, cliente o cantiere…",
+      "filters": "Filtri",
+      "sort": "Ordina",
+      "sortBy": {
+        "updated": "Ultima modifica",
+        "customer": "Cliente",
+        "total": "Totale"
+      },
+      "status": "Stato",
+      "col": {
+        "customer": "Cliente",
+        "variant": "Variante",
+        "total": "Totale",
+        "status": "Stato"
+      },
+      "showVariants": "Mostra le varianti di {reference}",
+      "variantsSummary": "{variants, plural, one {# variante} other {# varianti}} · {versions, plural, one {# versione} other {# versioni}} × {alternatives, plural, one {# alternativa} other {# alternative}}",
+      "variantsHint": "Passa sopra una variante per aprirla, metterla tra i preferiti o copiarla nella versione successiva",
+      "final": "Finale",
+      "open": "Apri",
+      "empty": "Vuota",
+      "copyHere": "Copia {code} qui",
+      "favorite": "Aggiungi ai preferiti",
+      "unfavorite": "Togli dai preferiti",
+      "more": "Altro",
+      "archive": "Archivia",
+      "restore": "Ripristina",
+      "archived": "Preventivo archiviato",
+      "restored": "Preventivo ripristinato",
+      "actionFailed": "Non è riuscito. Riprova.",
+      "loadFailed": "Impossibile caricare i preventivi",
+      "noMatches": "Nessun preventivo corrisponde",
+      "close": "Chiudi",
+      "cancel": "Annulla",
+      "create": "Crea preventivo",
+      "newRequired": "Riferimento e cliente sono obbligatori",
+      "newFailed": "Impossibile creare il preventivo",
+      "new": {
+        "reference": "N. preventivo",
+        "customerName": "Cliente",
+        "customerAddress": "Indirizzo",
+        "customerCity": "Città",
+        "projectLocation": "Progetto / Cantiere"
+      },
+      "emptyList": "Ancora nessun preventivo"
     }
   }
 }

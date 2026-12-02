@@ -1,0 +1,27 @@
+{
+  "id": "features/admin-panel",
+  "title": "Admin panel",
+  "description": "Super-admin only (admin@schuco-demo.it). Open it from Admin portal in the sidebar.",
+  "source": "@site/docs/features/admin-panel.md",
+  "sourceDirName": "features",
+  "slug": "/features/admin-panel",
+  "permalink": "/features/admin-panel",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 6,
+  "frontMatter": {
+    "sidebar_position": 6,
+    "title": "Admin panel"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Roles & permissions",
+    "permalink": "/features/roles-and-permissions"
+  },
+  "next": {
+    "title": "Excel import format",
+    "permalink": "/excel-format"
+  }
+}

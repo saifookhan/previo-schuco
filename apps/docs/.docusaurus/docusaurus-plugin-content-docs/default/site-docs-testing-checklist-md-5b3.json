@@ -1,0 +1,27 @@
+{
+  "id": "testing-checklist",
+  "title": "Testing checklist",
+  "description": "An end-to-end run through the main flows. Use Demo logins to switch users.",
+  "source": "@site/docs/testing-checklist.md",
+  "sourceDirName": ".",
+  "slug": "/testing-checklist",
+  "permalink": "/testing-checklist",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 10,
+  "frontMatter": {
+    "sidebar_position": 10,
+    "title": "Testing checklist"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "API reference",
+    "permalink": "/api"
+  },
+  "next": {
+    "title": "Not built yet",
+    "permalink": "/known-gaps"
+  }
+}

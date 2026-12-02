@@ -1,0 +1,27 @@
+{
+  "id": "features/users-and-onboarding",
+  "title": "Utenti e onboarding",
+  "description": "Non esiste registrazione pubblica. Gli utenti entrano solo tramite invito.",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/features/users-and-onboarding.md",
+  "sourceDirName": "features",
+  "slug": "/features/users-and-onboarding",
+  "permalink": "/it/features/users-and-onboarding",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 4,
+  "frontMatter": {
+    "sidebar_position": 4,
+    "title": "Utenti e onboarding"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Preventivi",
+    "permalink": "/it/features/quotes"
+  },
+  "next": {
+    "title": "Ruoli e permessi",
+    "permalink": "/it/features/roles-and-permissions"
+  }
+}

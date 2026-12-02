@@ -1,0 +1,23 @@
+{
+  "id": "release-notes",
+  "title": "Versionshinweise",
+  "description": "Was sich geändert hat, neueste zuerst. Zeigt, was neu zu testen ist.",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/release-notes.md",
+  "sourceDirName": ".",
+  "slug": "/release-notes",
+  "permalink": "/de/release-notes",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 14,
+  "frontMatter": {
+    "sidebar_position": 14,
+    "title": "Versionshinweise"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Fehler melden",
+    "permalink": "/de/reporting-bugs"
+  }
+}

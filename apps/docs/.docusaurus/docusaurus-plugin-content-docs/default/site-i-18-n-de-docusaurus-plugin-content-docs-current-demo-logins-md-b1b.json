@@ -1,0 +1,27 @@
+{
+  "id": "demo-logins",
+  "title": "Demo-Anmeldungen",
+  "description": "Die Datenbank enthält Demo-Unternehmen und einen Benutzer pro Rolle. Auf der Anmeldeseite unter",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/demo-logins.md",
+  "sourceDirName": ".",
+  "slug": "/demo-logins",
+  "permalink": "/de/demo-logins",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 3,
+  "frontMatter": {
+    "sidebar_position": 3,
+    "title": "Demo-Anmeldungen"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "URLs",
+    "permalink": "/de/urls"
+  },
+  "next": {
+    "title": "E-Mail & Mailpit",
+    "permalink": "/de/email-mailpit"
+  }
+}

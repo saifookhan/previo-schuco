@@ -1,0 +1,27 @@
+{
+  "id": "features/quotes",
+  "title": "Preventivi",
+  "description": "Dove: Preventivi nella barra laterale · la visualizzazione richiede quote.view, creare e modificare",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/features/quotes.md",
+  "sourceDirName": "features",
+  "slug": "/features/quotes",
+  "permalink": "/it/features/quotes",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 3,
+  "frontMatter": {
+    "sidebar_position": 3,
+    "title": "Preventivi"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Condivisione delle famiglie",
+    "permalink": "/it/features/sharing"
+  },
+  "next": {
+    "title": "Utenti e onboarding",
+    "permalink": "/it/features/users-and-onboarding"
+  }
+}

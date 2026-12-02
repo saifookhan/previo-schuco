@@ -1,0 +1,27 @@
+{
+  "id": "known-gaps",
+  "title": "Non ancora realizzato",
+  "description": "Cose che i tester non devono segnalare come bug — sono note e pianificate:",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/known-gaps.md",
+  "sourceDirName": ".",
+  "slug": "/known-gaps",
+  "permalink": "/it/known-gaps",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 11,
+  "frontMatter": {
+    "sidebar_position": 11,
+    "title": "Non ancora realizzato"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Checklist di test",
+    "permalink": "/it/testing-checklist"
+  },
+  "next": {
+    "title": "Segnalare un bug",
+    "permalink": "/it/reporting-bugs"
+  }
+}

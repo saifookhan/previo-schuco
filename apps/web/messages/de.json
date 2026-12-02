@@ -702,9 +702,12 @@
     "total": "Gesamt",
     "created": "Erstellt",
     "statusValue": {
-      "draft": "Entwurf",
-      "invoiced": "Fakturiert",
-      "accepted": "Angenommen"
+      "draft": "In Bearbeitung",
+      "invoiced": "Finalisiert",
+      "accepted": "Gewonnen",
+      "lost": "Verloren",
+      "on_hold": "Pausiert",
+      "archived": "Archiviert"
     },
     "newQuote": "Neues Angebot",
     "newQuoteTitle": "Neues Angebot",
@@ -905,7 +908,6 @@
     "matrixNewAlternative": "Neue Alternative {next}",
     "newAlternative": "Neue Alternative aus {code}",
     "duplicateThis": "{code} als neues Angebot duplizieren",
-    "duplicate": "Duplizieren",
     "duplicateTitle": "{code} als neues Angebot duplizieren",
     "duplicateHint": "Die Kopie ist ein neues Angebot, dessen einzige Variante V1A1 ist. Ungespeicherte Änderungen sind nicht enthalten.",
     "duplicateRequired": "Eine Referenz ist erforderlich",
@@ -926,9 +928,12 @@
     "archivedNotice": "Dieses Angebot ist archiviert. Es bleibt aus der Liste, bis es jemand wiederherstellt.",
     "markAs": "Markieren als",
     "markStatus": {
-      "draft": "Entwurf",
-      "invoiced": "Fakturiert",
-      "accepted": "Angenommen"
+      "draft": "In Bearbeitung",
+      "invoiced": "Finalisiert",
+      "accepted": "Gewonnen",
+      "lost": "Verloren",
+      "on_hold": "Pausiert",
+      "archived": "Archiviert"
     },
     "saveBeforeStatus": "Änderungen vor dem Statuswechsel speichern",
     "customerCompany": "Kunde / Firma",
@@ -1300,7 +1305,7 @@
       "product_family_characteristic_delete": "{item, select, none {Merkmal gelöscht} other {Gelöscht: {item}}}",
       "product_family_image_create": "{item, select, none {Bild hinzugefügt} other {Bild {item} hinzugefügt}}",
       "product_family_image_update": "{item, select, none {Bildtitel bearbeitet} other {Bildtitel auf {item} gesetzt}}",
-      "product_family_image_delete": "{item, select, none {Bild entfernt} other {Bild {item} entfernt}}",
+      "product_family_image_delete": "Bild entfernt",
       "product_family_matrix_update": "{item, select, none {Preistabelle bearbeitet} other {Preistabelle von {item} bearbeitet}}",
       "product_family_share_update": "{count, plural, =0 {Freigabe für alle Unternehmen entfernt} one {Mit # Unternehmen geteilt} other {Mit # Unternehmen geteilt}}",
       "product_family_price_validity_update": "{validTo, select, none {Preisgültigkeit festgelegt: ab {validFrom}} other {Preisgültigkeit festgelegt: {validFrom} – {validTo}}}",
@@ -1310,8 +1315,7 @@
       "product_family_price_list_unset": "Als ohne Preisliste markiert",
       "product_family_library_add": "Wieder in die Firmenbibliothek aufgenommen",
       "product_family_library_remove": "Aus der Firmenbibliothek genommen",
-      "product_family_image_upload": "Bild hochgeladen",
-      "product_family_image_delete": "Bild entfernt"
+      "product_family_image_upload": "Bild hochgeladen"
     }
   },
   "productFamilyUpload": {
@@ -1565,6 +1569,81 @@
       "newQuote": "Neues Angebot für Studio Rossi",
       "count": "Wie viele Produkte gibt es in Cassonetto Coibentato MyBox Revo?",
       "example": "Zeile hinzufügen: MyBox Revo Light, Tiefe 150, 1200×1400 mm, Menge 1"
+    }
+  },
+  "v2": {
+    "shell": {
+      "workspace": "Workspace",
+      "searchEverything": "Alles durchsuchen…",
+      "toggleSidebar": "Seitenleiste ein/aus",
+      "notifications": "Benachrichtigungen",
+      "language": "Sprache",
+      "handbook": "Handbuch",
+      "companySettings": "Firmeneinstellungen",
+      "signOut": "Abmelden",
+      "nav": {
+        "dashboard": "Dashboard",
+        "quotes": "Angebote",
+        "productFamilies": "Produktfamilien",
+        "partners": "Partner",
+        "settings": "Einstellungen",
+        "handbook": "Handbuch",
+        "adminPortal": "Admin-Portal"
+      }
+    },
+    "quotes": {
+      "title": "Angebote",
+      "tab": {
+        "all": "Alle",
+        "favorites": "Favoriten",
+        "archived": "Archiviert"
+      },
+      "newQuote": "Neues Angebot",
+      "searchPlaceholder": "Nach Referenz, Kunde oder Baustelle suchen…",
+      "filters": "Filter",
+      "sort": "Sortieren",
+      "sortBy": {
+        "updated": "Zuletzt geändert",
+        "customer": "Kunde",
+        "total": "Summe"
+      },
+      "status": "Status",
+      "col": {
+        "customer": "Kunde",
+        "variant": "Variante",
+        "total": "Summe",
+        "status": "Status"
+      },
+      "showVariants": "Varianten von {reference} anzeigen",
+      "variantsSummary": "{variants, plural, one {# Variante} other {# Varianten}} · {versions, plural, one {# Version} other {# Versionen}} × {alternatives, plural, one {# Alternative} other {# Alternativen}}",
+      "variantsHint": "Über eine Variante fahren, um sie zu öffnen, zu markieren oder in die nächste Version zu kopieren",
+      "final": "Final",
+      "open": "Öffnen",
+      "empty": "Leer",
+      "copyHere": "{code} hierher kopieren",
+      "favorite": "Zu Favoriten",
+      "unfavorite": "Aus Favoriten entfernen",
+      "more": "Mehr",
+      "archive": "Archivieren",
+      "restore": "Wiederherstellen",
+      "archived": "Angebot archiviert",
+      "restored": "Angebot wiederhergestellt",
+      "actionFailed": "Das hat nicht geklappt. Bitte erneut versuchen.",
+      "loadFailed": "Die Angebote konnten nicht geladen werden",
+      "noMatches": "Keine passenden Angebote",
+      "close": "Schließen",
+      "cancel": "Abbrechen",
+      "create": "Angebot erstellen",
+      "newRequired": "Referenz und Kunde sind Pflichtfelder",
+      "newFailed": "Das Angebot konnte nicht erstellt werden",
+      "new": {
+        "reference": "Angebotsnr.",
+        "customerName": "Kunde",
+        "customerAddress": "Adresse",
+        "customerCity": "Ort",
+        "projectLocation": "Projekt / Baustelle"
+      },
+      "emptyList": "Noch keine Angebote"
     }
   }
 }

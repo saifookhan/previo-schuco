@@ -239,6 +239,13 @@
       "when": 1795766400003,
       "tag": "0034_product_family_image_slots",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1795766400004,
+      "tag": "0035_quote_status_lost_on_hold_archived",
+      "breakpoints": true
     }
   ]
 }

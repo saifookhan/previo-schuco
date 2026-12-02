@@ -1,0 +1,27 @@
+{
+  "id": "demo-data",
+  "title": "Demo data",
+  "description": "Every environment comes with ready-made data, so you can start testing right after logging in.",
+  "source": "@site/docs/demo-data.md",
+  "sourceDirName": ".",
+  "slug": "/demo-data",
+  "permalink": "/demo-data",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 4,
+  "frontMatter": {
+    "sidebar_position": 4,
+    "title": "Demo data"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Email & Mailpit",
+    "permalink": "/email-mailpit"
+  },
+  "next": {
+    "title": "Product families (catalog)",
+    "permalink": "/features/product-families"
+  }
+}

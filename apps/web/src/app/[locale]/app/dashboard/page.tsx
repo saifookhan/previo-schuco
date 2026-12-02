@@ -104,6 +104,9 @@ const DashboardPage = async ({ searchParams }: { searchParams: Promise<Record<st
     draft: tStatus('draft'),
     invoiced: tStatus('invoiced'),
     accepted: tStatus('accepted'),
+    lost: tStatus('lost'),
+    on_hold: tStatus('on_hold'),
+    archived: tStatus('archived'),
   } as const
 
   const periodLabel = { week: t('periodWeek'), month: t('periodMonth'), year: t('periodYear') } as const

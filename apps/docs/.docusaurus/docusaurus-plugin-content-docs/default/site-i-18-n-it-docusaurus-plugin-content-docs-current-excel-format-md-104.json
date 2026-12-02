@@ -1,0 +1,27 @@
+{
+  "id": "excel-format",
+  "title": "Formato di importazione Excel",
+  "description": "Una famiglia di prodotto si importa da un file Excel (.xlsx). Nomi dei fogli e intestazioni delle",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/excel-format.md",
+  "sourceDirName": ".",
+  "slug": "/excel-format",
+  "permalink": "/it/excel-format",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 5,
+  "frontMatter": {
+    "sidebar_position": 5,
+    "title": "Formato di importazione Excel"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Pannello admin",
+    "permalink": "/it/features/admin-panel"
+  },
+  "next": {
+    "title": "Come vengono calcolati i prezzi",
+    "permalink": "/it/pricing"
+  }
+}

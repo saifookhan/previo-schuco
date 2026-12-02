@@ -409,6 +409,25 @@ describe('saving a version', () => {
     expect((await getQuote(ctx(), quote.quote.id))!.quote.status).toBe('draft')
   })
 
+  it('lost, on hold and archived need no valid prices, and only a draft is fixed in place', async () => {
+    const family = await importFreshFamily()
+    const line = await matrixLineOf(family.id)
+    const quote = await newQuote('TEST-Q-SVC-STATUSES')
+    const saved = await save(quote, { families: [familyOf(family.id, [catalogLine(line.id)])] })
+    await setProductFamilyPriceValidityDates(ctx(), actor, family.id, { priceValidFrom: '2020-01-01', priceValidTo: '2020-12-31' })
+
+    for (const status of ['on_hold', 'lost', 'archived'] as const) {
+      const changed = await setQuoteVersionStatusById(ctx(), actor, quote.quote.id, saved.version.id, status)
+      expect(changed.version.status).toBe(status)
+      expect(changed.quote.status).toBe(status)
+      await expect(save(changed, { families: changed.version.document.families })).rejects.toThrow(/save your changes as a new version/)
+    }
+    await expect(setQuoteVersionStatusById(ctx(), actor, quote.quote.id, saved.version.id, 'invoiced')).rejects.toThrow(/expired on 2020-12-31/)
+    await expect(
+      setQuoteVersionStatusById(ctx(), actor, quote.quote.id, saved.version.id, 'rejected' as never),
+    ).rejects.toThrow(/Status must be one of draft, invoiced, accepted, lost, on_hold, archived/)
+  })
+
   it("can't be seen or saved by another company", async () => {
     const quote = await newQuote('TEST-Q-SVC-ISOLATION')
     const strangerCtx = { effectiveCompanyId: '00000000-0000-0000-0000-000000000000', isSuperAdmin: false }

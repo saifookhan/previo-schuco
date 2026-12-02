@@ -1,0 +1,27 @@
+{
+  "id": "features/roles-and-permissions",
+  "title": "Rollen & Berechtigungen",
+  "description": "Berechtigungen",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/features/roles-and-permissions.md",
+  "sourceDirName": "features",
+  "slug": "/features/roles-and-permissions",
+  "permalink": "/de/features/roles-and-permissions",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 5,
+  "frontMatter": {
+    "sidebar_position": 5,
+    "title": "Rollen & Berechtigungen"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Benutzer & Onboarding",
+    "permalink": "/de/features/users-and-onboarding"
+  },
+  "next": {
+    "title": "Admin-Bereich",
+    "permalink": "/de/features/admin-panel"
+  }
+}

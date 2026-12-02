@@ -1,0 +1,27 @@
+{
+  "id": "features/product-families",
+  "title": "Famiglie di prodotto (catalogo)",
+  "description": "Una famiglia di prodotto è il catalogo di un produttore per un tipo di prodotto (ad esempio una serie di finestre).",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/features/product-families.md",
+  "sourceDirName": "features",
+  "slug": "/features/product-families",
+  "permalink": "/it/features/product-families",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 1,
+  "frontMatter": {
+    "sidebar_position": 1,
+    "title": "Famiglie di prodotto (catalogo)"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Dati demo",
+    "permalink": "/it/demo-data"
+  },
+  "next": {
+    "title": "Partner",
+    "permalink": "/it/features/partners"
+  }
+}

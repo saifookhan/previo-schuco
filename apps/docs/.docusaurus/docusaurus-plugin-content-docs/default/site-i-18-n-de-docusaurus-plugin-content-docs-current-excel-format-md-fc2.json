@@ -1,0 +1,27 @@
+{
+  "id": "excel-format",
+  "title": "Excel-Importformat",
+  "description": "Eine Produktfamilie wird aus einer Excel-Datei (.xlsx) importiert. Blattnamen und Spaltenüberschriften",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/excel-format.md",
+  "sourceDirName": ".",
+  "slug": "/excel-format",
+  "permalink": "/de/excel-format",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 5,
+  "frontMatter": {
+    "sidebar_position": 5,
+    "title": "Excel-Importformat"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Admin-Bereich",
+    "permalink": "/de/features/admin-panel"
+  },
+  "next": {
+    "title": "Wie Preise berechnet werden",
+    "permalink": "/de/pricing"
+  }
+}

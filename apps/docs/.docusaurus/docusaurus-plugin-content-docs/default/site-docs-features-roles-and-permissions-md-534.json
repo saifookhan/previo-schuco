@@ -1,0 +1,27 @@
+{
+  "id": "features/roles-and-permissions",
+  "title": "Roles & permissions",
+  "description": "Permissions",
+  "source": "@site/docs/features/roles-and-permissions.md",
+  "sourceDirName": "features",
+  "slug": "/features/roles-and-permissions",
+  "permalink": "/features/roles-and-permissions",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 5,
+  "frontMatter": {
+    "sidebar_position": 5,
+    "title": "Roles & permissions"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Users & onboarding",
+    "permalink": "/features/users-and-onboarding"
+  },
+  "next": {
+    "title": "Admin panel",
+    "permalink": "/features/admin-panel"
+  }
+}

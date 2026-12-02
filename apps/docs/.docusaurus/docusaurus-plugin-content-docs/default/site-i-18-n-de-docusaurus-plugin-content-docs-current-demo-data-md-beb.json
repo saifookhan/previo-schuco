@@ -1,0 +1,27 @@
+{
+  "id": "demo-data",
+  "title": "Demo-Daten",
+  "description": "Jede Umgebung enthält vorbereitete Daten, damit direkt nach der Anmeldung getestet werden kann.",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/demo-data.md",
+  "sourceDirName": ".",
+  "slug": "/demo-data",
+  "permalink": "/de/demo-data",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 4,
+  "frontMatter": {
+    "sidebar_position": 4,
+    "title": "Demo-Daten"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "E-Mail & Mailpit",
+    "permalink": "/de/email-mailpit"
+  },
+  "next": {
+    "title": "Produktfamilien (Katalog)",
+    "permalink": "/de/features/product-families"
+  }
+}

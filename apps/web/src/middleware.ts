@@ -47,7 +47,7 @@ const intlMiddleware = createMiddleware({
   localePrefix: 'never',
 })
 
-const protectedPrefixes = ['/app', '/admin', '/print', '/help']
+const protectedPrefixes = ['/app', '/admin', '/print', '/help', '/v2']
 
 /**
  * Protect signed-in routes; delegate i18n to next-intl middleware.

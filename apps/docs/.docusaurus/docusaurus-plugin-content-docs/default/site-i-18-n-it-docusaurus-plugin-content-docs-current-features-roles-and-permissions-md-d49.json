@@ -1,0 +1,27 @@
+{
+  "id": "features/roles-and-permissions",
+  "title": "Ruoli e permessi",
+  "description": "Permessi",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/features/roles-and-permissions.md",
+  "sourceDirName": "features",
+  "slug": "/features/roles-and-permissions",
+  "permalink": "/it/features/roles-and-permissions",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 5,
+  "frontMatter": {
+    "sidebar_position": 5,
+    "title": "Ruoli e permessi"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Utenti e onboarding",
+    "permalink": "/it/features/users-and-onboarding"
+  },
+  "next": {
+    "title": "Pannello admin",
+    "permalink": "/it/features/admin-panel"
+  }
+}

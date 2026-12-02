@@ -1,0 +1,27 @@
+{
+  "id": "email-mailpit",
+  "title": "Email e Mailpit",
+  "description": "L'app invia due tipi di email: inviti (con un link per impostare la password) e reset password.",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/email-mailpit.mdx",
+  "sourceDirName": ".",
+  "slug": "/email-mailpit",
+  "permalink": "/it/email-mailpit",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 4,
+  "frontMatter": {
+    "sidebar_position": 4,
+    "title": "Email e Mailpit"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Accessi demo",
+    "permalink": "/it/demo-logins"
+  },
+  "next": {
+    "title": "Dati demo",
+    "permalink": "/it/demo-data"
+  }
+}

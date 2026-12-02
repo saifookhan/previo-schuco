@@ -1,0 +1,27 @@
+{
+  "id": "features/quotes",
+  "title": "Angebote",
+  "description": "Wo: Angebote in der Seitenleiste · Ansehen benötigt quote.view, Erstellen und Bearbeiten benötigt",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/features/quotes.md",
+  "sourceDirName": "features",
+  "slug": "/features/quotes",
+  "permalink": "/de/features/quotes",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 3,
+  "frontMatter": {
+    "sidebar_position": 3,
+    "title": "Angebote"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Familien teilen",
+    "permalink": "/de/features/sharing"
+  },
+  "next": {
+    "title": "Benutzer & Onboarding",
+    "permalink": "/de/features/users-and-onboarding"
+  }
+}

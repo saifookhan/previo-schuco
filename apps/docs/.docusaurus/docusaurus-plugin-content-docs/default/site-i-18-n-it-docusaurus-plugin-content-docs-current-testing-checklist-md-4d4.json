@@ -1,0 +1,27 @@
+{
+  "id": "testing-checklist",
+  "title": "Checklist di test",
+  "description": "Un percorso completo dei flussi principali. Usa gli Accessi demo per cambiare utente.",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/testing-checklist.md",
+  "sourceDirName": ".",
+  "slug": "/testing-checklist",
+  "permalink": "/it/testing-checklist",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 10,
+  "frontMatter": {
+    "sidebar_position": 10,
+    "title": "Checklist di test"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Riferimento API",
+    "permalink": "/it/api"
+  },
+  "next": {
+    "title": "Non ancora realizzato",
+    "permalink": "/it/known-gaps"
+  }
+}

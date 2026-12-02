@@ -1,0 +1,27 @@
+{
+  "id": "demo-data",
+  "title": "Dati demo",
+  "description": "Ogni ambiente ha dati già pronti, così puoi iniziare a testare subito dopo il login.",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/demo-data.md",
+  "sourceDirName": ".",
+  "slug": "/demo-data",
+  "permalink": "/it/demo-data",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 4,
+  "frontMatter": {
+    "sidebar_position": 4,
+    "title": "Dati demo"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Email e Mailpit",
+    "permalink": "/it/email-mailpit"
+  },
+  "next": {
+    "title": "Famiglie di prodotto (catalogo)",
+    "permalink": "/it/features/product-families"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "known-gaps",
+  "title": "Noch nicht umgesetzt",
+  "description": "Dinge, die Tester nicht als Fehler melden sollen — sie sind bekannt und geplant:",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/known-gaps.md",
+  "sourceDirName": ".",
+  "slug": "/known-gaps",
+  "permalink": "/de/known-gaps",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 11,
+  "frontMatter": {
+    "sidebar_position": 11,
+    "title": "Noch nicht umgesetzt"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Test-Checkliste",
+    "permalink": "/de/testing-checklist"
+  },
+  "next": {
+    "title": "Fehler melden",
+    "permalink": "/de/reporting-bugs"
+  }
+}

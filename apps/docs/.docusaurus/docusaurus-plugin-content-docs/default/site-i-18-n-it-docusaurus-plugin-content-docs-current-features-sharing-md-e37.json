@@ -1,0 +1,27 @@
+{
+  "id": "features/sharing",
+  "title": "Condivisione delle famiglie",
+  "description": "Un'azienda decide chi può usare ciascuna delle sue famiglie di prodotto, e cosa ottiene ogni azienda su ogni linea di",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/features/sharing.md",
+  "sourceDirName": "features",
+  "slug": "/features/sharing",
+  "permalink": "/it/features/sharing",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 2,
+  "frontMatter": {
+    "sidebar_position": 2,
+    "title": "Condivisione delle famiglie"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Partner",
+    "permalink": "/it/features/partners"
+  },
+  "next": {
+    "title": "Preventivi",
+    "permalink": "/it/features/quotes"
+  }
+}

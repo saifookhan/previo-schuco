@@ -213,6 +213,9 @@ const emptyStatus = (): Record<QuoteStatus, MoneyBag> => ({
   draft: emptyBag(),
   invoiced: emptyBag(),
   accepted: emptyBag(),
+  lost: emptyBag(),
+  on_hold: emptyBag(),
+  archived: emptyBag(),
 })
 
 /** `quotes.total_price` is numeric(14,2). Non-numeric junk counts as zero. */
@@ -230,6 +233,9 @@ const publishStatus = (bags: Record<QuoteStatus, MoneyBag>): DashboardStatusAmou
   draft: publishBag(bags.draft),
   invoiced: publishBag(bags.invoiced),
   accepted: publishBag(bags.accepted),
+  lost: publishBag(bags.lost),
+  on_hold: publishBag(bags.on_hold),
+  archived: publishBag(bags.archived),
 })
 
 const addMoney = (bag: MoneyBag, cents: number) => {
@@ -341,12 +347,13 @@ const periodOutcome = (
   let latest: DashboardStatusEvent | null = null
   let anyDecision = false
   for (const event of events) {
-    if (event.to !== 'accepted' && event.to !== 'rejected') continue
+    // `lost` (Offerta persa) is today's name for a rejection.
+    if (event.to !== 'accepted' && event.to !== 'rejected' && event.to !== 'lost') continue
     anyDecision = true
     if (!inRange(event.at, range)) continue
     if (!latest || event.at.getTime() >= latest.at.getTime()) latest = event
   }
-  if (latest) return latest.to as 'accepted' | 'rejected'
+  if (latest) return latest.to === 'accepted' ? 'accepted' : 'rejected'
   if (anyDecision) return null
   if (quote.status === 'accepted' && inRange(quote.updatedAt, range)) return 'accepted'
   return null

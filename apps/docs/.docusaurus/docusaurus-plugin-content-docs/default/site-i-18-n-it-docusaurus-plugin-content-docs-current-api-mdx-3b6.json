@@ -1,0 +1,27 @@
+{
+  "id": "api",
+  "title": "Riferimento API",
+  "description": "L'API è documentata con OpenAPI.",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/api.mdx",
+  "sourceDirName": ".",
+  "slug": "/api",
+  "permalink": "/it/api",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 13,
+  "frontMatter": {
+    "sidebar_position": 13,
+    "title": "Riferimento API"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Come vengono calcolati i prezzi",
+    "permalink": "/it/pricing"
+  },
+  "next": {
+    "title": "Checklist di test",
+    "permalink": "/it/testing-checklist"
+  }
+}

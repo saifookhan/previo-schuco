@@ -1,0 +1,27 @@
+{
+  "id": "reporting-bugs",
+  "title": "Fehler melden",
+  "description": "Vor dem Melden Noch nicht umgesetzt prüfen — diese Dinge sind bekannt.",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/reporting-bugs.md",
+  "sourceDirName": ".",
+  "slug": "/reporting-bugs",
+  "permalink": "/de/reporting-bugs",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 12,
+  "frontMatter": {
+    "sidebar_position": 12,
+    "title": "Fehler melden"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Noch nicht umgesetzt",
+    "permalink": "/de/known-gaps"
+  },
+  "next": {
+    "title": "Versionshinweise",
+    "permalink": "/de/release-notes"
+  }
+}

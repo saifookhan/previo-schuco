@@ -1,0 +1,224 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useLocale, useTranslations } from 'next-intl'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
+
+import { Toaster } from '@/components/toaster'
+import { useAuth } from '@/hooks/use-auth'
+import { locales, type Locale } from '@/i18n/config'
+import { useRouter } from '@/i18n/navigation'
+import { canAccess, PAGE_ACCESS, type GuardedPath } from '@/lib/auth/page-access'
+
+import { Bell, Book, Box, Building, Check, ChevronDown, ChevronRight, Handshake, Home, Search, Settings, Shield, Sidebar, SignOut, File } from './icons'
+
+/** A sidebar entry: `href` opens the v2 page when it exists, else the current app's; `access` is the page it guards like. */
+const MAIN_NAV = [
+  { key: 'dashboard', href: '/app/dashboard', access: '/app/dashboard', icon: Home },
+  { key: 'quotes', href: '/v2/quotes', access: '/app/quotes', icon: File },
+  { key: 'productFamilies', href: '/app/product-families', access: '/app/product-families', icon: Box },
+  { key: 'partners', href: '/app/partners', access: '/app/partners', icon: Handshake },
+] as const satisfies readonly { key: string; href: string; access: GuardedPath; icon: unknown }[]
+
+const LOCALE_NAMES: Record<Locale, string> = { it: 'Italiano', en: 'English', de: 'Deutsch' }
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join('')
+
+type Crumb = { label: string; href?: string }
+
+const CrumbsContext = createContext<(crumbs: Crumb[]) => void>(() => {})
+
+/** Sets the top bar's breadcrumb while the calling page is shown. */
+export const useV2Crumbs = (crumbs: Crumb[]) => {
+  const set = useContext(CrumbsContext)
+  const key = JSON.stringify(crumbs)
+  useEffect(() => {
+    set(JSON.parse(key) as Crumb[])
+  }, [key, set])
+}
+
+const AccountMenu = ({ onClose }: { onClose: () => void }) => {
+  const t = useTranslations('v2.shell')
+  const { user, signOut } = useAuth()
+  const locale = useLocale()
+  const router = useRouter()
+  const pathname = usePathname()
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !ref.current?.parentElement?.contains(event.target as Node)) onClose()
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [onClose])
+
+  if (!user) return null
+  const switchLocale = (next: Locale) => {
+    // localePrefix is 'never': the URL stays, so refresh() re-renders the server parts in the new language.
+    router.replace(pathname, { locale: next })
+    router.refresh()
+    onClose()
+  }
+
+  return (
+    <div ref={ref} className="menu" role="menu" style={{ position: 'absolute', left: 12, bottom: 72, width: 280, zIndex: 6 }}>
+      <div className="row" style={{ padding: '8px 10px 10px', gap: 10 }}>
+        <span className="av">{initials(user.name ?? user.email)}</span>
+        <span className="col" style={{ minWidth: 0 }}>
+          <span className="ell">{user.name ?? user.email}</span>
+          <span className="xs m ell">{user.email}</span>
+        </span>
+      </div>
+      <div className="msep" />
+      <div className="mlab">{t('language')}</div>
+      {locales.map((code) => (
+        <button
+          key={code}
+          type="button"
+          role="menuitemradio"
+          aria-checked={code === locale}
+          className={`mi${code === locale ? ' on' : ''}`}
+          style={{ width: '100%', border: 0, background: code === locale ? undefined : 'none', cursor: 'pointer' }}
+          onClick={() => switchLocale(code)}
+        >
+          {LOCALE_NAMES[code]}
+          <span className="r2">{code === locale ? <Check size={14} /> : null}</span>
+        </button>
+      ))}
+      <div className="msep" />
+      <Link href="/help" className="mi" role="menuitem" onClick={onClose}>
+        <Book size={16} />
+        {t('handbook')}
+      </Link>
+      {canAccess(user, PAGE_ACCESS['/app/settings/company']) ? (
+        <Link href="/app/settings/company" className="mi" role="menuitem" onClick={onClose}>
+          <Building size={16} />
+          {t('companySettings')}
+        </Link>
+      ) : null}
+      <div className="msep" />
+      <button type="button" role="menuitem" className="mi dg" style={{ width: '100%', border: 0, background: 'none', cursor: 'pointer' }} onClick={() => void signOut()}>
+        <SignOut size={16} />
+        {t('signOut')}
+      </button>
+    </div>
+  )
+}
+
+/** The client's design-system frame: sidebar (or rail), top bar with breadcrumb, and the page. */
+export const V2Shell = ({ fontClassName, children }: { fontClassName: string; children: React.ReactNode }) => {
+  const t = useTranslations('v2.shell')
+  const pathname = usePathname()
+  const { user } = useAuth()
+  const [collapsed, setCollapsed] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [crumbs, setCrumbs] = useState<Crumb[]>([])
+
+  const allowed = (path: GuardedPath) => (user ? canAccess(user, PAGE_ACCESS[path]) : false)
+  const settingsHref = (['/app/settings/company', '/app/settings/users', '/app/settings/audit-log'] as const).find(allowed)
+  // localePrefix is 'never', so the path has no locale segment.
+  const isOn = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
+
+  const item = (key: string, href: string, Icon: typeof Home) => (
+    <Link key={key} href={href} className={`nv${isOn(href) ? ' on' : ''}`} title={collapsed ? t(`nav.${key}`) : undefined}>
+      <Icon size={18} />
+      {collapsed ? null : <span>{t(`nav.${key}`)}</span>}
+    </Link>
+  )
+
+  return (
+    <CrumbsContext.Provider value={setCrumbs}>
+      <div className={`v2 r ${fontClassName}`}>
+        <div className="app">
+          <aside className={collapsed ? 'rail' : 'side'} style={{ position: 'relative' }}>
+            <div className="brand">
+              <i />
+              {collapsed ? null : 'previo'}
+            </div>
+            <nav className="col" style={{ gap: 2 }}>
+              {MAIN_NAV.filter((entry) => allowed(entry.access)).map((entry) => item(entry.key, entry.href, entry.icon))}
+            </nav>
+            {collapsed ? null : <div className="grp">{t('workspace')}</div>}
+            <nav className="col" style={{ gap: 2 }}>
+              {settingsHref ? item('settings', settingsHref, Settings) : null}
+              {item('handbook', '/help', Book)}
+              {allowed('/admin/dashboard') ? item('adminPortal', '/admin/dashboard', Shield) : null}
+            </nav>
+            {menuOpen ? <AccountMenu onClose={() => setMenuOpen(false)} /> : null}
+            <div className="sfoot">
+              {user ? (
+                <button
+                  type="button"
+                  className="me"
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen((open) => !open)}
+                  style={{ border: 0, background: menuOpen ? 'var(--f1)' : 'none', cursor: 'pointer', textAlign: 'left', width: '100%' }}
+                >
+                  <span className="av">{initials(user.name ?? user.email)}</span>
+                  {collapsed ? null : (
+                    <>
+                      <span className="col" style={{ minWidth: 0, flex: 1 }}>
+                        <span style={{ fontSize: 14, fontWeight: 400 }} className="ell">
+                          {user.name ?? user.email}
+                        </span>
+                        <span className="xs m ell">{user.company.name}</span>
+                      </span>
+                      <ChevronDown size={14} />
+                    </>
+                  )}
+                </button>
+              ) : null}
+            </div>
+          </aside>
+          <main className="main">
+            <header className="top">
+              <button type="button" className="btn g i" aria-label={t('toggleSidebar')} onClick={() => setCollapsed((value) => !value)}>
+                <Sidebar size={18} />
+              </button>
+              <div className="crumb">
+                {crumbs.map((crumb, index) => (
+                  <span key={`${crumb.label}-${index}`} className="row" style={{ gap: 8 }}>
+                    {index > 0 ? <ChevronRight size={14} className="m3" /> : null}
+                    {crumb.href && index < crumbs.length - 1 ? (
+                      <Link href={crumb.href}>{crumb.label}</Link>
+                    ) : (
+                      <span className={index === crumbs.length - 1 ? 'c' : undefined}>{crumb.label}</span>
+                    )}
+                  </span>
+                ))}
+              </div>
+              <div className="cmdk" aria-hidden="true">
+                <Search size={17} />
+                <span>{t('searchEverything')}</span>
+                <span className="k">
+                  <span className="kbd">⌘</span>
+                  <span className="kbd">K</span>
+                </span>
+              </div>
+              {allowed('/app/partners') ? (
+                <Link href="/app/partners" className="btn o i" aria-label={t('notifications')} style={{ position: 'relative' }}>
+                  <Bell size={18} />
+                </Link>
+              ) : null}
+            </header>
+            {children}
+          </main>
+        </div>
+        <Toaster />
+      </div>
+    </CrumbsContext.Provider>
+  )
+}

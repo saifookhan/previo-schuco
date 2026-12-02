@@ -1,0 +1,27 @@
+{
+  "id": "urls",
+  "title": "URL",
+  "description": "I link in questa pagina puntano all'ambiente per cui è stata generata questa documentazione.",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/urls.mdx",
+  "sourceDirName": ".",
+  "slug": "/urls",
+  "permalink": "/it/urls",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 2,
+  "frontMatter": {
+    "sidebar_position": 2,
+    "title": "URL"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Benvenuto",
+    "permalink": "/it/"
+  },
+  "next": {
+    "title": "Accessi demo",
+    "permalink": "/it/demo-logins"
+  }
+}

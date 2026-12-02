@@ -1,0 +1,27 @@
+{
+  "id": "reporting-bugs",
+  "title": "Segnalare un bug",
+  "description": "Prima di segnalare, controlla Non ancora realizzato — quelle cose sono note.",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/reporting-bugs.md",
+  "sourceDirName": ".",
+  "slug": "/reporting-bugs",
+  "permalink": "/it/reporting-bugs",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 12,
+  "frontMatter": {
+    "sidebar_position": 12,
+    "title": "Segnalare un bug"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Non ancora realizzato",
+    "permalink": "/it/known-gaps"
+  },
+  "next": {
+    "title": "Note di rilascio",
+    "permalink": "/it/release-notes"
+  }
+}

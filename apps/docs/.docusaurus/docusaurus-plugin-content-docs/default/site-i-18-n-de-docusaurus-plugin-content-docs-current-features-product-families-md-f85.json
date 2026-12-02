@@ -1,0 +1,27 @@
+{
+  "id": "features/product-families",
+  "title": "Produktfamilien (Katalog)",
+  "description": "Eine Produktfamilie ist der Katalog eines Herstellers für einen Produkttyp (zum Beispiel eine Fensterserie).",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/features/product-families.md",
+  "sourceDirName": "features",
+  "slug": "/features/product-families",
+  "permalink": "/de/features/product-families",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 1,
+  "frontMatter": {
+    "sidebar_position": 1,
+    "title": "Produktfamilien (Katalog)"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Demo-Daten",
+    "permalink": "/de/demo-data"
+  },
+  "next": {
+    "title": "Partner",
+    "permalink": "/de/features/partners"
+  }
+}

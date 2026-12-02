@@ -1,0 +1,10 @@
+import lunr from "/Users/arifiqbal/Saifu/Projects/previo-schuco/node_modules/.pnpm/lunr@2.3.9/node_modules/lunr/lunr.js";
+require("/Users/arifiqbal/Saifu/Projects/previo-schuco/node_modules/.pnpm/lunr-languages@1.23.0/node_modules/lunr-languages/lunr.stemmer.support.js")(lunr);
+require("/Users/arifiqbal/Saifu/Projects/previo-schuco/node_modules/.pnpm/lunr-languages@1.23.0/node_modules/lunr-languages/lunr.it.js")(lunr);
+require("/Users/arifiqbal/Saifu/Projects/previo-schuco/node_modules/.pnpm/lunr-languages@1.23.0/node_modules/lunr-languages/lunr.de.js")(lunr);
+require("/Users/arifiqbal/Saifu/Projects/previo-schuco/node_modules/.pnpm/lunr-languages@1.23.0/node_modules/lunr-languages/lunr.multi.js")(lunr);
+export const removeDefaultStopWordFilter = [];
+export const language = ["en","it","de"];
+export const searchIndexUrl = "search-index{dir}.json?_=c2eb6a9e";
+export const searchResultLimits = 8;
+export const fuzzyMatchingDistance = 1;

@@ -1,0 +1,27 @@
+{
+  "id": "api",
+  "title": "API reference",
+  "description": "The API is documented with OpenAPI.",
+  "source": "@site/docs/api.mdx",
+  "sourceDirName": ".",
+  "slug": "/api",
+  "permalink": "/api",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 13,
+  "frontMatter": {
+    "sidebar_position": 13,
+    "title": "API reference"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "How prices are calculated",
+    "permalink": "/pricing"
+  },
+  "next": {
+    "title": "Testing checklist",
+    "permalink": "/testing-checklist"
+  }
+}

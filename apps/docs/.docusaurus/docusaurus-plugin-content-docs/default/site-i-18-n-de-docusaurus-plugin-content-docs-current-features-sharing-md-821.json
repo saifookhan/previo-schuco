@@ -1,0 +1,27 @@
+{
+  "id": "features/sharing",
+  "title": "Familien teilen",
+  "description": "Ein Unternehmen entscheidet, wer jede seiner Produktfamilien nutzen darf und was jedes Unternehmen für jede",
+  "source": "@site/i18n/de/docusaurus-plugin-content-docs/current/features/sharing.md",
+  "sourceDirName": "features",
+  "slug": "/features/sharing",
+  "permalink": "/de/features/sharing",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 2,
+  "frontMatter": {
+    "sidebar_position": 2,
+    "title": "Familien teilen"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Partner",
+    "permalink": "/de/features/partners"
+  },
+  "next": {
+    "title": "Angebote",
+    "permalink": "/de/features/quotes"
+  }
+}

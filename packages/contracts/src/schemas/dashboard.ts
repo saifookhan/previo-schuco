@@ -40,6 +40,9 @@ const statusAmountsSchema = z.object({
   draft: countTotalSchema,
   invoiced: countTotalSchema,
   accepted: countTotalSchema,
+  lost: countTotalSchema,
+  on_hold: countTotalSchema,
+  archived: countTotalSchema,
 })
 export type DashboardStatusAmounts = z.infer<typeof statusAmountsSchema>
 

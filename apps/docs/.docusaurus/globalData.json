@@ -1,0 +1,123 @@
+{
+  "docusaurus-plugin-content-docs": {
+    "default": {
+      "path": "/de/",
+      "versions": [
+        {
+          "name": "current",
+          "label": "Next",
+          "isLast": true,
+          "path": "/de/",
+          "mainDocId": "intro",
+          "docs": [
+            {
+              "id": "api",
+              "path": "/de/api",
+              "sidebar": "docs"
+            },
+            {
+              "id": "demo-data",
+              "path": "/de/demo-data",
+              "sidebar": "docs"
+            },
+            {
+              "id": "demo-logins",
+              "path": "/de/demo-logins",
+              "sidebar": "docs"
+            },
+            {
+              "id": "email-mailpit",
+              "path": "/de/email-mailpit",
+              "sidebar": "docs"
+            },
+            {
+              "id": "excel-format",
+              "path": "/de/excel-format",
+              "sidebar": "docs"
+            },
+            {
+              "id": "features/admin-panel",
+              "path": "/de/features/admin-panel",
+              "sidebar": "docs"
+            },
+            {
+              "id": "features/partners",
+              "path": "/de/features/partners",
+              "sidebar": "docs"
+            },
+            {
+              "id": "features/product-families",
+              "path": "/de/features/product-families",
+              "sidebar": "docs"
+            },
+            {
+              "id": "features/quotes",
+              "path": "/de/features/quotes",
+              "sidebar": "docs"
+            },
+            {
+              "id": "features/roles-and-permissions",
+              "path": "/de/features/roles-and-permissions",
+              "sidebar": "docs"
+            },
+            {
+              "id": "features/sharing",
+              "path": "/de/features/sharing",
+              "sidebar": "docs"
+            },
+            {
+              "id": "features/users-and-onboarding",
+              "path": "/de/features/users-and-onboarding",
+              "sidebar": "docs"
+            },
+            {
+              "id": "intro",
+              "path": "/de/",
+              "sidebar": "docs"
+            },
+            {
+              "id": "known-gaps",
+              "path": "/de/known-gaps",
+              "sidebar": "docs"
+            },
+            {
+              "id": "pricing",
+              "path": "/de/pricing",
+              "sidebar": "docs"
+            },
+            {
+              "id": "release-notes",
+              "path": "/de/release-notes",
+              "sidebar": "docs"
+            },
+            {
+              "id": "reporting-bugs",
+              "path": "/de/reporting-bugs",
+              "sidebar": "docs"
+            },
+            {
+              "id": "testing-checklist",
+              "path": "/de/testing-checklist",
+              "sidebar": "docs"
+            },
+            {
+              "id": "urls",
+              "path": "/de/urls",
+              "sidebar": "docs"
+            }
+          ],
+          "draftIds": [],
+          "sidebars": {
+            "docs": {
+              "link": {
+                "path": "/de/",
+                "label": "intro"
+              }
+            }
+          }
+        }
+      ],
+      "breadcrumbs": true
+    }
+  }
+}

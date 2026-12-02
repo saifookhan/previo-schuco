@@ -1,0 +1,27 @@
+{
+  "id": "demo-logins",
+  "title": "Demo logins",
+  "description": "The database is seeded with demo companies and one user per role. On the login page, under",
+  "source": "@site/docs/demo-logins.md",
+  "sourceDirName": ".",
+  "slug": "/demo-logins",
+  "permalink": "/demo-logins",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 3,
+  "frontMatter": {
+    "sidebar_position": 3,
+    "title": "Demo logins"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "URLs",
+    "permalink": "/urls"
+  },
+  "next": {
+    "title": "Email & Mailpit",
+    "permalink": "/email-mailpit"
+  }
+}

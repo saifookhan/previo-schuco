@@ -3,10 +3,14 @@ import { z } from 'zod'
 import { businessUnitSchema, companyProfileSchema, salesContactSchema } from './company-profile'
 import { quoteDocumentSchema, quoteHeaderSchema } from './quote-document'
 
-export const quoteStatusSchema = z.enum(['draft', 'invoiced', 'accepted'])
+/**
+ * The client's six statuses: draft = In inserimento, invoiced = Finalizzata, accepted = Offerta vinta,
+ * lost = Offerta persa, on_hold = Sospesa, archived = Archiviata.
+ */
+export const quoteStatusSchema = z.enum(['draft', 'invoiced', 'accepted', 'lost', 'on_hold', 'archived'])
 export type QuoteStatus = z.infer<typeof quoteStatusSchema>
 
-/** A variant can be fixed in place only while it is a draft. Invoiced and accepted ones stay as saved. */
+/** A variant can be fixed in place only while it is a draft (In inserimento). Every other status stays as saved. */
 export const isEditableQuoteStatus = (status: QuoteStatus): boolean => status === 'draft'
 
 /** `V1A2` — version and alternative, the code shown on the quote. */

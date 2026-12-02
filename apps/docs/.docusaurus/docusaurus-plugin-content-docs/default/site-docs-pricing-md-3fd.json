@@ -1,0 +1,27 @@
+{
+  "id": "pricing",
+  "title": "How prices are calculated",
+  "description": "All sizes are in millimetres. B = width, H = height.",
+  "source": "@site/docs/pricing.md",
+  "sourceDirName": ".",
+  "slug": "/pricing",
+  "permalink": "/pricing",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 6,
+  "frontMatter": {
+    "sidebar_position": 6,
+    "title": "How prices are calculated"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Excel import format",
+    "permalink": "/excel-format"
+  },
+  "next": {
+    "title": "API reference",
+    "permalink": "/api"
+  }
+}

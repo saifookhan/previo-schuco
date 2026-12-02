@@ -433,6 +433,16 @@ describe('dashboard figures', () => {
     expect(result.topCustomers.byAccepted).toEqual([{ name: 'Rossi', count: 1, total: '80.00' }])
   })
 
+  it('counts a variant marked lost (Offerta persa) as a rejection, and lists lost and on-hold quotes by status', () => {
+    const sentAt = new Date('2026-11-26T10:00:00.000Z')
+    const lost = quote({ id: id(1), status: 'lost', totalPrice: '30.00', sentAt })
+    const paused = quote({ id: id(2), status: 'on_hold', totalPrice: '7.00', sentAt })
+    const result = build({ quotes: [lost, paused], events: [{ quoteId: id(1), at: new Date('2026-11-27T10:00:00.000Z'), to: 'lost' }] })
+    expect(result.winRate).toMatchObject({ accepted: 0, rejected: 1, acceptedOverDecided: 0 })
+    expect(result.funnel).toMatchObject({ lost: { count: 1, total: '30.00' }, on_hold: { count: 1, total: '7.00' } })
+    expect(result.kpis.openQuotes).toEqual({ count: 0, total: '0.00' })
+  })
+
   it('uses the latest decision in the period, and has no median without a usable sent date', () => {
     const sentAt = new Date('2026-11-29T10:00:00.000Z')
     const flipped = quote({ id: id(1), status: 'invoiced', totalPrice: '50.00', sentAt })

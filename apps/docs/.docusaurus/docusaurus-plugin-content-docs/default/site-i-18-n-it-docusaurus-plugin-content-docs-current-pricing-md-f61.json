@@ -1,0 +1,27 @@
+{
+  "id": "pricing",
+  "title": "Come vengono calcolati i prezzi",
+  "description": "Tutte le misure sono in millimetri. B = larghezza, H = altezza.",
+  "source": "@site/i18n/it/docusaurus-plugin-content-docs/current/pricing.md",
+  "sourceDirName": ".",
+  "slug": "/pricing",
+  "permalink": "/it/pricing",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 6,
+  "frontMatter": {
+    "sidebar_position": 6,
+    "title": "Come vengono calcolati i prezzi"
+  },
+  "sidebar": "docs",
+  "previous": {
+    "title": "Formato di importazione Excel",
+    "permalink": "/it/excel-format"
+  },
+  "next": {
+    "title": "Riferimento API",
+    "permalink": "/it/api"
+  }
+}
