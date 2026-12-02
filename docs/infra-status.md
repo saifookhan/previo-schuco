@@ -80,7 +80,7 @@ Production is a single self-hosted server running Docker Compose. See [deploymen
 | `infra/terraform/` | AWS dev environment (VPC, RDS, Cognito, ECS, ECR, S3). Retired; may be removed |
 | `scripts/env-fetch.sh`, `pnpm env:fetch`, `pnpm dev:hybrid`, `pnpm dev:remote` | Pulled credentials from AWS Secrets Manager for the retired dev environment |
 | `docs/adr/0002`, `0011` | Describe Cognito and Secrets Manager; superseded by ADR 0013 |
-| `users.cognito_sub` column | Kept as a nullable external-identity slot; used by the seeded demo users |
+| `users.cognito_sub` column | Nullable leftover from Cognito. The seed no longer writes it, and the admin users table no longer shows it |
 
 ## Product status (for context)
 

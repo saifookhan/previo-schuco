@@ -27,7 +27,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
   }
 
   await setSession({
-    sub: match.cognitoSub,
+    sub: match.email,
     email: match.email,
     name: match.name,
     isDevLogin: true,

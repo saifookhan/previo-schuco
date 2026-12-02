@@ -1,6 +1,6 @@
 import type { Context, Next } from 'hono'
 import { computePermissions, type Permission } from '@schuco/contracts'
-import { getCompanyById, getUserProfileByCognitoSub, getUserProfileById, withSystemTransaction, type UserProfile } from '@schuco/db'
+import { getCompanyById, getUserProfileByEmail, getUserProfileById, withSystemTransaction, type UserProfile } from '@schuco/db'
 
 import { isDevLoginAllowed } from '@schuco/env/dev-login'
 
@@ -64,9 +64,13 @@ export const requireAuth = async (c: Context, next: Next): Promise<Response | vo
   // isn't one anymore) and not the raw pooled `db` (which the
   // restricted app DB role can't read from at all under RLS with no
   // GUCs set).
-  profile = await withSystemTransaction(db, (tx) =>
-    payload.isDevLogin ? getUserProfileByCognitoSub(tx, payload.sub) : getUserProfileById(tx, payload.sub),
-  )
+  profile = await withSystemTransaction(db, (tx) => {
+    if (payload.isDevLogin) {
+      const email = payload.email?.toLowerCase()
+      return email ? getUserProfileByEmail(tx, email) : Promise.resolve(null)
+    }
+    return getUserProfileById(tx, payload.sub)
+  })
 
   if (!profile) {
     return c.json({ error: 'User not provisioned in PREVIO' }, 403)

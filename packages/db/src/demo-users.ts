@@ -14,7 +14,6 @@ export type DemoBusinessUnitKey =
 
 /** Demo user seed row — single source of truth for local dev and UI fixtures. */
 export interface DemoUserSeed {
-  cognitoSub: string
   email: string
   name: string
   roleId: DemoRoleId
@@ -31,7 +30,6 @@ export interface DemoUserSeed {
  */
 export const DEMO_USER_SEEDS: DemoUserSeed[] = [
   {
-    cognitoSub: 'seed-super-admin',
     email: 'admin@schuco-demo.it',
     name: 'Anna Bianchi',
     roleId: 'super-admin',
@@ -41,7 +39,6 @@ export const DEMO_USER_SEEDS: DemoUserSeed[] = [
     editBusinessUnits: ['schuco_hq'],
   },
   {
-    cognitoSub: 'seed-schuco-company-admin',
     email: 'elena.costa@schuco-demo.it',
     name: 'Elena Costa',
     roleId: 'company-admin',
@@ -51,7 +48,6 @@ export const DEMO_USER_SEEDS: DemoUserSeed[] = [
     editBusinessUnits: ['schuco_hq'],
   },
   {
-    cognitoSub: 'seed-suppli-company-admin',
     email: 'admin@suppli-demo.it',
     name: 'Paolo Suppli',
     roleId: 'company-admin',
@@ -61,7 +57,6 @@ export const DEMO_USER_SEEDS: DemoUserSeed[] = [
     editBusinessUnits: ['suppli_hq'],
   },
   {
-    cognitoSub: 'seed-company-admin',
     email: 'admin@technometal-demo.it',
     name: 'Luca Verdi',
     roleId: 'company-admin',
@@ -71,7 +66,6 @@ export const DEMO_USER_SEEDS: DemoUserSeed[] = [
     editBusinessUnits: ['technometal_a', 'technometal_b'],
   },
   {
-    cognitoSub: 'seed-super-user',
     email: 'manager@technometal-demo.it',
     name: 'Giulia Neri',
     roleId: 'super-user',
@@ -81,7 +75,6 @@ export const DEMO_USER_SEEDS: DemoUserSeed[] = [
     editBusinessUnits: ['technometal_b'],
   },
   {
-    cognitoSub: 'seed-user',
     email: 'sales@technometal-demo.it',
     name: 'Marco Rossi',
     roleId: 'user',
@@ -91,7 +84,6 @@ export const DEMO_USER_SEEDS: DemoUserSeed[] = [
     editBusinessUnits: ['technometal_a'],
   },
   {
-    cognitoSub: 'seed-fabbrikka-company-admin',
     email: 'admin@fabbrikka-demo.it',
     name: 'Sara Fabbrikka',
     roleId: 'company-admin',
