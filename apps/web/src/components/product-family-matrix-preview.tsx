@@ -5,10 +5,9 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { useMatrixDraft } from '@/hooks/use-matrix-draft'
 import { useAuth } from '@/hooks/use-auth'
-import { useRouter } from '@/i18n/navigation'
-import { fromDraft, sanitizeMatrix, toDraft, type MatrixDraft } from '@/lib/pricing-matrix'
-import { showToast } from '@/lib/toast'
+import { sanitizeMatrix } from '@/lib/pricing-matrix'
 import type { PricingMatrix } from '@/types/product-family'
 
 interface ProductFamilyMatrixPreviewProps {
@@ -37,88 +36,16 @@ export const ProductFamilyMatrixPreview = ({
   editable = false,
 }: ProductFamilyMatrixPreviewProps) => {
   const t = useTranslations('productFamilyEdit')
-  const router = useRouter()
   const { user, can } = useAuth()
   const [open, setOpen] = useState(false)
-  const [draft, setDraft] = useState<MatrixDraft | null>(null)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { draft, saving, error, startEdit, cancel, setWidth, setHeight, setCell, addColumn, addRow, removeColumn, removeRow, save } = useMatrixDraft(familyId, matrix)
 
   const canEdit = editable && !!user && can('catalog.edit')
   const clean = sanitizeMatrix(matrix)
 
   const close = () => {
     setOpen(false)
-    setDraft(null)
-    setError(null)
-  }
-
-  const startEdit = () => {
-    setDraft(toDraft(matrix))
-    setError(null)
-  }
-
-  const update = (fn: (d: MatrixDraft) => MatrixDraft) => setDraft((d) => (d ? fn(d) : d))
-
-  const setWidth = (c: number, v: string) =>
-    update((d) => ({ ...d, widths: d.widths.map((w, i) => (i === c ? v : w)) }))
-  const setHeight = (r: number, v: string) =>
-    update((d) => ({ ...d, heights: d.heights.map((h, i) => (i === r ? v : h)) }))
-  const setCell = (r: number, c: number, v: string) =>
-    update((d) => ({ ...d, cells: d.cells.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row)) }))
-
-  const addColumn = () =>
-    update((d) => {
-      const last = Number(d.widths[d.widths.length - 1])
-      return {
-        ...d,
-        widths: [...d.widths, Number.isFinite(last) ? String(last + 200) : ''],
-        cells: d.cells.map((row) => [...row, '']),
-      }
-    })
-  const addRow = () =>
-    update((d) => {
-      const last = Number(d.heights[d.heights.length - 1])
-      return {
-        ...d,
-        heights: [...d.heights, Number.isFinite(last) ? String(last + 200) : ''],
-        cells: [...d.cells, d.widths.map(() => '')],
-      }
-    })
-  const removeColumn = (c: number) =>
-    update((d) => ({ ...d, widths: d.widths.filter((_, i) => i !== c), cells: d.cells.map((row) => row.filter((_, i) => i !== c)) }))
-  const removeRow = (r: number) =>
-    update((d) => ({ ...d, heights: d.heights.filter((_, i) => i !== r), cells: d.cells.filter((_, i) => i !== r) }))
-
-  const save = async () => {
-    if (!draft) return
-    const parsed = fromDraft(draft)
-    if (!parsed.ok) {
-      setError(t(`matrixError.${parsed.error}`))
-      return
-    }
-
-    setSaving(true)
-    setError(null)
-    try {
-      const response = await fetch(`/api/product-families/${familyId}/matrices/${matrix.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parsed.value),
-      })
-      if (!response.ok) {
-        const data = (await response.json().catch(() => ({}))) as { error?: string }
-        setError(data.error ? `${t('saveFailed')}: ${data.error}` : t('saveFailed'))
-        return
-      }
-      showToast(t('matrixSaved'))
-      setDraft(null)
-      router.refresh()
-    } catch {
-      setError(t('saveFailedUnreachable'))
-    } finally {
-      setSaving(false)
-    }
+    cancel()
   }
 
   return (
@@ -257,7 +184,7 @@ export const ProductFamilyMatrixPreview = ({
 
                 {error ? <p className="mt-3 text-xs text-red-600">{error}</p> : null}
                 <div className="mt-4 flex justify-end gap-2">
-                  <Button type="button" variant="outline" disabled={saving} onClick={() => setDraft(null)}>
+                  <Button type="button" variant="outline" disabled={saving} onClick={cancel}>
                     {t('cancel')}
                   </Button>
                   <Button type="button" disabled={saving} className="gap-2" onClick={() => void save()}>

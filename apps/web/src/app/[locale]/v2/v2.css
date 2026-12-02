@@ -262,4 +262,4 @@
   .v2 .v2-sheet:last-child{break-after:auto}
 }
 /* Dashboard: the period switch is links. */
-.v2 .seg>a:not(.on):hover{color:var(--fg)}
+.v2 .seg>a:not(.on):hover,.v2 .seg>button:not(.on):hover{color:var(--fg)}

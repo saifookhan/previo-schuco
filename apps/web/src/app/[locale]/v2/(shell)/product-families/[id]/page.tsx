@@ -6,7 +6,7 @@ import { fetchFromApiResult } from '@/lib/api/server-client'
 import type { ProductFamilyDetail } from '@/types/product-family'
 import { priceValidityToday, type FamilyVersionsResponse } from '@schuco/contracts'
 
-const TABS: V2FamilyTab[] = ['overview', 'versions', 'history']
+const TABS: V2FamilyTab[] = ['overview', 'prices', 'versions', 'history']
 
 interface V2FamilyPageProps {
   params: Promise<{ id: string }>
@@ -14,7 +14,7 @@ interface V2FamilyPageProps {
   searchParams: Promise<{ tab?: string; compare?: string }>
 }
 
-/** One product family in the client's design: the Overview, Versions and History tabs. */
+/** One product family in the client's design: the Overview, Price tables, Versions and History tabs. */
 const V2FamilyPage = async ({ params, searchParams }: V2FamilyPageProps) => {
   const { id } = await params
   const { tab: tabParam, compare } = await searchParams

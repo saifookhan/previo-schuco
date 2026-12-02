@@ -1992,6 +1992,16 @@
         "included": "included",
         "min": "min {price}",
         "hours": "{hours} h"
+      },
+      "tabPrices": "Price tables",
+      "prices": {
+        "hint": "Price per piece in €, by width and height in mm. Sizes between steps round up.",
+        "edit": "Edit prices",
+        "axes": "H \\ W (mm)",
+        "discount": "Discount",
+        "markup": "Markup",
+        "hours": "Install hours / piece",
+        "fromPosition": "From the position"
       }
     }
   }

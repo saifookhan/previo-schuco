@@ -22,9 +22,10 @@ import { MenuButton } from '../menu-button'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
 import { useV2Crumbs } from '../v2-shell'
 import { FamilySide, useValidityRange } from './family-side'
+import { PriceTables } from './price-tables'
 import { usePriceText } from './use-price-text'
 
-export type V2FamilyTab = 'overview' | 'versions' | 'history'
+export type V2FamilyTab = 'overview' | 'prices' | 'versions' | 'history'
 
 /** Pictures shown next to each other above the product lines; the rest are counted. */
 const SHOWN_IMAGES = 4
@@ -32,10 +33,9 @@ const SHOWN_IMAGES = 4
 /** The current family page, for what the design's page doesn't do yet (editing lines and options, pictures, copying). */
 const classicHref = (id: string) => `/app/product-families/${id}`
 
-const Overview = ({ detail, images }: { detail: ProductFamilyDetail; images: ProductFamilyImage[] }) => {
+const Overview = ({ detail, images, price }: { detail: ProductFamilyDetail; images: ProductFamilyImage[]; price: ReturnType<typeof usePriceText> }) => {
   const t = useTranslations('v2.family')
   const { family, lines, characteristics, relations } = detail
-  const price = usePriceText(detail)
   const mains = characteristics.filter((item) => !item.parentId)
   const linesUsing = new Map<string, number>()
   for (const relation of relations) linesUsing.set(relation.characteristicId, (linesUsing.get(relation.characteristicId) ?? 0) + 1)
@@ -246,7 +246,7 @@ const FamilyMenu = ({ detail }: { detail: ProductFamilyDetail }) => {
   )
 }
 
-/** The design's product family page: header with Share and New version, then Overview, Versions and History. */
+/** The design's product family page: header with Share and New version, then Overview, Price tables, Versions and History. */
 export const V2FamilyDetail = ({
   detail,
   versions,
@@ -271,6 +271,8 @@ export const V2FamilyDetail = ({
   useV2Crumbs([{ label: tl('title'), href: '/v2/product-families' }, { label: family.name }])
   const images = useMemo(() => detail.images.filter((image) => image.localPath).sort((a, b) => a.sortOrder - b.sortOrder), [detail.images])
   const historyNames = useMemo(() => productFamilyHistoryNames(detail), [detail])
+  const price = usePriceText(detail)
+  const { can } = useAuth()
   const validity = range(family)
   const meta = [family.technicalName, family.category, family.brand, `v${family.version}`, validity ? t('pricesValid', { range: validity }) : null]
     .filter(Boolean)
@@ -279,6 +281,7 @@ export const V2FamilyDetail = ({
   const hasVersions = versions !== null && (versions.versions.length > 1 || versions.branches.length > 0 || Boolean(versions.origin))
   const tabs: { key: V2FamilyTab; label: string; count?: number }[] = [
     { key: 'overview', label: t('tabOverview') },
+    ...(price.tables.length > 0 ? [{ key: 'prices' as const, label: t('tabPrices'), count: price.tables.length }] : []),
     ...(hasVersions ? [{ key: 'versions' as const, label: t('tabVersions'), count: versions.versions.length }] : []),
     ...(canViewHistory ? [{ key: 'history' as const, label: t('tabHistory') }] : []),
   ]
@@ -358,10 +361,11 @@ export const V2FamilyDetail = ({
         <LoadingRegion>
           {shown === 'overview' ? (
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 280px', gap: 32 }}>
-              <Overview detail={detail} images={images} />
+              <Overview detail={detail} images={images} price={price} />
               <FamilySide detail={detail} today={today} />
             </div>
           ) : null}
+          {shown === 'prices' ? <PriceTables familyId={family.id} tables={price.tables} canEdit={detail.editable && canManage && can('catalog.edit')} /> : null}
           {/* The current page's panels until the design's Versions and History are built. */}
           {shown === 'versions' && versions ? <ProductFamilyVersions key={family.id} familyId={family.id} graph={versions} initialCompareId={compare} today={today} /> : null}
           {shown === 'history' ? (

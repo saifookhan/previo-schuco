@@ -25,6 +25,20 @@ const V1_FORMULAS: Record<string, string> = {
   '(B*2/1000) * valore': '2xAltezza x [€/m]',
 }
 
+/** A line or option that prices with a table, named as the design writes it ("Glass: Triple" for an option). */
+export interface PriceTableUser {
+  item: ProductLine | Characteristic
+  name: string
+}
+
+/** A price table, numbered T1, T2… and named after the first line or option that uses it; `users` lists them all. */
+export interface PriceTable {
+  matrix: PricingMatrix
+  number: number
+  name: string
+  users: PriceTableUser[]
+}
+
 const lowest = (matrix: PricingMatrix): number | null => {
   const prices = matrix.matrix.flat().filter((cell): cell is number => cell !== null && Number.isFinite(cell))
   return prices.length > 0 ? Math.min(...prices) : null
@@ -40,11 +54,21 @@ export const usePriceText = ({ lines, characteristics, matrices }: { lines: Prod
   const euro = useEuro()
   const pct = (value: string | number) => `${format.number(Number(value), { maximumFractionDigits: 2 })}%`
   const matrixById = new Map(matrices.map((matrix) => [matrix.id, matrix]))
+  const mainName = new Map(characteristics.filter((item) => !item.parentId).map((item) => [item.id, item.name]))
   const tableNumber = new Map<string, number>()
+  const tables: PriceTable[] = []
   for (const item of [...lines, ...characteristics]) {
-    if (item.pricingMatrixId && matrixById.has(item.pricingMatrixId) && !tableNumber.has(item.pricingMatrixId)) {
-      tableNumber.set(item.pricingMatrixId, tableNumber.size + 1)
+    const matrix = item.pricingMatrixId ? matrixById.get(item.pricingMatrixId) : undefined
+    if (!matrix) continue
+    const parent = 'parentId' in item && item.parentId ? mainName.get(item.parentId) : undefined
+    const user = { item, name: parent ? `${parent}: ${item.name}` : item.name }
+    const known = tables.find((table) => table.matrix.id === matrix.id)
+    if (known) {
+      known.users.push(user)
+      continue
     }
+    tableNumber.set(matrix.id, tableNumber.size + 1)
+    tables.push({ matrix, number: tableNumber.size, name: user.name, users: [user] })
   }
   const tableOf = (item: ProductLine | Characteristic) => (item.pricingMatrixId ? (tableNumber.get(item.pricingMatrixId) ?? null) : null)
   // No formula is a fixed price per piece, as quotes price it.
@@ -93,5 +117,5 @@ export const usePriceText = ({ lines, characteristics, matrices }: { lines: Prod
       .join(' · ')
   }
 
-  return { line, option, tableCount: tableNumber.size }
+  return { line, option, tables }
 }

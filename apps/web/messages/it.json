@@ -1992,6 +1992,16 @@
         "included": "incluso",
         "min": "min {price}",
         "hours": "{hours} h"
+      },
+      "tabPrices": "Tabelle prezzi",
+      "prices": {
+        "hint": "Prezzo al pezzo in €, per larghezza e altezza in mm. Le misure intermedie vanno al gradino successivo.",
+        "edit": "Modifica prezzi",
+        "axes": "H \\ L (mm)",
+        "discount": "Sconto",
+        "markup": "Ricarico",
+        "hours": "Ore di posa / pezzo",
+        "fromPosition": "Dalla posizione"
       }
     }
   }

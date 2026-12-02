@@ -1992,6 +1992,16 @@
         "included": "inklusive",
         "min": "min. {price}",
         "hours": "{hours} h"
+      },
+      "tabPrices": "Preistabellen",
+      "prices": {
+        "hint": "Preis pro Stück in €, nach Breite und Höhe in mm. Zwischengrößen werden aufgerundet.",
+        "edit": "Preise bearbeiten",
+        "axes": "H \\ B (mm)",
+        "discount": "Rabatt",
+        "markup": "Aufschlag",
+        "hours": "Montagestunden / Stück",
+        "fromPosition": "Von der Position"
       }
     }
   }
