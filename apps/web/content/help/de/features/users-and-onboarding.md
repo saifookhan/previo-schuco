@@ -20,6 +20,8 @@ Es gibt keine öffentliche Registrierung. Benutzer kommen nur per **Einladung** 
 4. Nach der Freigabe wird eine Einladung verschickt (siehe [E-Mail & Mailpit](../email-mailpit.mdx)) mit einem einmaligen Link.
 5. Der Benutzer öffnet den Link, legt auf **Passwort festlegen** ein Passwort fest (mindestens 10 Zeichen) und kann sich anmelden.
 
+Ein Super-Admin kann einen Benutzer auch direkt unter **Admin → Benutzer → Benutzer hinzufügen** anlegen. Er wählt die **Firma** und den **Benutzertyp** (Rolle). Die Einladung geht sofort raus — sie landet nicht in den offenen Freigaben. Das ist der Weg, wenn die Firma noch keinen Unternehmensadmin hat (zum Beispiel direkt nach dem Anlegen der Firma).
+
 **Passwort vergessen** auf der Anmeldeseite schickt auf dieselbe Weise einen Reset-Link.
 
 Ein Benutzer kann **mehrere Rollen** haben; seine Berechtigungen sind die Vereinigung aller.

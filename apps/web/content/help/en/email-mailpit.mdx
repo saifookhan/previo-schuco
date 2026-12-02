@@ -41,6 +41,7 @@ ssh -L 8025:localhost:8025 <server>
 1. Log in as `admin@suppli-demo.it` → **Settings → Users → Add user**, with any made-up email, e.g.
    `tester1@example.com`, and at least one role. The user is now *pending approval* — no email yet.
 2. Log out, log in as `admin@schuco-demo.it` (super-admin) → **Admin → Users** → **Approve** the request.
+   A super-admin can also skip the approval step: **Admin → Users → Add user**, pick the company and the user type, and the invite email is sent immediately.
 3. Open Mailpit — the invite email for `tester1@example.com` is at the top.
 4. Click the link → **Set password** page → choose a password (10+ characters).
 5. Log in on the normal login form with that email and password.
