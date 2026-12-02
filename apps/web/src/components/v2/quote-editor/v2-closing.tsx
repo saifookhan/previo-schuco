@@ -64,7 +64,7 @@ export const TextModuleCard = ({
 const VAT_SHARE: Record<VatRate, number> = { '22%': 0.22, '10%': 0.1, '4%': 0.04, 'Es.': 0 }
 
 /** VAT per rate of the lines that count (no alternative families or lines), largest rate first. */
-const vatByRate = (document: QuoteDocument) => {
+export const vatByRate = (document: QuoteDocument) => {
   const totals = new Map<VatRate, number>()
   for (const family of document.families.filter((f) => !f.isAlternative)) {
     for (const line of family.lines.filter((l) => !l.isAlternative)) {

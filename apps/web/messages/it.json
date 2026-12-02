@@ -1103,7 +1103,7 @@
     "images": "Immagini",
     "chooseImagesHint": "Seleziona le foto da inserire nel PDF.",
     "includeImage": "Includi {title} nel PDF",
-    "chooseImagesFailed": "Impossibile salvare la scelta delle foto"
+    "saveSettingsFailed": "Impossibile salvare le impostazioni di stampa"
   },
   "adminCompanies": {
     "title": "Aziende",
@@ -1819,6 +1819,36 @@
       "breakdownLoading": "Calcolo del prezzo…",
       "breakdownManualLine": "Il €/pz di questa riga è inserito a mano, quindi i prezzi delle opzioni non vengono usati.",
       "breakdownHint": "Clicca l'importo di un'opzione per scrivere il tuo. I prezzi inseriti a mano hanno una matita e restano finché non scegli “Torna al prezzo di listino”."
+    },
+    "print": {
+      "title": "Anteprima preventivo",
+      "printSettings": "Impostazioni di stampa",
+      "showOnPdf": "Mostra nel PDF",
+      "flags": {
+        "showSalesContact": "Referente commerciale",
+        "showImages": "Immagini",
+        "showFamilyDescription": "Descrizione famiglia",
+        "showLineCharacteristics": "Caratteristiche riga",
+        "showFamilySummary": "Riepilogo famiglie",
+        "showCategorySummary": "Riepilogo categorie",
+        "showTotal": "Totale",
+        "showPayments": "Pagamenti",
+        "showActivities": "Attività",
+        "showExtraMarkup": "Ricarico extra",
+        "showDiscount": "Sconto"
+      },
+      "photos": "Foto",
+      "untitledPhoto": "Foto",
+      "businessUnit": "Unità operativa",
+      "discountRequired": "Sempre stampato finché una riga ha uno sconto",
+      "lockedHint": "Questa variante non è più modificabile: queste impostazioni valgono solo per questa anteprima.",
+      "colMarkup": "Ric.",
+      "colDiscount": "Sc.",
+      "alternative": "alternativa",
+      "netTotal": "Totale netto",
+      "vat": "IVA {rate}",
+      "total": "Totale",
+      "payments": "Pagamenti"
     }
   }
 }

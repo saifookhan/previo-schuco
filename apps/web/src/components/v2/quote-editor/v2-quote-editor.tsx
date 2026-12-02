@@ -43,7 +43,7 @@ export const V2QuoteEditor = ({ initialDetail, families, profile, initialTemplat
   const t = useTranslations('v2.editor')
   const format = useFormatter()
   const sensors = useDragSensors()
-  const model = useQuoteEditorModel({ initialDetail, initialTemplates, quotePath: (id) => `/v2/quotes/${id}` })
+  const model = useQuoteEditorModel({ initialDetail, initialTemplates, quotePath: (id) => `/v2/quotes/${id}`, printPath: (id) => `/v2/print/quotes/${id}` })
   const { quote, version, detail, shown, readOnly, canEdit, dirty, viewing, actionBusy } = model
   const [statusOpen, setStatusOpen] = useState(false)
   const [headerOpen, setHeaderOpen] = useState(false)

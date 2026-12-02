@@ -1103,7 +1103,7 @@
     "images": "Bilder",
     "chooseImagesHint": "Wählen Sie die Fotos, die im PDF erscheinen sollen.",
     "includeImage": "{title} ins PDF aufnehmen",
-    "chooseImagesFailed": "Die Fotoauswahl konnte nicht gespeichert werden"
+    "saveSettingsFailed": "Die Druckeinstellungen konnten nicht gespeichert werden"
   },
   "adminCompanies": {
     "title": "Unternehmen",
@@ -1819,6 +1819,36 @@
       "breakdownLoading": "Preis wird berechnet…",
       "breakdownManualLine": "Der €/Stk dieser Position ist von Hand eingegeben, daher werden die Optionspreise nicht verwendet.",
       "breakdownHint": "Klicken Sie auf den Betrag einer Option, um Ihren eigenen einzugeben. Von Hand gesetzte Preise erhalten einen Stift und bleiben, bis Sie „Zurück zum Listenpreis“ wählen."
+    },
+    "print": {
+      "title": "Angebotsvorschau",
+      "printSettings": "Druckeinstellungen",
+      "showOnPdf": "Im PDF anzeigen",
+      "flags": {
+        "showSalesContact": "Ansprechpartner",
+        "showImages": "Bilder",
+        "showFamilyDescription": "Familienbeschreibung",
+        "showLineCharacteristics": "Positionsmerkmale",
+        "showFamilySummary": "Übersicht nach Familie",
+        "showCategorySummary": "Übersicht nach Kategorie",
+        "showTotal": "Gesamt",
+        "showPayments": "Zahlungen",
+        "showActivities": "Leistungen",
+        "showExtraMarkup": "Zusatzaufschlag",
+        "showDiscount": "Rabatt"
+      },
+      "photos": "Fotos",
+      "untitledPhoto": "Foto",
+      "businessUnit": "Geschäftsbereich",
+      "discountRequired": "Wird immer gedruckt, solange eine Position einen Rabatt hat",
+      "lockedHint": "Diese Variante kann nicht mehr geändert werden: Diese Einstellungen gelten nur für diese Vorschau.",
+      "colMarkup": "Aufs.",
+      "colDiscount": "Rab.",
+      "alternative": "Alternative",
+      "netTotal": "Netto gesamt",
+      "vat": "MwSt. {rate}",
+      "total": "Gesamt",
+      "payments": "Zahlungen"
     }
   }
 }

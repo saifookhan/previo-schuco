@@ -1,35 +1,25 @@
 import { AlertTriangle } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
-import { cache } from 'react'
 
 import { QuotePrintView } from '@/components/quote-print/quote-print-view'
 import { fetchFromApiResult } from '@/lib/api/server-client'
-import type { CompanyProfileResponse, QuotePrintData } from '@schuco/contracts'
+import { loadPrintData, printPageMetadata, type PrintSearchParams } from '@/lib/quote-print/load'
+import type { CompanyProfileResponse } from '@schuco/contracts'
 
 interface QuotePrintPageProps {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ version?: string; alternative?: string; unsaved?: string }>
+  searchParams: Promise<PrintSearchParams>
 }
-
-const versionQueryOf = (version: string | undefined, alternative: string | undefined) => {
-  const query = new URLSearchParams()
-  if (version && /^\d+$/.test(version)) query.set('version', version)
-  if (alternative && /^\d+$/.test(alternative)) query.set('alternative', alternative)
-  const text = query.toString()
-  return text ? `?${text}` : ''
-}
-
-/** Fetched once per request for both the page and its title. */
-const loadPrintData = cache((id: string, versionQuery: string) => fetchFromApiResult<QuotePrintData>(`/api/sales-quotes/${id}/print${versionQuery}`))
 
 /** "Anteprima Preventivo": one version of the quote on A4 pages, printed or saved as PDF by the browser. */
 const QuotePrintPage = async ({ params, searchParams }: QuotePrintPageProps) => {
   const { id } = await params
-  const { version, alternative, unsaved } = await searchParams
+  const query = await searchParams
+  const { unsaved } = query
   const t = await getTranslations('quotePrint')
   const [printResult, profileResult] = await Promise.all([
-    loadPrintData(id, versionQueryOf(version, alternative)),
+    loadPrintData(id, query),
     unsaved === '1' ? fetchFromApiResult<CompanyProfileResponse>('/api/company/profile') : Promise.resolve(null),
   ])
 
@@ -57,12 +47,6 @@ const QuotePrintPage = async ({ params, searchParams }: QuotePrintPageProps) => 
   )
 }
 
-/** The title is the file name the browser suggests when saving as PDF. */
-export const generateMetadata = async ({ params, searchParams }: QuotePrintPageProps) => {
-  const [{ id }, { version, alternative }] = await Promise.all([params, searchParams])
-  const result = await loadPrintData(id, versionQueryOf(version, alternative))
-  const code = result.data ? `V${result.data.version.version}A${result.data.version.alternative}` : ''
-  return { title: result.data ? `${result.data.quote.reference} ${code} — ${result.data.version.document.header.customerName}` : undefined }
-}
+export const generateMetadata = printPageMetadata
 
 export default QuotePrintPage

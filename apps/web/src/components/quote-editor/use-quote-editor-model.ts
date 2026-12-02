@@ -44,13 +44,15 @@ interface QuoteEditorModelOptions {
   initialTemplates: TextTemplate[]
   /** Where a quote opens (a duplicate goes there): the current editor or the v2 one. */
   quotePath: (quoteId: string) => string
+  /** Where the print preview opens: the current app's or the design's. */
+  printPath: (quoteId: string) => string
 }
 
 /**
  * Everything the quote builder does, without its markup: the edited document, live catalog prices,
  * expired families, saving, statuses, variants and history. Shared by the current editor and the v2 design.
  */
-export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath }: QuoteEditorModelOptions) => {
+export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath, printPath }: QuoteEditorModelOptions) => {
   const t = useTranslations('quoteEditor')
   const router = useRouter()
   const { user, can } = useAuth()
@@ -553,7 +555,7 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
   }
 
   const openPreview = () => {
-    const url = `/print/quotes/${quote.id}?version=${version.version}&alternative=${version.alternative}`
+    const url = `${printPath(quote.id)}?version=${version.version}&alternative=${version.alternative}`
     if (dirty) {
       try {
         window.sessionStorage.setItem(previewStorageKey(quote.id), JSON.stringify(document))

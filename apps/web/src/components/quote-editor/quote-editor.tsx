@@ -52,7 +52,7 @@ export const QuoteEditor = ({ initialDetail, families, profile, initialTemplates
   const sensors = useDragSensors()
   const {
     user, canEdit, detail, document, setDocument, viewing, setViewing, catalog, notices, setNotices, pickerOpen, setPickerOpen, pickerLoadingId, newFamilyId, saveOpen, setSaveOpen, saving, saveError, setSaveError, historyOpen, setHistoryOpen, matrixOpen, setMatrixOpen, duplicateOpen, setDuplicateOpen, duplicateReference, setDuplicateReference, duplicateError, actionBusy, quote, version, readOnly, shown, dirty, total, replaceable, unreplaceable, blockedReason, switchExpired, setFamilies, addCatalogFamily, addEmptyFamily, duplicateFamily, applyDetail, variantCode, save, setStatus, selectVariant, createAlternative, promoteVariant, branchVariant, toggleFavorite, markFinal, setLabel, openDuplicate, createDuplicate, viewRevision, openPreview, discountRequired, imageChoices, togglePrintImage, contextValue
-  } = useQuoteEditorModel({ initialDetail, initialTemplates, quotePath: (id) => `/app/quotes/${id}` })
+  } = useQuoteEditorModel({ initialDetail, initialTemplates, quotePath: (id) => `/app/quotes/${id}`, printPath: (id) => `/print/quotes/${id}` })
 
 
   return (

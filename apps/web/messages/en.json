@@ -1103,7 +1103,7 @@
     "images": "Images",
     "chooseImagesHint": "Tick the photos that should appear in the PDF.",
     "includeImage": "Include {title} in the PDF",
-    "chooseImagesFailed": "Could not save which photos appear in the PDF"
+    "saveSettingsFailed": "Could not save the print settings"
   },
   "adminCompanies": {
     "title": "Companies",
@@ -1819,6 +1819,36 @@
       "breakdownLoading": "Working out the price…",
       "breakdownManualLine": "The €/pc of this line is typed in by hand, so the option prices aren't used.",
       "breakdownHint": "Click any option amount to type your own. Hand-set prices get a pencil and stay until you choose “Back to the price list price”."
+    },
+    "print": {
+      "title": "Quote preview",
+      "printSettings": "Print settings",
+      "showOnPdf": "Show on the PDF",
+      "flags": {
+        "showSalesContact": "Sales contact",
+        "showImages": "Images",
+        "showFamilyDescription": "Family description",
+        "showLineCharacteristics": "Line characteristics",
+        "showFamilySummary": "Family summary",
+        "showCategorySummary": "Category summary",
+        "showTotal": "Total",
+        "showPayments": "Payments",
+        "showActivities": "Activities",
+        "showExtraMarkup": "Extra markup",
+        "showDiscount": "Discount"
+      },
+      "photos": "Photos",
+      "untitledPhoto": "Photo",
+      "businessUnit": "Business unit",
+      "discountRequired": "Always printed while a line has a discount",
+      "lockedHint": "This variant can't be changed any more: these settings only apply to this preview.",
+      "colMarkup": "Ext.",
+      "colDiscount": "Disc.",
+      "alternative": "alternative",
+      "netTotal": "Net total",
+      "vat": "VAT {rate}",
+      "total": "Total",
+      "payments": "Payments"
     }
   }
 }

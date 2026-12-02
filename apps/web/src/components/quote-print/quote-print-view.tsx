@@ -7,8 +7,6 @@ import {
   lineNetUnitPrice,
   lineTotal,
   lineTotalM2,
-  isEditableQuoteStatus,
-  quoteDocumentSchema,
   quoteTotal,
   totalsByCategory,
   type BusinessUnit,
@@ -22,13 +20,12 @@ import {
 } from '@schuco/contracts'
 import { Printer, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useMemo } from 'react'
 
-import { previewStorageKey } from '@/components/quote-editor/preview-storage'
 import { DECIMAL, EUR } from '@/lib/format'
-import { showToast } from '@/lib/toast'
 
 import { QuoteImageChoices, type PrintImageChoice } from './quote-image-choices'
+import { familyImageSrc, imagesFor, usePrintPages, useQuotePrintDocument, type ContentItem } from './use-quote-print'
 
 // ── A4 dimensions (as the client's preview) ──────────────────────────────────
 const MM2PX = 96 / 25.4
@@ -37,13 +34,6 @@ const HEADER_H_PX = 95
 const FOOTER_H_PX = 42
 const CONTENT_H_PX = (297 - 40) * MM2PX - HEADER_H_PX - FOOTER_H_PX
 const DEFAULT_ACCENT = '#1E5F8C'
-
-interface ContentItem {
-  key: string
-  element: ReactNode
-  /** Keep this item on the same page as the next one (a family's header with its first line). */
-  keepWithNext?: boolean
-}
 
 type T = ReturnType<typeof useTranslations<'quotePrint'>>
 
@@ -222,22 +212,6 @@ const sectionTitle = (size: string, spacing: string, margin: string) =>
 
 const summaryRow = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '3px 0', borderBottom: '1px solid #f1f5f9', fontSize: '10px' } as const
 const mono = { fontVariantNumeric: 'tabular-nums', fontFamily: 'monospace', color: '#1e293b' } as const
-
-const familyImageSrc = (image: QuotePrintFamilyImage): string =>
-  `/api/product-families/${image.productFamilyId}/images/${image.id}`
-
-/** Managed pictures (the first three slots) sit with the family; the rest are collected for the end. */
-const imagesFor = (
-  familyImages: QuotePrintFamilyImage[],
-  productFamilyId: string | null,
-  managed: boolean,
-  excluded: ReadonlySet<string>,
-): QuotePrintFamilyImage[] =>
-  productFamilyId
-    ? familyImages.filter(
-        (image) => image.productFamilyId === productFamilyId && (image.sortOrder < 3) === managed && !excluded.has(image.id),
-      )
-    : []
 
 /** A row of family pictures. `compact` is the strip at the end of the document. */
 const PrintImages = ({ images, compact = false }: { images: QuotePrintFamilyImage[]; compact?: boolean }) => {
@@ -567,23 +541,6 @@ const buildContentItems = (document: QuoteDocument, reference: string, t: T, fam
   return items
 }
 
-/** Fills pages top-down; an item that doesn't fit starts a new page, and a family header takes its first line along. */
-const groupIntoPages = (items: ContentItem[], heights: Map<string, number>): ContentItem[][] => {
-  const pages: ContentItem[][] = [[]]
-  let current = 0
-  items.forEach((item, index) => {
-    const height = heights.get(item.key) ?? 20
-    const needed = item.keepWithNext && index + 1 < items.length ? height + (heights.get(items[index + 1].key) ?? 20) : height
-    if (pages[pages.length - 1].length > 0 && current + needed > CONTENT_H_PX) {
-      pages.push([])
-      current = 0
-    }
-    pages[pages.length - 1].push(item)
-    current += height
-  })
-  return pages.filter((page) => page.length > 0)
-}
-
 const Paginated = ({
   document,
   reference,
@@ -607,27 +564,7 @@ const Paginated = ({
 }) => {
   const t = useTranslations('quotePrint')
   const items = useMemo(() => buildContentItems(document, reference, t, familyImages), [document, reference, t, familyImages])
-  const [pages, setPages] = useState<ContentItem[][] | null>(null)
-  const measureRef = useRef<HTMLDivElement>(null)
-
-  useLayoutEffect(() => {
-    const container = measureRef.current
-    if (!container) return
-    const measure = () => {
-      const heights = new Map<string, number>()
-      for (const element of Array.from(container.children)) {
-        const key = (element as HTMLElement).dataset.key
-        if (key) heights.set(key, element.getBoundingClientRect().height)
-      }
-      const grouped = groupIntoPages(items, heights)
-      setPages(grouped.length > 0 ? grouped : [[]])
-    }
-    measure()
-    // Logos and inline images change the heights once they load.
-    const images = Array.from(container.querySelectorAll('img')).filter((image) => !image.complete)
-    images.forEach((image) => image.addEventListener('load', measure, { once: true }))
-    return () => images.forEach((image) => image.removeEventListener('load', measure))
-  }, [items])
+  const { pages, measureRef } = usePrintPages(items, CONTENT_H_PX)
 
   const total = pages?.length ?? 1
 
@@ -753,64 +690,7 @@ export const QuotePrintView = ({
   unsaved: boolean
 }) => {
   const t = useTranslations('quotePrint')
-  const [document, setDocument] = useState<QuoteDocument | null>(unsaved ? null : data.version.document)
-  const [failed, setFailed] = useState(false)
-  const [savingChoice, setSavingChoice] = useState(false)
-  const [familyImages, setFamilyImages] = useState(data.familyImages)
-  const requestedFamilies = useRef(new Set(data.familyImages.map((image) => image.productFamilyId)))
-  const revisionRef = useRef(data.version.revision)
-
-  useEffect(() => {
-    if (!unsaved) return
-    try {
-      const raw = window.sessionStorage.getItem(previewStorageKey(data.quote.id))
-      const parsed = raw ? quoteDocumentSchema.safeParse(JSON.parse(raw)) : null
-      if (parsed?.success) setDocument(parsed.data)
-      else setFailed(true)
-    } catch {
-      setFailed(true)
-    }
-  }, [unsaved, data.quote.id])
-
-  // The discount column always prints while a line has a discount (memoized: pagination re-measures on every new document).
-  const shown = useMemo(() => {
-    if (!document) return null
-    const discountRequired = document.families.some((family) => family.lines.some((line) => line.discountPct !== 0))
-    return discountRequired && !document.printSettings.showDiscount ? { ...document, printSettings: { ...document.printSettings, showDiscount: true } } : document
-  }, [document])
-
-  // An unsaved preview can name a family the saved print payload does not include yet.
-  useEffect(() => {
-    if (!shown?.printSettings.showImages) return
-    const missing = [
-      ...new Set(
-        shown.families.flatMap((family) =>
-          family.productFamilyId && !requestedFamilies.current.has(family.productFamilyId) ? [family.productFamilyId] : [],
-        ),
-      ),
-    ]
-    if (missing.length === 0) return
-    missing.forEach((id) => requestedFamilies.current.add(id))
-    let cancelled = false
-    let finished = false
-    void Promise.all(
-      missing.map(async (id) => {
-        const response = await fetch(`/api/product-families/${id}`)
-        if (!response.ok) return []
-        const detail = (await response.json()) as { images?: { id: string; title: string | null; localPath: string | null; sortOrder: number }[] }
-        return (detail.images ?? [])
-          .filter((image) => image.localPath)
-          .map((image) => ({ productFamilyId: id, id: image.id, title: image.title, sortOrder: image.sortOrder }))
-      }),
-    ).then((groups) => {
-      finished = true
-      if (!cancelled) setFamilyImages((current) => [...current, ...groups.flat()])
-    })
-    return () => {
-      cancelled = true
-      if (!finished) missing.forEach((id) => requestedFamilies.current.delete(id))
-    }
-  }, [shown])
+  const { shown, failed, saving, familyImages, imageChoices, toggleImage } = useQuotePrintDocument(data, unsaved)
 
   if (failed) {
     return (
@@ -833,55 +713,6 @@ export const QuotePrintView = ({
   const settings = shown.printSettings
   const unit = unsaved ? (businessUnits.find((u) => u.id === settings.businessUnitId) ?? businessUnits[0] ?? null) : data.businessUnit
   const contact = unsaved ? (salesContacts.find((c) => c.id === settings.salesContactUserId) ?? null) : data.salesContact
-  const familyNameById = new Map(shown.families.flatMap((family) => (family.productFamilyId ? [[family.productFamilyId, family.name] as const] : [])))
-  const imageChoices: PrintImageChoice[] = familyImages
-    .map((image) => ({
-      id: image.id,
-      productFamilyId: image.productFamilyId,
-      title: image.title,
-      familyName: familyNameById.get(image.productFamilyId) ?? '',
-      sortOrder: image.sortOrder,
-    }))
-    .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
-
-  const toggleImage = async (imageId: string) => {
-    if (!document || savingChoice) return
-    const excluded = document.printSettings.excludedImageIds ?? []
-    const excludedImageIds = excluded.includes(imageId) ? excluded.filter((id) => id !== imageId) : [...excluded, imageId]
-    const updated: QuoteDocument = { ...document, printSettings: { ...document.printSettings, excludedImageIds } }
-    setDocument(updated)
-    if (unsaved) {
-      try {
-        window.sessionStorage.setItem(previewStorageKey(data.quote.id), JSON.stringify(updated))
-      } catch {
-        // The open preview still shows the choice; only a reload would lose it.
-      }
-      return
-    }
-    if (!isEditableQuoteStatus(data.version.status)) return
-    setSavingChoice(true)
-    try {
-      const response = await fetch(`/api/sales-quotes/${data.quote.id}/versions/${data.version.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ document: updated, mode: 'update', baseRevision: revisionRef.current }),
-      })
-      if (!response.ok) {
-        setDocument(document)
-        showToast(t('chooseImagesFailed'))
-        return
-      }
-      const next = (await response.json()) as { version: { revision: number; document: QuoteDocument } }
-      revisionRef.current = next.version.revision
-      setDocument(next.version.document)
-    } catch {
-      setDocument(document)
-      showToast(t('chooseImagesFailed'))
-    } finally {
-      setSavingChoice(false)
-    }
-  }
-
   return (
     <Paginated
       document={shown}
@@ -891,8 +722,8 @@ export const QuotePrintView = ({
       contact={contact}
       familyImages={familyImages}
       imageChoices={imageChoices}
-      onToggleImage={(imageId) => void toggleImage(imageId)}
-      imageChoiceDisabled={savingChoice}
+      onToggleImage={toggleImage}
+      imageChoiceDisabled={saving}
     />
   )
 }
