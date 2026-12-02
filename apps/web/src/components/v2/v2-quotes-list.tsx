@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 
 import { useAuth } from '@/hooks/use-auth'
 import { useRouter } from '@/i18n/navigation'
@@ -18,7 +18,9 @@ import {
 } from '@schuco/contracts'
 
 import { Check, ChevronDown, ChevronRight, Copy, File, Layers, More, Plus, Search, Sliders, Sort, Star, X } from './icons'
+import { useEuro } from './format'
 import { shownVariant, StatusBadge } from './status-badge'
+import { useDismiss } from './use-dismiss'
 import { useV2Crumbs } from './v2-shell'
 
 type Tab = 'all' | 'favorites' | 'archived'
@@ -33,11 +35,6 @@ const inTab = (quote: QuoteSummary, which: Tab) =>
 const editorHref = (quoteId: string, variant?: Pick<QuoteVariantRef, 'version' | 'alternative'>) =>
   variant ? `/v2/quotes/${quoteId}?version=${variant.version}&alternative=${variant.alternative}` : `/v2/quotes/${quoteId}`
 
-const useEuro = () => {
-  const format = useFormatter()
-  return (value: string | number) => `€ ${format.number(Number(value), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-}
-
 const post = async (url: string, body: unknown): Promise<boolean> => {
   try {
     const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -45,24 +42,6 @@ const post = async (url: string, body: unknown): Promise<boolean> => {
   } catch {
     return false
   }
-}
-
-/** Closes a popover on an outside click or Escape. */
-const useDismiss = (open: boolean, close: () => void) => {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const onEvent = (event: MouseEvent | KeyboardEvent) => {
-      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !ref.current?.contains(event.target as Node)) close()
-    }
-    document.addEventListener('mousedown', onEvent)
-    document.addEventListener('keydown', onEvent)
-    return () => {
-      document.removeEventListener('mousedown', onEvent)
-      document.removeEventListener('keydown', onEvent)
-    }
-  }, [open, close])
-  return ref
 }
 
 const NewQuoteDialog = ({ onClose }: { onClose: () => void }) => {
@@ -194,9 +173,8 @@ const VariantGrid = ({ quote, onChanged }: { quote: QuoteSummary; onChanged: () 
             {alternatives.map((alternative) => {
               const variant = at(version, alternative)
               if (!variant) {
-                const above = [...quote.variants]
-                  .filter((v) => v.alternative === alternative && v.version < version)
-                  .sort((a, b) => b.version - a.version)[0]
+                // The server copies a variant only into the next version of the same alternative.
+                const above = at(version - 1, alternative)
                 return (
                   <div key={alternative} className="v2-empty-cell" style={{ borderRadius: 12, boxShadow: 'inset 0 0 0 1px var(--l1)', background: 'var(--raise)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--fg3)', fontSize: 12, minHeight: 96 }}>
                     <span className="v2-empty-label">{t('empty')}</span>
