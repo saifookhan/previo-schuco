@@ -79,9 +79,9 @@
 .v2 .tab.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--fg);border-radius:2px}
 .v2 .tab .ct{font-size:12px;color:var(--fg2)}
 .v2 .seg{display:inline-flex;padding:4px;background:var(--f1);border-radius:12px;gap:2px}
-.v2 .seg>span,.v2 .seg>button{height:32px;padding:0 14px;border-radius:9px;display:inline-flex;align-items:center;gap:6px;color:var(--fg2);font-size:14px;border:0;background:none}
+.v2 .seg>span,.v2 .seg>button,.v2 .seg>a{height:32px;padding:0 14px;border-radius:9px;display:inline-flex;align-items:center;gap:6px;color:var(--fg2);font-size:14px;border:0;background:none}
 .v2 .seg .on{background:var(--bg);color:var(--fg);box-shadow:var(--sh1)}
-.v2 .seg.sm>span,.v2 .seg.sm>button{height:28px;padding:0 10px;font-size:13px}
+.v2 .seg.sm>span,.v2 .seg.sm>button,.v2 .seg.sm>a{height:28px;padding:0 10px;font-size:13px}
 .v2 /* search + filters */
 .search{flex:1;height:48px;border:1px solid var(--l2);border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 16px;color:var(--fg3);font-size:15px;background:var(--bg)}
 .v2 .search.sm{height:40px;font-size:14px;border-radius:11px;padding:0 12px}
@@ -261,3 +261,5 @@
   .v2 .v2-sheet{box-shadow:none;border-radius:0;break-after:page}
   .v2 .v2-sheet:last-child{break-after:auto}
 }
+/* Dashboard: the period switch is links. */
+.v2 .seg>a:not(.on):hover{color:var(--fg)}

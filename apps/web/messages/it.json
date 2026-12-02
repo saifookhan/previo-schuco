@@ -1849,6 +1849,48 @@
       "vat": "IVA {rate}",
       "total": "Totale",
       "payments": "Pagamenti"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "greeting": {
+        "morning": "Buongiorno, {name}",
+        "afternoon": "Buon pomeriggio, {name}",
+        "evening": "Buonasera, {name}"
+      },
+      "subtitle": "Totali IVA esclusa. Ogni preventivo conta la variante segnata come finale, altrimenti l'ultima.",
+      "period": "Periodo",
+      "periods": {
+        "week": "Questa settimana",
+        "month": "Questo mese",
+        "year": "Quest'anno"
+      },
+      "allSalespeople": "Tutti i commerciali",
+      "unknownSalesperson": "Sconosciuto",
+      "showTestQuotes": "Mostra preventivi di test",
+      "hiddenCount": "{count} nascosti",
+      "ownScope": "i tuoi preventivi",
+      "errorLoading": "Impossibile caricare la dashboard",
+      "openQuotes": "Preventivi aperti",
+      "openQuotesHint": "{total} in corso o finalizzati",
+      "won": "Vinti",
+      "wonHint": "{won} vinti · {lost} persi",
+      "winRate": "{rate} di successo",
+      "averageQuote": "Preventivo medio",
+      "averageHint": "{count, plural, one {# preventivo} other {# preventivi}} sopra €0",
+      "averageEmpty": "Ancora nessun preventivo sopra €0",
+      "needsAttention": "Da seguire",
+      "needsAttentionHint": "in corso, fermi da {days}+ giorni",
+      "overTime": "Preventivi nel tempo",
+      "overTimeEmpty": "Nessun preventivo in questo periodo",
+      "funnel": "Imbuto per stato",
+      "funnelHint": "Ogni preventivo secondo il suo stato attuale.",
+      "recentQuotes": "Preventivi recenti",
+      "recentEmpty": "Ancora nessun preventivo",
+      "idleQuotes": "Preventivi fermi",
+      "idleEmpty": "Nessun preventivo fermo",
+      "idleDays": "fermo da {days, plural, one {# giorno} other {# giorni}}",
+      "moreCount": "+{count} altri",
+      "open": "Apri"
     }
   }
 }

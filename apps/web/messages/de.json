@@ -1849,6 +1849,48 @@
       "vat": "MwSt. {rate}",
       "total": "Gesamt",
       "payments": "Zahlungen"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "greeting": {
+        "morning": "Guten Morgen, {name}",
+        "afternoon": "Guten Tag, {name}",
+        "evening": "Guten Abend, {name}"
+      },
+      "subtitle": "Beträge ohne MwSt. Jedes Angebot zählt mit seiner als final markierten Variante, sonst mit der neuesten.",
+      "period": "Zeitraum",
+      "periods": {
+        "week": "Diese Woche",
+        "month": "Dieser Monat",
+        "year": "Dieses Jahr"
+      },
+      "allSalespeople": "Alle Verkäufer",
+      "unknownSalesperson": "Unbekannt",
+      "showTestQuotes": "Testangebote anzeigen",
+      "hiddenCount": "{count} ausgeblendet",
+      "ownScope": "Ihre Angebote",
+      "errorLoading": "Das Dashboard konnte nicht geladen werden",
+      "openQuotes": "Offene Angebote",
+      "openQuotesHint": "{total} in Bearbeitung oder finalisiert",
+      "won": "Gewonnen",
+      "wonHint": "{won} gewonnen · {lost} verloren",
+      "winRate": "{rate} Erfolgsquote",
+      "averageQuote": "Durchschnittsangebot",
+      "averageHint": "{count, plural, one {# Angebot} other {# Angebote}} über 0 €",
+      "averageEmpty": "Noch keine Angebote über 0 €",
+      "needsAttention": "Braucht Aufmerksamkeit",
+      "needsAttentionHint": "in Bearbeitung, seit {days}+ Tagen unbewegt",
+      "overTime": "Angebote im Zeitverlauf",
+      "overTimeEmpty": "Keine Angebote in diesem Zeitraum",
+      "funnel": "Status-Trichter",
+      "funnelHint": "Jedes Angebot nach seinem aktuellen Status.",
+      "recentQuotes": "Neueste Angebote",
+      "recentEmpty": "Noch keine Angebote",
+      "idleQuotes": "Unbewegte Angebote",
+      "idleEmpty": "Nichts unbewegt",
+      "idleDays": "seit {days, plural, one {# Tag} other {# Tagen}} unbewegt",
+      "moreCount": "+{count} weitere",
+      "open": "Öffnen"
     }
   }
 }

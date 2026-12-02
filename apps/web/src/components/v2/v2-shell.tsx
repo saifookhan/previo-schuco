@@ -15,7 +15,7 @@ import { Bell, Book, Box, Building, Check, ChevronDown, ChevronRight, Handshake,
 
 /** A sidebar entry: `href` opens the v2 page when it exists, else the current app's; `access` is the page it guards like. */
 const MAIN_NAV = [
-  { key: 'dashboard', href: '/app/dashboard', access: '/app/dashboard', icon: Home },
+  { key: 'dashboard', href: '/v2/dashboard', access: '/app/dashboard', icon: Home },
   { key: 'quotes', href: '/v2/quotes', access: '/app/quotes', icon: File },
   { key: 'productFamilies', href: '/app/product-families', access: '/app/product-families', icon: Box },
   { key: 'partners', href: '/app/partners', access: '/app/partners', icon: Handshake },

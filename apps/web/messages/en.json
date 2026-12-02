@@ -1849,6 +1849,48 @@
       "vat": "VAT {rate}",
       "total": "Total",
       "payments": "Payments"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "greeting": {
+        "morning": "Good morning, {name}",
+        "afternoon": "Good afternoon, {name}",
+        "evening": "Good evening, {name}"
+      },
+      "subtitle": "Totals exclude VAT. Each quote counts its variant marked final, else its latest one.",
+      "period": "Period",
+      "periods": {
+        "week": "This week",
+        "month": "This month",
+        "year": "This year"
+      },
+      "allSalespeople": "All salespeople",
+      "unknownSalesperson": "Unknown",
+      "showTestQuotes": "Show test quotes",
+      "hiddenCount": "{count} hidden",
+      "ownScope": "your quotes",
+      "errorLoading": "Could not load the dashboard",
+      "openQuotes": "Open quotes",
+      "openQuotesHint": "{total} in progress or finalised",
+      "won": "Won",
+      "wonHint": "{won} won · {lost} lost",
+      "winRate": "{rate} win rate",
+      "averageQuote": "Average quote",
+      "averageHint": "{count, plural, one {# quote} other {# quotes}} above €0",
+      "averageEmpty": "No quotes above €0 yet",
+      "needsAttention": "Needs attention",
+      "needsAttentionHint": "in progress, idle {days}+ days",
+      "overTime": "Quotes over time",
+      "overTimeEmpty": "No quotes in this period",
+      "funnel": "Status funnel",
+      "funnelHint": "Every quote by its current status.",
+      "recentQuotes": "Recent quotes",
+      "recentEmpty": "No quotes yet",
+      "idleQuotes": "Idle quotes",
+      "idleEmpty": "Nothing idle",
+      "idleDays": "idle {days, plural, one {# day} other {# days}}",
+      "moreCount": "+{count} more",
+      "open": "Open"
     }
   }
 }

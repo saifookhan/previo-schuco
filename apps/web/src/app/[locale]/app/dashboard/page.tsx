@@ -8,16 +8,13 @@ import { Link } from '@/i18n/navigation'
 import { fetchFromApiResult } from '@/lib/api/server-client'
 import { canAccess, PAGE_ACCESS, type PageAccess } from '@/lib/auth/page-access'
 import { getMe } from '@/lib/auth/require-page-access'
+import { parseDashboardFilters, type DashboardSearchParams } from '@/lib/dashboard-filters'
 import { cn } from '@/lib/utils'
 import { formatCurrency } from '@/types/quote'
 import type { DashboardQuoteRef, DashboardResponse, QuoteStatus } from '@schuco/contracts'
 
 const PERIODS = ['week', 'month', 'year'] as const
 type Period = (typeof PERIODS)[number]
-
-const first = (value: string | string[] | undefined): string | undefined => (Array.isArray(value) ? value[0] : value)
-
-const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
 
 const dayBefore = (ymd: string): string => {
   const [year, month, day] = ymd.split('-').map(Number)
@@ -56,13 +53,8 @@ const hasChartData = (data: DashboardResponse) =>
  * Company sales dashboard. Figures come from GET /api/dashboard.
  * Quick actions stay permission-filtered.
  */
-const DashboardPage = async ({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) => {
-  const params = await searchParams
-  const periodRaw = first(params.period)
-  const period: Period = periodRaw === 'month' || periodRaw === 'year' ? periodRaw : 'week'
-  const includeTest = first(params.includeTest) === '1'
-  const salespersonRaw = first(params.salespersonId)
-  const salespersonId = salespersonRaw && isUuid(salespersonRaw) ? salespersonRaw : null
+const DashboardPage = async ({ searchParams }: { searchParams: Promise<DashboardSearchParams> }) => {
+  const { period, includeTest, salespersonId } = parseDashboardFilters(await searchParams, 'week')
 
   const query = new URLSearchParams()
   if (period !== 'week') query.set('period', period)
