@@ -10,7 +10,7 @@ Nur Super-Admin (`admin@schuco-demo.it`). Über **Admin portal** in der Seitenle
 | Seite | Funktion |
 |---|---|
 | Dashboard | Summen: Benutzer, aktive Benutzer, Unternehmen, Super-Admins; neueste Benutzer |
-| Benutzer | Alle Benutzer aller Unternehmen, **Benutzer hinzufügen** (Firma und Benutzertyp wählen — die Einladung geht sofort raus), dazu **offene Freigaben** (Einladungen eines Unternehmensadmins freigeben / ablehnen) |
+| Benutzer | Alle Benutzer aller Unternehmen. Filter nach Name oder E-Mail, Firma, Benutzertyp und Status. **Benutzer hinzufügen** (Firma und Benutzertyp wählen — die Einladung geht sofort raus), dazu **offene Freigaben** (Einladungen eines Unternehmensadmins freigeben / ablehnen) |
 | Unternehmen | Unternehmen anlegen und bearbeiten, Fähigkeiten setzen (manufacturer / supplier / client / platform), deaktivieren und reaktivieren |
 | Aktivitätsprotokoll | Jede Änderung auf der Plattform — wer, was, wann, welcher Datensatz — über alle Unternehmen; Filter nach Unternehmen, Typ, Datum, Person oder Anfrage-ID |
 
