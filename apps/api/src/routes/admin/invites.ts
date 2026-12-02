@@ -9,6 +9,7 @@ import {
   UnknownRoleError,
   inviteUser,
 } from '../../services/users-service'
+import { WeakPasswordError } from '../../services/auth-service'
 import type { AuthVariables } from '../../middleware/auth'
 import { requireAuth, requireRoles } from '../../middleware/auth'
 
@@ -65,6 +66,9 @@ adminInvites.post('/', requireAuth, requireRoles(['super-admin']), async (c) => 
     }
     if (error instanceof InviteConflictError) {
       return c.json({ error: error.message }, 409)
+    }
+    if (error instanceof WeakPasswordError) {
+      return c.json({ error: error.message }, 400)
     }
     throw error
   }

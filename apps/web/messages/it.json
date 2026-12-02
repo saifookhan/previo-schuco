@@ -171,7 +171,7 @@
     "decisionFailedUnreachable": "Impossibile registrare la tua decisione — server non raggiungibile",
     "addUser": "Aggiungi utente",
     "addUserTitle": "Aggiungi utente",
-    "addUserHint": "Scegli l'azienda e il tipo di utente. L'email di invito parte subito.",
+    "addUserHint": "Scegli l'azienda e il tipo di utente. Imposta una password temporanea, oppure lasciala vuota per inviare l'email di invito.",
     "companyLabel": "Azienda",
     "roleLabel": "Tipo di utente",
     "selectCompany": "Seleziona un'azienda",
@@ -186,7 +186,11 @@
     "adding": "Aggiunta…",
     "close": "Chiudi",
     "noCompanies": "Nessuna azienda attiva. Creane una in Aziende.",
-    "optionsLoadFailed": "Impossibile caricare aziende o ruoli — aggiorna e riprova"
+    "optionsLoadFailed": "Impossibile caricare aziende o ruoli — aggiorna e riprova",
+    "password": "Password temporanea",
+    "generatePassword": "Genera",
+    "passwordTemporaryNotice": "Temporanea, per questo progetto di sviluppo. La persona può accedere subito e dovrebbe cambiarla in seguito. Lasciala vuota per inviare invece l'email di invito.",
+    "passwordTooShort": "La password deve avere almeno 10 caratteri"
   },
   "settingsUsers": {
     "title": "Utenti",

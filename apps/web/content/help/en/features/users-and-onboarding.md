@@ -20,7 +20,7 @@ There is no public sign-up. Users only join by **invite**.
 4. On approval an invite email is sent (see [Email & Mailpit](../email-mailpit.mdx)) with a one-time link.
 5. The user opens the link, sets a password (10+ characters) on **Set password**, and can log in.
 
-A super-admin can also add a user directly from **Admin → Users → Add user**. They pick the **company** and the **user type** (role). That invite email goes out immediately — it does not sit in pending approvals. Use this when the company has no company admin yet (for example, right after creating the company).
+A super-admin can also add a user directly from **Admin → Users → Add user**. They pick the **company** and the **user type** (role). They can type or generate a **temporary password** (the form says so) so the person can sign in immediately, or leave it blank and the invite email goes out instead.
 
 **Forgot password** on the login page sends a reset link the same way.
 

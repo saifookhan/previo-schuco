@@ -11,6 +11,7 @@ import {
   resetInvitePending,
   lockActiveCompanyAdminIds,
   setUserRoles,
+  setUserPassword,
   updateUserDetails,
   type DbLike,
   type UserListRow,
@@ -22,7 +23,8 @@ import type { RolePermissionMatrix } from '@schuco/contracts'
 import { logger } from '../lib/logger'
 import { canGrantByPermissions, canGrantRoles } from '../lib/role-hierarchy'
 import { withTenantDb, type TenantContext } from '../lib/tenant-db'
-import { issueInviteToken } from './auth-service'
+import { hashPassword, isPasswordStrongEnough } from '../lib/password'
+import { issueInviteToken, WeakPasswordError } from './auth-service'
 import { recordAuditEvent } from './audit-service'
 import { getEffectiveRolePermissions } from './role-permissions-service'
 
@@ -90,6 +92,8 @@ export interface InviteUserInput {
   name?: string
   roleIds: string[]
   businessUnitIds?: string[]
+  /** Super-admin dev shortcut. Ignored when the invite still needs approval. */
+  password?: string
 }
 
 export interface InviteActor {
@@ -202,8 +206,27 @@ export const inviteUser = async (
   })
 
   // Nothing to email yet — still waiting on a super-admin's approveInvite call.
+  // A password on that path is ignored: the account stays pending until approval.
   if (wasPendingApproval) {
     return created
+  }
+
+  if (input.password) {
+    if (!isPasswordStrongEnough(input.password)) {
+      throw new WeakPasswordError('Password must be at least 10 characters')
+    }
+    const passwordHash = await hashPassword(input.password)
+    const activated = await withTenantDb(ctx, async (tx) => {
+      await setUserPassword(tx, created.id, passwordHash)
+      await recordAuditEvent(tx, auditActor, companyId, {
+        action: 'auth.password_set',
+        resourceType: 'user',
+        resourceId: created.id,
+        metadata: { purpose: 'temporary' },
+      })
+      return getUserProfileById(tx, created.id)
+    })
+    return activated ?? { ...created, status: 'active' }
   }
 
   try {
