@@ -146,6 +146,12 @@ export const inviteUser = async (
   input: InviteUserInput,
   requiresApproval: boolean,
 ): Promise<UserProfile> => {
+  // A super-admin password is applied after the row exists. Reject a short one
+  // first so a 400 does not leave an invited user behind. Approval requests ignore it.
+  if (input.password && !requiresApproval && !isPasswordStrongEnough(input.password)) {
+    throw new WeakPasswordError('Password must be at least 10 characters')
+  }
+
   const matrix = await getEffectiveRolePermissions()
   await withTenantDb(ctx, (tx) => assertRolesGrantable(tx, actor.callerRoleIds, input.roleIds, matrix))
 
@@ -212,9 +218,6 @@ export const inviteUser = async (
   }
 
   if (input.password) {
-    if (!isPasswordStrongEnough(input.password)) {
-      throw new WeakPasswordError('Password must be at least 10 characters')
-    }
     const passwordHash = await hashPassword(input.password)
     const activated = await withTenantDb(ctx, async (tx) => {
       await setUserPassword(tx, created.id, passwordHash)
