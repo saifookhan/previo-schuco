@@ -1812,7 +1812,13 @@
       "variantsTitle": "Versioni e alternative",
       "vat": "IVA {rate}",
       "viewingRevision": "Stai vedendo {code} come salvata il {date}. È in sola lettura.",
-      "viewRevision": "Apri questa revisione"
+      "viewRevision": "Apri questa revisione",
+      "pricePerPiece": "Prezzo al pezzo",
+      "base": "Base",
+      "optionPrice": "Prezzo di {name} al pezzo",
+      "breakdownLoading": "Calcolo del prezzo…",
+      "breakdownManualLine": "Il €/pz di questa riga è inserito a mano, quindi i prezzi delle opzioni non vengono usati.",
+      "breakdownHint": "Clicca l'importo di un'opzione per scrivere il tuo. I prezzi inseriti a mano hanno una matita e restano finché non scegli “Torna al prezzo di listino”."
     }
   }
 }

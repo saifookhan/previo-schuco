@@ -170,7 +170,15 @@ export const priceLinesRequestSchema = z.object({
         productLineId: z.string().uuid(),
         widthMm: z.number().finite().positive().nullable(),
         heightMm: z.number().finite().positive().nullable(),
-        options: z.array(z.object({ characteristicId: z.string().uuid(), subCharacteristicId: z.string().uuid() })).max(100),
+        options: z
+          .array(
+            z.object({
+              characteristicId: z.string().uuid(),
+              subCharacteristicId: z.string().uuid(),
+              manualPrice: z.number().finite().nonnegative().max(100_000_000).nullable().optional(),
+            }),
+          )
+          .max(100),
       }),
     )
     .min(1)
@@ -188,6 +196,11 @@ export const pricedLineSchema = z.discriminatedUnion('ok', [
     installationHours: z.number(),
     unit: z.string(),
     minApplied: z.boolean(),
+    /** How `unitPrice` adds up, per piece: the line's own price and what each option adds (typed in by hand or not). */
+    breakdown: z.object({
+      line: z.number(),
+      options: z.array(z.object({ subCharacteristicId: z.string(), price: z.number(), manual: z.boolean() })),
+    }),
   }),
   z.object({ key: z.string(), ok: z.literal(false), error: z.string() }),
 ])

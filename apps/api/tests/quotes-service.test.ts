@@ -296,6 +296,34 @@ describe('pricing lines', () => {
     })
     expect(priced.ok && priced.unitPrice).toBeGreaterThan(CATALOG_UNIT_PRICE)
   })
+  it("uses an option's typed-in price instead of the price list's, shows it in the breakdown, and keeps it on save", async () => {
+    const family = await importFreshFamily()
+    const detail = (await getProductFamilyDetail(ctx(), family.id))!
+    const line = await matrixLineOf(family.id)
+    const main = detail.characteristics.find((c) => !c.parentId)!
+    const sub = detail.characteristics.find((c) => c.parentId === main.id && (c.formula || c.pricingMatrixId))!
+    const input = (manualPrice?: number | null) => ({
+      key: 'a',
+      productFamilyId: family.id,
+      productLineId: line.id,
+      widthMm: 1000,
+      heightMm: 800,
+      options: [{ characteristicId: main.id, subCharacteristicId: sub.id, manualPrice }],
+    })
+    const [listed] = await priceQuoteLines(ctx(), { lines: [input()] })
+    const [typed] = await priceQuoteLines(ctx(), { lines: [input(12.5)] })
+    if (!listed.ok || !typed.ok) throw new Error('expected both priced')
+    expect(typed.breakdown).toEqual({ line: listed.breakdown.line, options: [{ subCharacteristicId: sub.id, price: 12.5, manual: true }] })
+    expect(listed.breakdown.options[0]).toMatchObject({ manual: false })
+    expect(typed.unitPrice).toBeCloseTo(listed.breakdown.line + 12.5, 4)
+
+    const quote = await newQuote('TEST-Q-SVC-OPTION-PRICE')
+    const option = { characteristicId: main.id, subCharacteristicId: sub.id, name: main.name, value: sub.name, manualPrice: 12.5 }
+    const saved = await save(quote, { families: [familyOf(family.id, [catalogLine(line.id, { options: [option] })])] })
+    const savedLine = saved.version.document.families[0]!.lines[0]!
+    expect(savedLine.options[0]!.manualPrice).toBe(12.5)
+    expect(savedLine.unitPrice).toBeCloseTo(typed.unitPrice, 4)
+  })
 })
 
 describe('saving a version', () => {

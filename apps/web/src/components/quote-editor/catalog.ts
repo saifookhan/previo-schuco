@@ -1,4 +1,4 @@
-import type { QuoteFamily, QuoteLine, QuoteLineOption } from '@schuco/contracts'
+import type { PriceLinesRequest, QuoteFamily, QuoteLine, QuoteLineOption } from '@schuco/contracts'
 
 import type { Characteristic, ProductFamilyDetail } from '@/types/product-family'
 
@@ -141,7 +141,7 @@ export const switchFamilyVersion = (
       const main = newer.characteristics.find((c) => !c.parentId && c.name === option.name)
       const sub = main && newer.characteristics.find((c) => c.parentId === main.id && c.name === option.value)
       if (main && sub) {
-        options.push({ characteristicId: main.id, subCharacteristicId: sub.id, name: main.name, value: sub.name })
+        options.push({ characteristicId: main.id, subCharacteristicId: sub.id, name: main.name, value: sub.name, manualPrice: option.manualPrice })
       } else {
         unmatched.push(`${[line.code, line.name].filter(Boolean).join(' ')} — ${option.name}: ${option.value}`)
       }
@@ -151,6 +151,19 @@ export const switchFamilyVersion = (
   return { family: { ...family, productFamilyId: newer.family.id, lines }, unmatched }
 }
 
+/** One catalog line as POST /api/sales-quotes/price-lines takes it (its id is the key). */
+export const priceLineRequest = (
+  productFamilyId: string,
+  line: QuoteLine & { productLineId: string },
+): PriceLinesRequest['lines'][number] => ({
+  key: line.id,
+  productFamilyId,
+  productLineId: line.productLineId,
+  widthMm: line.widthMm,
+  heightMm: line.heightMm,
+  options: line.options.map(({ characteristicId, subCharacteristicId, manualPrice }) => ({ characteristicId, subCharacteristicId, manualPrice })),
+})
+
 /** The catalog-priced lines of the document that need a price, keyed by line id. */
 export const catalogPricingKey = (familyId: string, line: QuoteLine): string =>
-  JSON.stringify([familyId, line.productLineId, line.widthMm, line.heightMm, line.options.map((o) => o.subCharacteristicId)])
+  JSON.stringify([familyId, line.productLineId, line.widthMm, line.heightMm, line.options.map((o) => [o.subCharacteristicId, o.manualPrice ?? null])])

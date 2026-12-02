@@ -6,6 +6,7 @@ import {
   type PricedLine,
   type QuoteDocument,
   type QuoteFamily,
+  type QuoteLine,
   type QuoteRevisionDetail,
   type QuoteStatus,
   type QuoteVariantRef,
@@ -21,8 +22,8 @@ import { useRouter } from '@/i18n/navigation'
 import { showToast } from '@/lib/toast'
 import type { ProductFamilyDetail } from '@/types/product-family'
 
-import { catalogPricingKey, emptyFamily, familyFromCatalog, switchFamilyVersion } from './catalog'
-import { type LinePriceErrors } from './context'
+import { catalogPricingKey, emptyFamily, familyFromCatalog, priceLineRequest, switchFamilyVersion } from './catalog'
+import { type LineBreakdowns, type LinePriceErrors } from './context'
 import { previewStorageKey } from './preview-storage'
 import { newLocalId } from './shared'
 
@@ -60,6 +61,7 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
   const [viewing, setViewing] = useState<QuoteRevisionDetail | null>(null)
   const [catalog, setCatalog] = useState<Record<string, ProductFamilyDetail>>({})
   const [priceErrors, setPriceErrors] = useState<LinePriceErrors>({})
+  const [breakdowns, setBreakdowns] = useState<LineBreakdowns>({})
   const [pricing, setPricing] = useState<Set<string>>(new Set())
   const [templates, setTemplates] = useState(initialTemplates)
   const [notices, setNotices] = useState<string[]>([])
@@ -149,14 +151,16 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
 
   useEffect(() => {
     if (readOnly) return
-    const pending = document.families.flatMap((family) =>
-      family.productFamilyId
-        ? family.lines
-            .filter((line) => line.priceMode === 'catalog' && line.productLineId !== null)
-            .filter((line) => pricedKeys.current.get(line.id) !== catalogPricingKey(family.productFamilyId!, line))
-            .map((line) => ({ familyId: family.productFamilyId!, line }))
-        : [],
-    )
+    const pending: { familyId: string; line: QuoteLine & { productLineId: string } }[] = []
+    for (const family of document.families) {
+      for (const line of family.lines) {
+        // A line with a typed-in €/pz forgets its catalog key, so "back to the price list" prices it again.
+        if (line.priceMode === 'manual') pricedKeys.current.delete(line.id)
+        else if (family.productFamilyId && line.productLineId !== null && pricedKeys.current.get(line.id) !== catalogPricingKey(family.productFamilyId, line)) {
+          pending.push({ familyId: family.productFamilyId, line: { ...line, productLineId: line.productLineId } })
+        }
+      }
+    }
     if (pending.length === 0) return
     const timer = setTimeout(async () => {
       const keys = new Map(pending.map(({ familyId, line }) => [line.id, catalogPricingKey(familyId, line)]))
@@ -170,16 +174,7 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
             const response = await fetch('/api/sales-quotes/price-lines', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                lines: batch.map(({ familyId, line }) => ({
-                  key: line.id,
-                  productFamilyId: familyId,
-                  productLineId: line.productLineId,
-                  widthMm: line.widthMm,
-                  heightMm: line.heightMm,
-                  options: line.options.map(({ characteristicId, subCharacteristicId }) => ({ characteristicId, subCharacteristicId })),
-                })),
-              }),
+              body: JSON.stringify({ lines: batch.map(({ familyId, line }) => priceLineRequest(familyId, line)) }),
             })
             if (!response.ok) throw new Error(await errorMessage(response, t('pricingFailed')))
             return ((await response.json()) as { lines: PricedLine[] }).lines
@@ -188,6 +183,14 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
         const priced = results.flat()
         const byKey = new Map(priced.map((result) => [result.key, result]))
         for (const [lineId, key] of keys) pricedKeys.current.set(lineId, key)
+        setBreakdowns((current) => {
+          const next = { ...current }
+          for (const result of priced) {
+            const key = keys.get(result.key)!
+            next[result.key] = result.ok ? { key, breakdown: result.breakdown } : { key, error: result.error }
+          }
+          return next
+        })
         setPriceErrors((current) => {
           const next = { ...current }
           for (const result of priced) {
@@ -273,6 +276,31 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
     setNewFamilyId(copy.id)
     setFamilies((current) => [...current.slice(0, index + 1), copy, ...current.slice(index + 1)])
   }
+
+  // ── Price breakdowns ──────────────────────────────────────────────────────
+  // Lines priced in this session already have one; a line as saved (or an old revision's) gets it on demand.
+  // Asked once per line and pricing key; a request that fails outright can be asked again.
+  const breakdownRequested = useRef(new Set<string>())
+  const requestBreakdown = useCallback(async (productFamilyId: string, line: QuoteLine) => {
+    if (line.productLineId === null) return
+    const key = catalogPricingKey(productFamilyId, line)
+    const asked = `${line.id}\u0000${key}`
+    if (breakdownRequested.current.has(asked)) return
+    breakdownRequested.current.add(asked)
+    const response = await fetch('/api/sales-quotes/price-lines', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lines: [priceLineRequest(productFamilyId, { ...line, productLineId: line.productLineId })] }),
+    }).catch(() => null)
+    const [result] = response?.ok ? ((await response.json()) as { lines: PricedLine[] }).lines : []
+    if (!result) {
+      breakdownRequested.current.delete(asked)
+      return
+    }
+    setBreakdowns((current) =>
+      current[line.id]?.key === key ? current : { ...current, [line.id]: result.ok ? { key, breakdown: result.breakdown } : { key, error: result.error } },
+    )
+  }, [])
 
   // ── Saved texts ───────────────────────────────────────────────────────────
   const saveTemplate = useCallback(
@@ -566,8 +594,8 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
     })
   }
   const contextValue = useMemo(
-    () => ({ readOnly, catalog, familyStatus, priceErrors, pricing, templates, saveTemplate }),
-    [readOnly, catalog, familyStatus, priceErrors, pricing, templates, saveTemplate],
+    () => ({ readOnly, catalog, familyStatus, priceErrors, pricing, templates, saveTemplate, breakdowns, requestBreakdown }),
+    [readOnly, catalog, familyStatus, priceErrors, pricing, templates, saveTemplate, breakdowns, requestBreakdown],
   )
 
   return {

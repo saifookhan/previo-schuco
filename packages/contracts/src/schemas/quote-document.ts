@@ -44,6 +44,11 @@ export const quoteLineOptionSchema = z.object({
   subCharacteristicId: z.string().uuid(),
   name: z.string().max(300),
   value: z.string().max(300),
+  /**
+   * €/pz this option adds, typed in by hand: it replaces what the price list gives it (after the
+   * option's discount and markup). Null or absent = the price list's.
+   */
+  manualPrice: z.number().finite().nonnegative().max(100_000_000).nullable().optional(),
 })
 export type QuoteLineOption = z.infer<typeof quoteLineOptionSchema>
 

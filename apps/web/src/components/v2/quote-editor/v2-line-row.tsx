@@ -4,12 +4,12 @@ import { lineTotal, type QuoteLine } from '@schuco/contracts'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState, type HTMLAttributes } from 'react'
 
-import { lineCharacteristics } from '@/components/quote-editor/catalog'
+import { catalogPricingKey, lineCharacteristics } from '@/components/quote-editor/catalog'
 import { useQuoteEditor } from '@/components/quote-editor/context'
 import type { Characteristic, ProductFamilyDetail, ProductLine } from '@/types/product-family'
 
 import { useEuro } from '../format'
-import { Check, ChevronDown, ChevronUp, Copy, Grip, Layers, Lock, More, Pencil, Restore, Search, Trash, Warning, X } from '../icons'
+import { Check, ChevronDown, ChevronUp, Copy, Grip, Info, Layers, Lock, More, Pencil, Restore, Search, Trash, Warning, X } from '../icons'
 import { V2Portal } from '../portal'
 import { useDismiss } from '../use-dismiss'
 
@@ -267,6 +267,103 @@ export const LinePickerDialog = ({
   )
 }
 
+/**
+ * "Price per piece": the line's own price plus what each option adds, as the price list gives it.
+ * Any option's amount can be typed over (client point 3); a typed one gets a pencil and a way back.
+ */
+const PriceBreakdown = ({
+  line,
+  productFamilyId,
+  disabled,
+  onChange,
+}: {
+  line: QuoteLine
+  productFamilyId: string
+  disabled: boolean
+  onChange: (patch: Partial<QuoteLine>) => void
+}) => {
+  const t = useTranslations('v2.editor')
+  const euro = useEuro()
+  const { breakdowns } = useQuoteEditor()
+  // Only one worked out for the line as it is now (not an earlier state, or the draft behind an old revision).
+  const entry = breakdowns[line.id]?.key === catalogPricingKey(productFamilyId, line) ? breakdowns[line.id] : undefined
+  const strip = { gap: 8, marginTop: 12, flexWrap: 'wrap', padding: '10px 12px', borderRadius: 10, background: 'var(--raise)', boxShadow: 'inset 0 0 0 1px var(--l1)' } as const
+
+  if (line.priceMode === 'manual') {
+    return (
+      <div className="row s" style={strip}>
+        <Info size={14} />
+        <span className="m sp">{t('breakdownManualLine')}</span>
+        {disabled ? null : (
+          <button type="button" className="chtog" style={{ color: 'var(--ac)', textDecoration: 'underline', textUnderlineOffset: 3 }} onClick={() => onChange({ priceMode: 'catalog' })}>
+            {t('backToListPrice')}
+          </button>
+        )}
+      </div>
+    )
+  }
+  if (!entry || 'error' in entry) {
+    return (
+      <div className="row s" style={{ ...strip, color: entry ? 'var(--er)' : 'var(--fg2)' }}>
+        {entry ? <Warning size={14} /> : null}
+        {entry && 'error' in entry ? entry.error : t('breakdownLoading')}
+      </div>
+    )
+  }
+  const { breakdown } = entry
+
+  const setOptionPrice = (subId: string, manualPrice: number | null) =>
+    onChange({ options: line.options.map((option) => (option.subCharacteristicId === subId ? { ...option, manualPrice } : option)) })
+  const total = breakdown.line + line.options.reduce((sum, option) => sum + (option.manualPrice ?? breakdown.options.find((o) => o.subCharacteristicId === option.subCharacteristicId)?.price ?? 0), 0)
+
+  return (
+    <div className="row s" style={strip}>
+      <span className="m">{t('pricePerPiece')}</span>
+      <span className="m">{t('base')}</span>
+      <span className="cell num" style={{ minWidth: 0, padding: '0 8px' }}>
+        {euro(breakdown.line)}
+      </span>
+      {line.options.map((option) => {
+        const listed = breakdown.options.find((o) => o.subCharacteristicId === option.subCharacteristicId)
+        const manual = option.manualPrice != null
+        return (
+          <span key={option.subCharacteristicId} className="row" style={{ gap: 6 }}>
+            <span className="m">+ {option.name}</span>
+            <span className="row" style={{ gap: 2, color: manual ? 'var(--ac)' : undefined }}>
+              {manual ? <Pencil size={11} /> : null}
+              <NumberCell
+                value={option.manualPrice ?? listed?.price ?? null}
+                format={formatPrice}
+                // An emptied field goes back to the price list's price rather than to € 0.
+                parse={(text) => (text.trim() === '' ? null : Math.max(0, parseDecimal(text) || 0))}
+                label={t('optionPrice', { name: option.name })}
+                disabled={disabled}
+                width={84}
+                className={manual ? 'v2-manual' : ''}
+                onCommit={(value) => setOptionPrice(option.subCharacteristicId, value)}
+              />
+              {manual && !disabled ? (
+                <button type="button" className="btn g xs i" aria-label={t('backToListPrice')} title={t('backToListPrice')} onClick={() => setOptionPrice(option.subCharacteristicId, null)}>
+                  <Restore size={13} />
+                </button>
+              ) : null}
+            </span>
+          </span>
+        )
+      })}
+      <span className="m">=</span>
+      <b className="num" style={{ fontWeight: 500 }}>
+        {euro(total)}
+      </b>
+      {disabled ? null : (
+        <span className="xs m" style={{ flexBasis: '100%' }}>
+          {t('breakdownHint')}
+        </span>
+      )}
+    </div>
+  )
+}
+
 const RowMenu = ({
   line,
   fromCatalog,
@@ -336,7 +433,7 @@ interface V2LineRowProps {
 export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragHandleProps, setNodeRef, style }: V2LineRowProps) => {
   const t = useTranslations('v2.editor')
   const euro = useEuro()
-  const { readOnly, priceErrors, pricing } = useQuoteEditor()
+  const { readOnly, priceErrors, pricing, breakdowns, requestBreakdown } = useQuoteEditor()
   const [expanded, setExpanded] = useState(false)
   const [picking, setPicking] = useState(false)
 
@@ -367,6 +464,14 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
   }
 
   const canExpand = characteristics.length > 0 || line.options.length > 0
+
+  // A line as saved has no breakdown yet: fetch it when its panel opens. While editing, the live pricing
+  // keeps it current; read-only (an old revision), the line's own state is priced instead.
+  const breakdownKey = breakdowns[line.id]?.key
+  useEffect(() => {
+    if (!expanded || !detail || !line.productLineId || line.priceMode !== 'catalog') return
+    if (breakdownKey === undefined || (readOnly && breakdownKey !== catalogPricingKey(detail.family.id, line))) requestBreakdown(detail.family.id, line)
+  }, [expanded, detail, line, readOnly, breakdownKey, requestBreakdown])
 
   return (
     <>
@@ -531,6 +636,9 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
                   ))
                 : null}
             </div>
+            {fromCatalog && detail && line.widthMm && line.heightMm ? (
+              <PriceBreakdown line={line} productFamilyId={detail.family.id} disabled={disabled} onChange={update} />
+            ) : null}
           </td>
         </tr>
       ) : null}

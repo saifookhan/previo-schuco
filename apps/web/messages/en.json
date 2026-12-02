@@ -1812,7 +1812,13 @@
       "variantsTitle": "Versions and alternatives",
       "vat": "VAT {rate}",
       "viewingRevision": "You are viewing {code} as saved on {date}. It is read-only.",
-      "viewRevision": "Open this revision"
+      "viewRevision": "Open this revision",
+      "pricePerPiece": "Price per piece",
+      "base": "Base",
+      "optionPrice": "Price of {name} per piece",
+      "breakdownLoading": "Working out the price…",
+      "breakdownManualLine": "The €/pc of this line is typed in by hand, so the option prices aren't used.",
+      "breakdownHint": "Click any option amount to type your own. Hand-set prices get a pencil and stay until you choose “Back to the price list price”."
     }
   }
 }

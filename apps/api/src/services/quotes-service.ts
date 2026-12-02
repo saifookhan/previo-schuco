@@ -169,7 +169,8 @@ export interface CatalogLineInput {
   productLineId: string
   widthMm: number | null
   heightMm: number | null
-  options: { characteristicId: string; subCharacteristicId: string }[]
+  /** `manualPrice`: €/pz typed in for the option, used instead of the price list's. */
+  options: { characteristicId: string; subCharacteristicId: string; manualPrice?: number | null }[]
 }
 
 export interface PricedCatalogLine {
@@ -180,11 +181,14 @@ export interface PricedCatalogLine {
   unit: string
   lineName: string
   minApplied: boolean
-  options: { characteristicId: string; subCharacteristicId: string; name: string; value: string }[]
-  /** How `unitPrice` was reached: the line's and each option's price before discount and markup, and the ones applied to it. */
+  options: { characteristicId: string; subCharacteristicId: string; name: string; value: string; manualPrice?: number | null }[]
+  /**
+   * How `unitPrice` was reached: the line's and each option's price before discount and markup, the
+   * ones applied to it, and what each adds per piece (`price`; an option's typed-in price when `manual`).
+   */
   breakdown: {
-    line: { basePrice: number; discountPct: number; markupPct: number }
-    options: { basePrice: number; discountPct: number; markupPct: number }[]
+    line: { basePrice: number; discountPct: number; markupPct: number; price: number }
+    options: { basePrice: number; discountPct: number; markupPct: number; price: number; manual: boolean }[]
   }
 }
 
@@ -241,7 +245,7 @@ export const priceCatalogLine = async (
     if (!main || !sub) {
       throw new QuoteValidationError(`Option ${selection.characteristicId}/${selection.subCharacteristicId} not found in this family`)
     }
-    return { main, sub }
+    return { main, sub, manualPrice: selection.manualPrice ?? null }
   })
 
   // On a family shared with this company, each line and option starts at what the share gives it
@@ -285,10 +289,17 @@ export const priceCatalogLine = async (
 
   const discountPct = lineShare?.discountPct ?? Number(line.discountPct ?? 0)
   const markupPct = lineShare?.markupPct ?? Number(line.markupPct ?? 100)
-  let unitPrice = lineBasePrice * (1 - discountPct / 100) * (markupPct / 100)
+  const linePrice = lineBasePrice * (1 - discountPct / 100) * (markupPct / 100)
+  let unitPrice = linePrice
   const optionPrices: PricedCatalogLine['breakdown']['options'] = []
 
-  for (const { main, sub } of selections) {
+  for (const { main, sub, manualPrice } of selections) {
+    // A price typed in for the option stands in for the price list's, which isn't computed at all.
+    if (manualPrice !== null) {
+      optionPrices.push({ basePrice: manualPrice, discountPct: 0, markupPct: 100, price: manualPrice, manual: true })
+      unitPrice += manualPrice
+      continue
+    }
     const subMatrix = sub.pricingMatrixId ? matrixById.get(sub.pricingMatrixId) : undefined
     if (sub.pricingMatrixId && !subMatrix) {
       throw new QuoteValidationError('Selected option references a pricing matrix that no longer exists')
@@ -323,9 +334,11 @@ export const priceCatalogLine = async (
     const optionShare = shareItems?.get(sub.id)
     const ownDiscountPct = optionShare?.discountPct ?? (sub.discountPct == null ? null : Number(sub.discountPct))
     const ownMarkupPct = optionShare?.markupPct ?? (sub.markupPct == null ? null : Number(sub.markupPct))
-    const option = { basePrice: subPrice, discountPct: ownDiscountPct ?? discountPct, markupPct: ownMarkupPct ?? markupPct }
-    optionPrices.push(option)
-    unitPrice += option.basePrice * (1 - option.discountPct / 100) * (option.markupPct / 100)
+    const optionDiscountPct = ownDiscountPct ?? discountPct
+    const optionMarkupPct = ownMarkupPct ?? markupPct
+    const price = subPrice * (1 - optionDiscountPct / 100) * (optionMarkupPct / 100)
+    optionPrices.push({ basePrice: subPrice, discountPct: optionDiscountPct, markupPct: optionMarkupPct, price, manual: false })
+    unitPrice += price
   }
 
   return {
@@ -334,13 +347,14 @@ export const priceCatalogLine = async (
     unit: line.unitSymbol,
     lineName: line.name,
     minApplied,
-    options: selections.map(({ main, sub }) => ({
+    options: selections.map(({ main, sub, manualPrice }) => ({
       characteristicId: main.id,
       subCharacteristicId: sub.id,
       name: main.name,
       value: sub.name,
+      ...(manualPrice === null ? {} : { manualPrice }),
     })),
-    breakdown: { line: { basePrice: lineBasePrice, discountPct, markupPct }, options: optionPrices },
+    breakdown: { line: { basePrice: lineBasePrice, discountPct, markupPct, price: linePrice }, options: optionPrices },
   }
 }
 
@@ -376,6 +390,14 @@ export const priceQuoteLines = (ctx: TenantContext, input: PriceLinesRequest): P
           installationHours: priced.installationHours,
           unit: priced.unit,
           minApplied: priced.minApplied,
+          breakdown: {
+            line: priced.breakdown.line.price,
+            options: priced.options.map((option, index) => ({
+              subCharacteristicId: option.subCharacteristicId,
+              price: priced.breakdown.options[index]!.price,
+              manual: priced.breakdown.options[index]!.manual,
+            })),
+          },
         })
       } catch (error) {
         if (!(error instanceof QuoteValidationError)) throw error

@@ -21,7 +21,11 @@ const LINE_FIELDS = [
   'isAlternative',
 ] as const
 
-const optionsText = (line: QuoteLine): string => line.options.map((option) => `${option.name}: ${option.value}`).join(', ')
+// A typed-in option price is part of the text, so changing it shows in the history.
+const optionsText = (line: QuoteLine): string =>
+  line.options
+    .map((option) => `${option.name}: ${option.value}${option.manualPrice == null ? '' : ` (${option.manualPrice} €)`}`)
+    .join(', ')
 const lineLabel = (line: QuoteLine): string => [line.code, line.name].filter(Boolean).join(' ')
 
 /** True when the ids common to both lists are in a different order. */

@@ -1812,7 +1812,13 @@
       "variantsTitle": "Versionen und Alternativen",
       "vat": "MwSt. {rate}",
       "viewingRevision": "Sie sehen {code} wie am {date} gespeichert. Nur lesen.",
-      "viewRevision": "Diese Revision öffnen"
+      "viewRevision": "Diese Revision öffnen",
+      "pricePerPiece": "Preis pro Stück",
+      "base": "Basis",
+      "optionPrice": "Preis von {name} pro Stück",
+      "breakdownLoading": "Preis wird berechnet…",
+      "breakdownManualLine": "Der €/Stk dieser Position ist von Hand eingegeben, daher werden die Optionspreise nicht verwendet.",
+      "breakdownHint": "Klicken Sie auf den Betrag einer Option, um Ihren eigenen einzugeben. Von Hand gesetzte Preise erhalten einen Stift und bleiben, bis Sie „Zurück zum Listenpreis“ wählen."
     }
   }
 }

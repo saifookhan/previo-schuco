@@ -955,7 +955,7 @@ const updateLine = async (ctx: TenantContext, actor: QuoteActor, state: ChatStat
             productLineId: line.productLineId,
             widthMm: line.widthMm,
             heightMm: line.heightMm,
-            options: line.options.map((option) => ({ characteristicId: option.characteristicId, subCharacteristicId: option.subCharacteristicId })),
+            options: line.options.map(({ characteristicId, subCharacteristicId, manualPrice }) => ({ characteristicId, subCharacteristicId, manualPrice })),
           },
         ],
       })
