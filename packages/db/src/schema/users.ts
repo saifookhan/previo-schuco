@@ -4,15 +4,13 @@ import { companies } from './companies'
 import { userStatusEnum } from './enums'
 import { roles } from './roles'
 
-/** Application user, authenticated by our own JWT + password (no external identity provider — see ADR 0004's dev-login seed users, which still key off `cognitoSub` for convenience, and the auth rework that replaced Cognito). */
+/** Application user, authenticated by our own JWT + password. `cognitoSub` is a leftover nullable column from Cognito; the seed does not write it. */
 export const users = pgTable(
   'users',
   {
     id: uuid('id').defaultRandom().primaryKey(),
-    // Nullable, legacy: previously the Cognito identity's `sub`. Still used
-    // as a stable external-identity slot for the seeded dev-login demo
-    // users (see demo-users.ts); a real password-auth user never has one.
-    // UNIQUE still allows multiple NULLs.
+    // Nullable leftover from Cognito. Nothing in the seed or the current
+    // login flow writes it. UNIQUE still allows multiple NULLs.
     cognitoSub: text('cognito_sub').unique(),
     email: text('email').notNull().unique(),
     name: text('name'),

@@ -147,7 +147,7 @@ export const seedDatabase = async (db: Db): Promise<void> => {
       await db
         .update(users)
         .set({
-          cognitoSub: demoUser.cognitoSub,
+          cognitoSub: null,
           name: demoUser.name,
           companyId,
           roleId: demoUser.roleId,
@@ -159,7 +159,6 @@ export const seedDatabase = async (db: Db): Promise<void> => {
       const [created] = await db
         .insert(users)
         .values({
-          cognitoSub: demoUser.cognitoSub,
           email: demoUser.email,
           name: demoUser.name,
           companyId,

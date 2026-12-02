@@ -141,7 +141,7 @@ export const AdminUsersDirectory = ({ users }: AdminUsersDirectoryProps) => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[960px] text-sm">
+          <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-slate-800 text-left text-slate-400">
                 <th className="px-6 py-3 font-medium">{t('name')}</th>
@@ -149,7 +149,6 @@ export const AdminUsersDirectory = ({ users }: AdminUsersDirectoryProps) => {
                 <th className="px-6 py-3 font-medium">{t('company')}</th>
                 <th className="px-6 py-3 font-medium">{t('role')}</th>
                 <th className="px-6 py-3 font-medium">{t('status')}</th>
-                <th className="px-6 py-3 font-medium">{t('cognitoSub')}</th>
               </tr>
             </thead>
             <tbody>
@@ -179,7 +178,6 @@ export const AdminUsersDirectory = ({ users }: AdminUsersDirectoryProps) => {
                       {tStatus(user.status)}
                     </Badge>
                   </td>
-                  <td className="px-6 py-4 font-mono text-xs text-slate-500">{user.cognitoSub}</td>
                 </tr>
               ))}
             </tbody>

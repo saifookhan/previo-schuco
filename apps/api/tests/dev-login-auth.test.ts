@@ -41,7 +41,7 @@ beforeAll(async () => {
     companyId = company.id
     const [user] = await tx
       .insert(users)
-      .values({ email: 'dev-login-auth@example.com', companyId, roleId: 'user', status: 'active', cognitoSub: DEV_SUB })
+      .values({ email: 'dev-login-auth@example.com', companyId, roleId: 'user', status: 'active' })
       .returning({ id: users.id })
     userId = user.id
   })
@@ -68,15 +68,22 @@ describe('requireAuth and the demo login', () => {
 
   it('accepts a signed demo-login session while ALLOW_DEV_LOGIN=true', async () => {
     process.env.ALLOW_DEV_LOGIN = 'true'
-    const token = await sign({ sub: DEV_SUB, isDevLogin: true })
+    const token = await sign({ sub: 'dev-login-auth@example.com', email: 'dev-login-auth@example.com', isDevLogin: true })
     const response = await callWith({ Authorization: `Bearer ${token}` })
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ email: 'dev-login-auth@example.com' })
   })
 
+  it('refuses a demo-login session that has no email', async () => {
+    process.env.ALLOW_DEV_LOGIN = 'true'
+    const token = await sign({ sub: DEV_SUB, isDevLogin: true })
+    const response = await callWith({ Authorization: `Bearer ${token}` })
+    expect(response.status).toBe(403)
+  })
+
   it('refuses the same session once the shortcut is off', async () => {
     process.env.ALLOW_DEV_LOGIN = 'false'
-    const token = await sign({ sub: DEV_SUB, isDevLogin: true })
+    const token = await sign({ sub: 'dev-login-auth@example.com', email: 'dev-login-auth@example.com', isDevLogin: true })
     const response = await callWith({ Authorization: `Bearer ${token}` })
     expect(response.status).toBe(401)
   })

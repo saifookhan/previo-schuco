@@ -153,7 +153,6 @@
     "company": "Firma",
     "role": "Rolle",
     "status": "Status",
-    "cognitoSub": "Cognito-Sub",
     "noUsersFound": "Keine Benutzer gefunden.",
     "search": "Suche",
     "searchPlaceholder": "Name oder E-Mail",

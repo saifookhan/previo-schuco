@@ -1,12 +1,13 @@
 import { jwtVerify } from 'jose'
 
 export interface SessionJwtPayload {
-  /** The user's own `users.id` — apps/web mints this JWT straight from a DB user, no external identity provider in between (unlike the old Cognito `sub`). */
+  /** The user's own `users.id` for a normal session. A demo-login session puts the email here instead. */
   sub: string
+  /** Sign-in email. Demo login resolves the user from this claim. */
+  email?: string
   /**
-   * Set by apps/web's password-less demo login: `sub` is then the seeded
-   * user's `cognito_sub`, not a `users.id`. Only honoured while
-   * `ALLOW_DEV_LOGIN` is on (see requireAuth).
+   * Set by apps/web's password-less demo login. Only honoured while
+   * `ALLOW_DEV_LOGIN` is on (see requireAuth), which then loads the user by email.
    */
   isDevLogin: boolean
 }
@@ -41,7 +42,11 @@ export const verifySessionJwt = async (token: string): Promise<SessionJwtPayload
     if (typeof payload.sub !== 'string' || !payload.sub) {
       return null
     }
-    return { sub: payload.sub, isDevLogin: payload.isDevLogin === true }
+    return {
+      sub: payload.sub,
+      email: typeof payload.email === 'string' ? payload.email : undefined,
+      isDevLogin: payload.isDevLogin === true,
+    }
   } catch {
     return null
   }
