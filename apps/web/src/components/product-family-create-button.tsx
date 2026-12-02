@@ -40,7 +40,7 @@ const EMPTY_EXTRA: ExtraFields = {
 }
 
 /** "Create family" on the list: an empty draft, then the family page where lines and characteristics are added. */
-export const ProductFamilyCreateButton = () => {
+export const ProductFamilyCreateButton = ({ trigger }: { trigger?: (open: () => void) => React.ReactNode } = {}) => {
   const t = useTranslations('productFamilyManual')
   const tUpload = useTranslations('productFamilyUpload')
   const router = useRouter()
@@ -107,10 +107,14 @@ export const ProductFamilyCreateButton = () => {
 
   return (
     <>
-      <Button type="button" variant="outline" className="gap-2" onClick={() => setOpen(true)}>
-        <Plus className="h-4 w-4" />
-        {t('createButton')}
-      </Button>
+      {trigger ? (
+        trigger(() => setOpen(true))
+      ) : (
+        <Button type="button" variant="outline" className="gap-2" onClick={() => setOpen(true)}>
+          <Plus className="h-4 w-4" />
+          {t('createButton')}
+        </Button>
+      )}
       <Dialog.Root open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[60] bg-slate-950/60" />

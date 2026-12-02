@@ -268,10 +268,11 @@ productFamilies.get('/', requireAuth, requirePermission('catalog.view'), async (
     effectiveCompanyId: c.get('effectiveCompanyId'),
     isSuperAdmin: c.get('isSuperAdmin'),
   }
-  const includeRaw = c.req.query('includeArchived')
+  const flag = (name: string) => ['1', 'true'].includes(c.req.query(name) ?? '')
   const families = await listProductFamilies(ctx, {
     includeOutOfLibrary: await hasPermission(c, LIBRARY_PERMISSION),
-    includeArchived: includeRaw === '1' || includeRaw === 'true',
+    includeArchived: flag('includeArchived'),
+    includeCounts: flag('includeCounts'),
   })
   return c.json({ families })
 })

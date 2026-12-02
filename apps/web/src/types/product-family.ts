@@ -30,6 +30,10 @@ export interface ProductFamilySummary {
   inLibrary?: boolean
   /** List endpoint only: whether this company has marked this version as a favorite. */
   isFavorite?: boolean
+  /** List endpoint only: product lines in this version. */
+  productLineCount?: number
+  /** List endpoint only: companies the caller has shared this version with. */
+  shareCount?: number
 }
 
 export interface ProductFamilyImage {

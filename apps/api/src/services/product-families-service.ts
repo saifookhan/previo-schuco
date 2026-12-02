@@ -627,10 +627,14 @@ export const removeProductFamilyImage = async (
  */
 export const listProductFamilies = async (
   ctx: TenantContext,
-  { includeOutOfLibrary = true, includeArchived = false }: { includeOutOfLibrary?: boolean; includeArchived?: boolean } = {},
+  {
+    includeOutOfLibrary = true,
+    includeArchived = false,
+    includeCounts = false,
+  }: { includeOutOfLibrary?: boolean; includeArchived?: boolean; includeCounts?: boolean } = {},
 ): Promise<ProductFamilyListItem[]> => {
   const families = await withTenantDb(ctx, (tx) =>
-    listVisibleProductFamilies(tx, ctx.effectiveCompanyId, { includeArchived }),
+    listVisibleProductFamilies(tx, ctx.effectiveCompanyId, { includeArchived, includeCounts }),
   )
   return includeOutOfLibrary ? families : families.filter((family) => family.inLibrary)
 }

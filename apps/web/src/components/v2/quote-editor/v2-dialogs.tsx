@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  priceValidityStatus,
   priceValidityToday,
   quoteStatusSchema,
   quoteVariantCode,
@@ -11,7 +12,7 @@ import {
   type QuoteVariantRef,
   type SalesContact,
 } from '@schuco/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Fragment, useState } from 'react'
 
 import { useAuth } from '@/hooks/use-auth'
@@ -20,6 +21,7 @@ import type { ProductFamilySummary } from '@/types/product-family'
 import { useEuro } from '../format'
 import { Check, Copy, Info, Plus, Search, Star, X } from '../icons'
 import { StatusBadge } from '../status-badge'
+import { ValidityBadge } from '../validity-badge'
 
 const searchInputStyle = { flex: 1, border: 0, outline: 0, background: 'none', font: 'inherit', color: 'var(--fg)', minWidth: 0 } as const
 
@@ -237,7 +239,6 @@ export const AddFamilyDialog = ({
   onClose: () => void
 }) => {
   const t = useTranslations('v2.editor')
-  const format = useFormatter()
   const { user } = useAuth()
   const [query, setQuery] = useState('')
   const [scope, setScope] = useState<'own' | 'shared'>('own')
@@ -249,16 +250,9 @@ export const AddFamilyDialog = ({
     .filter((family) => !hasShared || (scope === 'own') === own(family))
     .filter((family) => !needle || [family.name, family.category ?? '', family.technicalName ?? ''].some((text) => text.toLowerCase().includes(needle)))
   const today = priceValidityToday()
-  const badge = (family: ProductFamilySummary) => {
-    if (!family.priceValidTo) return null
-    const left = Math.round((Date.parse(`${family.priceValidTo}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
-    const date = format.dateTime(new Date(`${family.priceValidTo}T00:00:00`), { day: '2-digit', month: '2-digit', year: 'numeric' })
-    return left <= 14 ? (
-      <span className="bd wa"><i />{t('validity.expiresIn', { days: left })}</span>
-    ) : (
-      <span className="bd ok"><i />{t('validity.until', { date })}</span>
-    )
-  }
+  // Only families with an end date get a badge here; the picker lists quotable families only.
+  const badge = (family: ProductFamilySummary) =>
+    family.priceValidTo ? <ValidityBadge status={priceValidityStatus(family, today)} priceValidTo={family.priceValidTo} today={today} /> : null
 
   return (
     <V2Dialog

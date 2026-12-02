@@ -27,6 +27,8 @@ interface ProductFamilyUploadButtonProps {
     /** The last day any version is valid, when they all end — the new version's dates start after it. */
     lastValidTo: string | null
   }
+  /** Draws the button that picks the file (the v2 design's); the default is this app's. */
+  trigger?: (pick: () => void, checking: boolean) => React.ReactNode
 }
 
 const COUNT_KEYS = ['productLines', 'characteristics', 'options', 'priceTables', 'relations', 'images'] as const
@@ -46,7 +48,7 @@ const firstFreeDay = (lastValidTo: string | null): string => {
   return next.toISOString().slice(0, 10)
 }
 
-export const ProductFamilyUploadButton = ({ version }: ProductFamilyUploadButtonProps) => {
+export const ProductFamilyUploadButton = ({ version, trigger }: ProductFamilyUploadButtonProps) => {
   const t = useTranslations('productFamilyUpload')
   const saveError = useValiditySaveError()
   const router = useRouter()
@@ -142,17 +144,21 @@ export const ProductFamilyUploadButton = ({ version }: ProductFamilyUploadButton
   return (
     <>
       <input ref={inputRef} type="file" accept=".xlsx" className="hidden" onChange={(e) => void onFileSelected(e)} />
-      <Button
-        type="button"
-        variant={version ? 'outline' : 'default'}
-        size={version ? 'sm' : 'default'}
-        className="gap-2"
-        disabled={checking}
-        onClick={() => inputRef.current?.click()}
-      >
-        {checking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-        {checking ? t('checking') : version ? t('newVersionButton') : t('importButton')}
-      </Button>
+      {trigger ? (
+        trigger(() => inputRef.current?.click(), checking)
+      ) : (
+        <Button
+          type="button"
+          variant={version ? 'outline' : 'default'}
+          size={version ? 'sm' : 'default'}
+          className="gap-2"
+          disabled={checking}
+          onClick={() => inputRef.current?.click()}
+        >
+          {checking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+          {checking ? t('checking') : version ? t('newVersionButton') : t('importButton')}
+        </Button>
+      )}
 
       <Dialog.Root open={preview !== null} onOpenChange={(open) => (!open && !saving ? close() : undefined)}>
         <Dialog.Portal>

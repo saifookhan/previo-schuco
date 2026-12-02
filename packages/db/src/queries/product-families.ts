@@ -212,6 +212,10 @@ export interface ProductFamilyListItem extends ProductFamilySummary {
   inLibrary: boolean
   /** Whether the listing company has marked this version as a favorite. */
   isFavorite: boolean
+  /** Product lines in this version. Only with `includeCounts`. */
+  productLineCount?: number
+  /** Companies the listing company has shared this version with (its own shares, not the owner's). Only with `includeCounts`. */
+  shareCount?: number
 }
 
 /**
@@ -227,7 +231,7 @@ export interface ProductFamilyListItem extends ProductFamilySummary {
 export const listVisibleProductFamilies = (
   db: DbLike,
   companyId: string,
-  { includeArchived = false }: { includeArchived?: boolean } = {},
+  { includeArchived = false, includeCounts = false }: { includeArchived?: boolean; includeCounts?: boolean } = {},
 ): Promise<ProductFamilyListItem[]> => {
   const visible = or(
     eq(productFamilies.supplierCompanyId, companyId),
@@ -259,6 +263,17 @@ export const listVisibleProductFamilies = (
         SELECT 1 FROM product_family_favorites f
         WHERE f.company_id = ${companyId}::uuid AND f.product_family_id = ${productFamilies.id}
       )`,
+      // Only the families list shows these. Both use an index led by product_family_id
+      // (product_lines_product_family_id_idx, product_family_shares_family_from_to_idx).
+      ...(includeCounts
+        ? {
+            productLineCount: sql<number>`(SELECT count(*)::int FROM product_lines l WHERE l.product_family_id = ${productFamilies.id})`,
+            shareCount: sql<number>`(
+              SELECT count(*)::int FROM product_family_shares s
+              WHERE s.product_family_id = ${productFamilies.id} AND s.from_company_id = ${companyId}::uuid
+            )`,
+          }
+        : {}),
     })
     .from(productFamilies)
     .leftJoin(companyDirectory, eq(productFamilies.supplierCompanyId, companyDirectory.id))

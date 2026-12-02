@@ -2,8 +2,8 @@
 
 import { DndContext, closestCenter } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { familyTotal, priceValidityToday, type QuoteFamily, type QuoteFamilyStatus, type QuoteLine } from '@schuco/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { familyTotal, priceValidityToday, type QuoteFamily, type QuoteLine } from '@schuco/contracts'
+import { useTranslations } from 'next-intl'
 import { useState, type HTMLAttributes } from 'react'
 
 import { newCatalogLine, newManualLine, nextLineCode } from '@/components/quote-editor/catalog'
@@ -15,30 +15,8 @@ import { useEuro } from '../format'
 import { ArrowUp, Box, ChevronDown, ChevronUp, Copy, Grip, Layers, More, Pencil, Plus, Trash } from '../icons'
 import { V2Portal } from '../portal'
 import { useDismiss } from '../use-dismiss'
+import { ValidityBadge } from '../validity-badge'
 import { LinePickerDialog, V2LineRow } from './v2-line-row'
-
-/** Days a family's prices have left before the badge turns amber. */
-const EXPIRY_WARNING_DAYS = 14
-
-const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
-
-/** The family's price validity as the design shows it: green, amber when it ends soon, red once it has. */
-const ValidityBadge = ({ status }: { status: QuoteFamilyStatus | undefined }) => {
-  const t = useTranslations('v2.editor')
-  const format = useFormatter()
-  if (!status) return null
-  const date = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00`), { day: '2-digit', month: '2-digit', year: 'numeric' })
-  if (status.status === 'unpublished') return <span className="bd er"><i />{t('validity.unpublished')}</span>
-  if (status.status === 'upcoming') return <span className="bd wa"><i />{t('validity.upcoming')}</span>
-  if (status.status === 'expired') return <span className="bd er"><i />{t('validity.expired', { date: status.priceValidTo ? date(status.priceValidTo) : '' })}</span>
-  if (!status.priceValidTo) return <span className="bd ok"><i />{t('validity.open')}</span>
-  const left = daysBetween(priceValidityToday(), status.priceValidTo)
-  return left <= EXPIRY_WARNING_DAYS ? (
-    <span className="bd wa"><i />{t('validity.expiresIn', { days: left })}</span>
-  ) : (
-    <span className="bd ok"><i />{t('validity.until', { date: date(status.priceValidTo) })}</span>
-  )
-}
 
 const SortableLine = (props: Omit<Parameters<typeof V2LineRow>[0], 'dragHandleProps' | 'setNodeRef' | 'style'>) => {
   const { setNodeRef, style, handleProps } = useSortableItem(props.line.id)
@@ -182,7 +160,7 @@ export const V2FamilyCard = ({ family, onChange, onDelete, onDuplicate, onMove, 
                 {t('alternativeFamily')}
               </span>
             ) : null}
-            <ValidityBadge status={status} />
+            {status ? <ValidityBadge status={status.status} priceValidTo={status.priceValidTo} today={priceValidityToday()} /> : null}
           </span>
         </div>
         <span className="col" style={{ alignItems: 'flex-end', marginRight: 6 }}>

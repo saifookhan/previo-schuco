@@ -242,6 +242,11 @@ describe('family shares', () => {
     expect(await getFamilyShareItems(ctxOf(manufacturer), familyId)).toBeNull() // the owner's own family
     // The families list shows the highest discount the share gives.
     expect((await listProductFamilies(ctxOf(supplier))).find((f) => f.id === familyId)?.shareDiscountPct).toBe(20)
+    // Asked for, it also counts the family's lines and the caller's own shares of it: the owner's two, none yet from the supplier.
+    const counted = (owner: typeof manufacturer) => listProductFamilies(ctxOf(owner), { includeCounts: true })
+    expect((await counted(manufacturer)).find((f) => f.id === familyId)).toMatchObject({ productLineCount: 2, shareCount: 2 })
+    expect((await counted(supplier)).find((f) => f.id === familyId)).toMatchObject({ productLineCount: 2, shareCount: 0 })
+    expect((await listProductFamilies(ctxOf(supplier))).find((f) => f.id === familyId)).not.toHaveProperty('productLineCount')
   })
 
   it('refuses a line or option that is not part of the family', async () => {
