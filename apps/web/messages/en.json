@@ -171,7 +171,7 @@
     "decisionFailedUnreachable": "Could not record your decision — could not reach the server",
     "addUser": "Add user",
     "addUserTitle": "Add user",
-    "addUserHint": "Pick the company and the user type. The invite email goes out right away.",
+    "addUserHint": "Pick the company and the user type. Set a temporary password, or leave it blank to send an invite email.",
     "companyLabel": "Company",
     "roleLabel": "User type",
     "selectCompany": "Select a company",
@@ -186,7 +186,11 @@
     "adding": "Adding…",
     "close": "Close",
     "noCompanies": "No active companies yet. Create one under Companies first.",
-    "optionsLoadFailed": "Could not load companies or roles — refresh and try again"
+    "optionsLoadFailed": "Could not load companies or roles — refresh and try again",
+    "password": "Temporary password",
+    "generatePassword": "Generate",
+    "passwordTemporaryNotice": "Temporary, for this dev project. The person can sign in with it now and should change it later. Leave it blank to send an invite email instead.",
+    "passwordTooShort": "Password must be at least 10 characters"
   },
   "settingsUsers": {
     "title": "Users",

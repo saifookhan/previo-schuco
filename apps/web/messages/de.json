@@ -171,7 +171,7 @@
     "decisionFailedUnreachable": "Ihre Entscheidung konnte nicht gespeichert werden — Server nicht erreichbar",
     "addUser": "Benutzer hinzufügen",
     "addUserTitle": "Benutzer hinzufügen",
-    "addUserHint": "Wählen Sie die Firma und den Benutzertyp. Die Einladung wird sofort gesendet.",
+    "addUserHint": "Wählen Sie die Firma und den Benutzertyp. Legen Sie ein temporäres Passwort fest, oder lassen Sie es leer, um eine Einladung zu senden.",
     "companyLabel": "Firma",
     "roleLabel": "Benutzertyp",
     "selectCompany": "Firma auswählen",
@@ -186,7 +186,11 @@
     "adding": "Wird hinzugefügt…",
     "close": "Schließen",
     "noCompanies": "Noch keine aktive Firma. Legen Sie zuerst eine unter Unternehmen an.",
-    "optionsLoadFailed": "Firmen oder Rollen konnten nicht geladen werden — aktualisieren und erneut versuchen"
+    "optionsLoadFailed": "Firmen oder Rollen konnten nicht geladen werden — aktualisieren und erneut versuchen",
+    "password": "Temporäres Passwort",
+    "generatePassword": "Erzeugen",
+    "passwordTemporaryNotice": "Temporär, nur für dieses Entwicklungsprojekt. Die Person kann sich damit sofort anmelden und sollte es später ändern. Leer lassen, um stattdessen eine Einladung zu senden.",
+    "passwordTooShort": "Das Passwort muss mindestens 10 Zeichen haben"
   },
   "settingsUsers": {
     "title": "Benutzer",

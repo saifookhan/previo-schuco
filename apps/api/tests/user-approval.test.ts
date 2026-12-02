@@ -135,6 +135,41 @@ describe('inviteUser with requiresApproval', () => {
     expect(tokens.length).toBeGreaterThan(0)
   })
 
+  it('a super-admin temporary password activates the user and does not send an invite', async () => {
+    const profile = await inviteUser(
+      superAdminCtx(),
+      { ...actor, callerRoleIds: ['super-admin'] },
+      companyId,
+      { email: 'approval-temp-password@example.com', name: 'Temp Password', roleIds: ['user'], password: 'temporary-pass' },
+      false,
+    )
+    expect(profile.status).toBe('active')
+
+    const [row] = await withSystemTransaction(db, (tx) =>
+      tx.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.id, profile.id)),
+    )
+    expect(row?.passwordHash).toBeTruthy()
+    const tokens = await withSystemTransaction(db, (tx) =>
+      tx.select().from(authTokens).where(eq(authTokens.userId, profile.id)),
+    )
+    expect(tokens).toHaveLength(0)
+  })
+
+  it('a company-admin invite ignores a password and stays pending approval', async () => {
+    const profile = await inviteUser(
+      companyAdminCtx(),
+      actor,
+      companyId,
+      { email: 'approval-ignored-password@example.com', roleIds: ['user'], password: 'temporary-pass' },
+      true,
+    )
+    expect(profile.status).toBe('pending_approval')
+    const [row] = await withSystemTransaction(db, (tx) =>
+      tx.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.id, profile.id)),
+    )
+    expect(row?.passwordHash ?? null).toBeNull()
+  })
+
   it('still rejects a genuine conflict (already-active email) regardless of requiresApproval', async () => {
     await expect(
       inviteUser(

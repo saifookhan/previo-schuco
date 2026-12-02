@@ -20,7 +20,7 @@ Non esiste registrazione pubblica. Gli utenti entrano solo tramite **invito**.
 4. All'approvazione viene inviata un'email di invito (vedi [Email e Mailpit](../email-mailpit.mdx)) con un link monouso.
 5. L'utente apre il link, imposta una password (almeno 10 caratteri) in **Imposta password**, e può accedere.
 
-Un super-admin può anche aggiungere un utente direttamente da **Admin → Utenti → Aggiungi utente**. Sceglie l'**azienda** e il **tipo di utente** (ruolo). L'email di invito parte subito — non resta tra le approvazioni in attesa. Serve quando l'azienda non ha ancora un admin aziendale (per esempio subito dopo averla creata).
+Un super-admin può anche aggiungere un utente direttamente da **Admin → Utenti → Aggiungi utente**. Sceglie l'**azienda** e il **tipo di utente** (ruolo). Può scrivere o generare una **password temporanea** (il modulo lo indica) così la persona accede subito, oppure lasciarla vuota e parte invece l'email di invito.
 
 **Password dimenticata** nella pagina di login invia un link di reset allo stesso modo.
 
