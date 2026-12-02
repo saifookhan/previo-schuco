@@ -24,39 +24,18 @@ const FLAGS: Record<ProductFamilyFlag, { path: string; permission: Permission }>
 }
 
 /**
- * A family's Yes/No setting ("Con listino", "Ready for invoicing", "In libreria"): a select or
- * switch for whoever may change it, a badge for everyone else. Saves on change.
+ * One Yes/No setting of a family, saved on change: `value` shows the choice right away and the
+ * refreshed page brings the saved value back in. `allowed` is false for whoever may not change it.
  */
-export const ProductFamilyFlagSelect = ({
-  flag,
-  familyId,
-  familyName,
-  value: saved,
-  canEdit,
-  appearance = 'select',
-}: {
-  flag: ProductFamilyFlag
-  familyId: string
-  familyName: string
-  value: boolean
-  /** False when the family's settings aren't the caller's to change, e.g. one shared by another company. */
-  canEdit: boolean
-  /** The list uses a switch. The family page keeps the select. */
-  appearance?: 'select' | 'switch'
-}) => {
+export const useProductFamilyFlag = (flag: ProductFamilyFlag, familyId: string, familyName: string, saved: boolean) => {
   const t = useTranslations('productFamilyFlags')
   const router = useRouter()
   const { startTransition } = useLoadingTransition()
   const { can } = useAuth()
-  // Shows the choice right away; the refreshed page brings the saved value back in.
   const [value, setValue] = useState(saved)
   const [saving, setSaving] = useState(false)
   useEffect(() => setValue(saved), [saved])
   const { path, permission } = FLAGS[flag]
-
-  if (!canEdit || !can(permission)) {
-    return <Badge variant={saved ? 'success' : 'muted'}>{saved ? t('yes') : t('no')}</Badge>
-  }
 
   const change = async (next: boolean) => {
     setValue(next)
@@ -80,6 +59,37 @@ export const ProductFamilyFlagSelect = ({
     } finally {
       setSaving(false)
     }
+  }
+
+  return { value, saving, change, allowed: can(permission) }
+}
+
+/**
+ * A family's Yes/No setting ("Con listino", "Ready for invoicing", "In libreria"): a select or
+ * switch for whoever may change it, a badge for everyone else. Saves on change.
+ */
+export const ProductFamilyFlagSelect = ({
+  flag,
+  familyId,
+  familyName,
+  value: saved,
+  canEdit,
+  appearance = 'select',
+}: {
+  flag: ProductFamilyFlag
+  familyId: string
+  familyName: string
+  value: boolean
+  /** False when the family's settings aren't the caller's to change, e.g. one shared by another company. */
+  canEdit: boolean
+  /** The list uses a switch. The family page keeps the select. */
+  appearance?: 'select' | 'switch'
+}) => {
+  const t = useTranslations('productFamilyFlags')
+  const { value, saving, change, allowed } = useProductFamilyFlag(flag, familyId, familyName, saved)
+
+  if (!canEdit || !allowed) {
+    return <Badge variant={saved ? 'success' : 'muted'}>{saved ? t('yes') : t('no')}</Badge>
   }
 
   if (appearance === 'switch') {

@@ -22,6 +22,7 @@ import {
 import { getDb } from '../src/lib/db'
 import { ProductFamilyNotFoundError } from '../src/lib/product-family-edit'
 import {
+  getProductFamilyDetail,
   isFamilyInCompanyLibrary,
   listProductFamilies,
   setProductFamilyLibraryStatus,
@@ -247,6 +248,8 @@ describe('family shares', () => {
     expect((await counted(manufacturer)).find((f) => f.id === familyId)).toMatchObject({ productLineCount: 2, shareCount: 2 })
     expect((await counted(supplier)).find((f) => f.id === familyId)).toMatchObject({ productLineCount: 2, shareCount: 0 })
     expect((await listProductFamilies(ctxOf(supplier))).find((f) => f.id === familyId)).not.toHaveProperty('productLineCount')
+    // The family page names the owner to a company it is shared with.
+    expect((await getProductFamilyDetail(ctxOf(supplier), familyId))?.ownerCompanyName).toBe('Share Test Manufacturer')
   })
 
   it('refuses a line or option that is not part of the family', async () => {

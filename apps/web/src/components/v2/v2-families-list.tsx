@@ -22,47 +22,18 @@ import {
 } from '@schuco/contracts'
 
 import { Box, ChevronDown, Link as LinkIcon, More, Plus, Search, Sliders, Sort, Star, Upload, X } from './icons'
-import { useDismiss } from './use-dismiss'
+import { MenuButton } from './menu-button'
 import { V2Dialog } from './quote-editor/v2-dialogs'
 import { dayText, ValidityBadge } from './validity-badge'
 import { useV2Crumbs } from './v2-shell'
 
-/** The families' pages in the current app until the design's detail page exists. */
-const familyHref = (id: string) => `/app/product-families/${id}`
+const familyHref = (id: string) => `/v2/product-families/${id}`
 
 /** Category chips shown next to the Category menu; the menu lists them all. */
 const QUICK_CATEGORIES = 5
 
 type SelectKey = 'brand' | 'status' | 'validity' | 'priceList' | 'invoicing' | 'library' | 'owner' | 'discount'
 type DateKey = 'validOn' | 'updatedFrom' | 'updatedTo'
-
-/** A button with a menu under it, closed by a click outside or Escape. */
-const MenuButton = ({
-  label,
-  className,
-  children,
-  align = 'left',
-}: {
-  label: React.ReactNode
-  className: string
-  children: (close: () => void) => React.ReactNode
-  align?: 'left' | 'right'
-}) => {
-  const [open, setOpen] = useState(false)
-  const ref = useDismiss(open, () => setOpen(false))
-  return (
-    <div ref={ref} style={{ position: 'relative' }}>
-      <button type="button" className={className} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        {label}
-      </button>
-      {open ? (
-        <div className="menu" role="menu" style={{ position: 'absolute', top: 'calc(100% + 6px)', [align]: 0, zIndex: 5, maxHeight: 360, overflow: 'auto' }}>
-          {children(() => setOpen(false))}
-        </div>
-      ) : null}
-    </div>
-  )
-}
 
 const RowMenu = ({ family, own }: { family: ProductFamilySummary; own: boolean }) => {
   const t = useTranslations('v2.families')

@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Link } from '@/i18n/navigation'
 import { fetchFromApiResult } from '@/lib/api/server-client'
+import { lastValidToOf, productFamilyHistoryNames } from '@/lib/product-family-detail'
 import { ProductFamilyCatalog } from '@/components/product-family-catalog'
 import { ProductFamilyDetailsEditor } from '@/components/product-family-details-editor'
 import { ProductFamilyFlagSelect } from '@/components/product-family-flag-select'
@@ -55,34 +56,8 @@ const ProductFamilyDetailPage = async ({ params, searchParams }: ProductFamilyDe
 
   const detail = result.data
   const { family, images, lines, characteristics, matrices, relations, editable, canViewHistory, canManage } = detail
-  // Where a new version's dates can start: after the last version's, when every version ends.
-  const chain = versionsResult.status === 'ok' ? versionsResult.data.versions : [family]
-  const lastValidTo = chain.every((v) => v.priceValidTo)
-    ? chain.reduce<string | null>((last, v) => (last && last > v.priceValidTo! ? last : v.priceValidTo), null)
-    : null
-  const mainCharacteristics = characteristics.filter((c) => !c.parentId)
-  const subCharacteristicsByParent = new Map<string, typeof characteristics>()
-  for (const c of characteristics) {
-    if (c.parentId) {
-      subCharacteristicsByParent.set(c.parentId, [...(subCharacteristicsByParent.get(c.parentId) ?? []), c])
-    }
-  }
-  // Readable names for the ids history entries mention: lines, options ("Glass: Triple"), and price tables (named after their owner).
-  const historyItemNames: Record<string, string> = {}
-  for (const line of lines) {
-    historyItemNames[line.id] = line.name
-  }
-  for (const main of mainCharacteristics) {
-    historyItemNames[main.id] = main.name
-    for (const sub of subCharacteristicsByParent.get(main.id) ?? []) {
-      historyItemNames[sub.id] = `${main.name}: ${sub.name}`
-    }
-  }
-  for (const item of [...lines, ...characteristics]) {
-    if (item.pricingMatrixId) {
-      historyItemNames[item.pricingMatrixId] = historyItemNames[item.id] ?? item.name
-    }
-  }
+  const lastValidTo = lastValidToOf(versionsResult.status === 'ok' ? versionsResult.data.versions : [family])
+  const historyItemNames = productFamilyHistoryNames(detail)
 
   return (
     <div className="p-6 md:p-8">

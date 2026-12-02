@@ -22,16 +22,19 @@ export const RecordHistory = ({
   endpoint,
   itemNames = {},
   refreshKey,
+  defaultOpen = false,
 }: {
   /** Web API route returning an `AuditLogListResponse`, e.g. `/api/sales-quotes/<id>/history`. */
   endpoint: string
   /** Names for ids that appear in entries (product lines, options, price tables). */
   itemNames?: Record<string, string>
   refreshKey?: string
+  /** Open and loading from the start, for a page that shows only the history (the v2 History tab). */
+  defaultOpen?: boolean
 }) => {
   const t = useTranslations('recordHistory')
   const format = useFormatter()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const [entries, setEntries] = useState<AuditLogEntry[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)

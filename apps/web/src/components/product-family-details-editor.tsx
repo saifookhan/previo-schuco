@@ -23,7 +23,18 @@ interface FamilyTexts {
 }
 
 /** Edits the family's name, descriptions and the other text Excel used to set. */
-export const ProductFamilyDetailsEditor = ({ familyId, family, canEdit }: { familyId: string; family: FamilyTexts; canEdit: boolean }) => {
+export const ProductFamilyDetailsEditor = ({
+  familyId,
+  family,
+  canEdit,
+  trigger,
+}: {
+  familyId: string
+  family: FamilyTexts
+  canEdit: boolean
+  /** Renders the button itself (the v2 design's). */
+  trigger?: (open: () => void) => React.ReactNode
+}) => {
   const t = useTranslations('productFamilyManual')
   const tEdit = useTranslations('productFamilyEdit')
   const router = useRouter()
@@ -111,9 +122,13 @@ export const ProductFamilyDetailsEditor = ({ familyId, family, canEdit }: { fami
 
   return (
     <>
-      <Button type="button" size="sm" variant="outline" className="gap-1" onClick={openDialog}>
-        <Pencil className="h-3.5 w-3.5" /> {t('editDetails')}
-      </Button>
+      {trigger ? (
+        trigger(openDialog)
+      ) : (
+        <Button type="button" size="sm" variant="outline" className="gap-1" onClick={openDialog}>
+          <Pencil className="h-3.5 w-3.5" /> {t('editDetails')}
+        </Button>
+      )}
       <Dialog.Root open={open} onOpenChange={(next) => (!next && !saving ? setOpen(false) : undefined)}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[60] bg-slate-950/60" />

@@ -59,6 +59,56 @@ export const PriceValidityBadge = ({ validity, today }: { validity: PriceValidit
 }
 
 /**
+ * The dates of an "Edit price validity" form and its save: `reset()` starts from the family's dates, `save()`
+ * resolves true once saved (then the page refreshes). "Valid from" is required; an empty "Valid to" means open-ended.
+ */
+export const usePriceValidityForm = (familyId: string, validity: PriceValidity) => {
+  const t = useTranslations('priceValidity')
+  const saveError = useValiditySaveError()
+  const router = useRouter()
+  const { startTransition } = useLoadingTransition()
+  const [from, setFrom] = useState(validity.priceValidFrom ?? '')
+  const [to, setTo] = useState(validity.priceValidTo ?? '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const dateError = !from ? t('validFromRequired') : to && to < from ? t('validToBeforeFrom') : null
+
+  const reset = () => {
+    setFrom(validity.priceValidFrom ?? '')
+    setTo(validity.priceValidTo ?? '')
+    setError(null)
+  }
+
+  const save = async (): Promise<boolean> => {
+    if (dateError) return false
+    setSaving(true)
+    setError(null)
+    try {
+      const response = await fetch(`/api/product-families/${familyId}/price-validity`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ priceValidFrom: from, priceValidTo: to || null }),
+      })
+      const data = (await response.json().catch(() => ({}))) as { error?: string }
+      if (!response.ok) {
+        setError(saveError(data, t('saveFailed')))
+        return false
+      }
+      showToast(t('saved'))
+      startTransition(() => router.refresh())
+      return true
+    } catch {
+      setError(t('saveFailedUnreachable'))
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return { from, setFrom, to, setTo, saving, error, dateError, reset, save }
+}
+
+/**
  * The family's price validity on its detail page, with an "Edit" dialog for
  * whoever may manage the family. Positions already on quotes keep their prices.
  */
@@ -75,49 +125,19 @@ export const ProductFamilyPriceValidity = ({
   today: string
 }) => {
   const t = useTranslations('priceValidity')
-  const saveError = useValiditySaveError()
   const label = usePriceValidityLabel()
-  const router = useRouter()
   const { can } = useAuth()
   const [open, setOpen] = useState(false)
-  const [from, setFrom] = useState(validity.priceValidFrom ?? '')
-  const [to, setTo] = useState(validity.priceValidTo ?? '')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const dateError = !from ? t('validFromRequired') : to && to < from ? t('validToBeforeFrom') : null
+  const { from, setFrom, to, setTo, saving, error, dateError, reset, save: saveForm } = usePriceValidityForm(familyId, validity)
 
   const openDialog = () => {
-    setFrom(validity.priceValidFrom ?? '')
-    setTo(validity.priceValidTo ?? '')
-    setError(null)
+    reset()
     setOpen(true)
   }
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (dateError) return
-    setSaving(true)
-    setError(null)
-    try {
-      const response = await fetch(`/api/product-families/${familyId}/price-validity`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ priceValidFrom: from, priceValidTo: to || null }),
-      })
-      const data = (await response.json().catch(() => ({}))) as { error?: string }
-      if (!response.ok) {
-        setError(saveError(data, t('saveFailed')))
-        return
-      }
-      setOpen(false)
-      showToast(t('saved'))
-      router.refresh()
-    } catch {
-      setError(t('saveFailedUnreachable'))
-    } finally {
-      setSaving(false)
-    }
+    if (await saveForm()) setOpen(false)
   }
 
   return (

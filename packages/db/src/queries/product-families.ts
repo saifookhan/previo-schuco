@@ -313,6 +313,8 @@ export interface ProductFamilyDetail {
     supersedesId: string | null
     duplicatedFromId: string | null
   }
+  /** The owning company's name, when the caller may read it (company_directory). */
+  ownerCompanyName: string | null
   images: (typeof productFamilyImages.$inferSelect)[]
   lines: (typeof productLines.$inferSelect)[]
   characteristics: (typeof characteristics.$inferSelect)[]
@@ -338,7 +340,7 @@ export const getProductFamilyDetail = async (
     return null
   }
 
-  const [images, lines, characteristicRows, matrices] = await Promise.all([
+  const [images, lines, characteristicRows, matrices, owner] = await Promise.all([
     db
       .select()
       .from(productFamilyImages)
@@ -347,6 +349,7 @@ export const getProductFamilyDetail = async (
     db.select().from(productLines).where(eq(productLines.productFamilyId, familyId)),
     db.select().from(characteristics).where(eq(characteristics.productFamilyId, familyId)),
     db.select().from(pricingMatrices).where(eq(pricingMatrices.productFamilyId, familyId)),
+    db.select({ name: companyDirectory.name }).from(companyDirectory).where(eq(companyDirectory.id, family.supplierCompanyId)),
   ])
 
   const lineIds = lines.map((line) => line.id)
@@ -362,6 +365,7 @@ export const getProductFamilyDetail = async (
 
   return {
     family,
+    ownerCompanyName: owner[0]?.name ?? null,
     images,
     lines,
     characteristics: characteristicRows,

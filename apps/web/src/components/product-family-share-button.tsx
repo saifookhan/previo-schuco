@@ -49,12 +49,15 @@ export const ProductFamilyShareButton = ({
   familyName,
   isPublished,
   iconOnly = false,
+  trigger,
 }: {
   familyId: string
   familyName: string
   isPublished: boolean
   /** Just the icon, for the families table where space is tight. */
   iconOnly?: boolean
+  /** Renders the button itself (the v2 design's); `disabledReason` is set while the family can't be shared yet. */
+  trigger?: (open: () => void, disabledReason: string | null) => React.ReactNode
 }) => {
   const t = useTranslations('productFamilyShare')
   const router = useRouter()
@@ -179,19 +182,23 @@ export const ProductFamilyShareButton = ({
 
   return (
     <>
-      <Button
-        type="button"
-        variant={iconOnly ? 'icon' : 'outline'}
-        size={iconOnly ? 'icon' : 'sm'}
-        className="gap-1.5"
-        disabled={!isPublished}
-        aria-label={iconOnly ? t('share') : undefined}
-        title={isPublished ? (iconOnly ? t('share') : undefined) : t('publishFirst')}
-        onClick={() => void openDialog()}
-      >
-        <Share2 className="h-3.5 w-3.5" />
-        {iconOnly ? null : t('share')}
-      </Button>
+      {trigger ? (
+        trigger(() => void openDialog(), isPublished ? null : t('publishFirst'))
+      ) : (
+        <Button
+          type="button"
+          variant={iconOnly ? 'icon' : 'outline'}
+          size={iconOnly ? 'icon' : 'sm'}
+          className="gap-1.5"
+          disabled={!isPublished}
+          aria-label={iconOnly ? t('share') : undefined}
+          title={isPublished ? (iconOnly ? t('share') : undefined) : t('publishFirst')}
+          onClick={() => void openDialog()}
+        >
+          <Share2 className="h-3.5 w-3.5" />
+          {iconOnly ? null : t('share')}
+        </Button>
+      )}
 
       {open ? (
         <div

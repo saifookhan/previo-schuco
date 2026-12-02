@@ -101,6 +101,8 @@ export interface ProductFamilyDetail {
     supersedesId: string | null
     duplicatedFromId: string | null
   }
+  /** The owning company's name, when the caller may read it. */
+  ownerCompanyName?: string | null
   images: ProductFamilyImage[]
   lines: ProductLine[]
   characteristics: Characteristic[]
