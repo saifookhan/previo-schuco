@@ -96,9 +96,9 @@ const Dashboard = ({ users, loadFailed }: { users: AdminUserDto[]; loadFailed: b
       ) : null}
       <LoadingRegion>
         <div className="col" style={{ gap: 32 }}>
-          <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
-            {stats.map((stat, index) => (
-              <div key={stat.label} className="stat" style={index ? { boxShadow: '-1px 0 0 var(--l1)' } : undefined}>
+          <div className="card g4">
+            {stats.map((stat) => (
+              <div key={stat.label} className="stat">
                 <span className="s m">{stat.label}</span>
                 <span className="v num">{format.number(stat.value)}</span>
                 <span className="xs m">{stat.detail}</span>

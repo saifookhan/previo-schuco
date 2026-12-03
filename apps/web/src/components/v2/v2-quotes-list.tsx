@@ -333,12 +333,10 @@ export const V2QuotesList = ({ quotes, loadFailed }: { quotes: QuoteSummary[]; l
         ))}
         <span className="sp" />
         {can('quote.edit') ? (
-          <div className="row" style={{ gap: 8 }}>
-            <button type="button" className="btn p" onClick={() => setCreating(true)}>
-              <Plus size={16} />
-              {t('newQuote')}
-            </button>
-          </div>
+          <button type="button" className="btn p" onClick={() => setCreating(true)}>
+            <Plus size={16} />
+            {t('newQuote')}
+          </button>
         ) : null}
       </div>
 
