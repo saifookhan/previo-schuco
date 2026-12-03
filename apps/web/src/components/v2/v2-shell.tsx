@@ -16,6 +16,9 @@ import { initials } from './format'
 import { V2NotificationBell } from './notifications/v2-notification-bell'
 import { ArrowLeft, Book, Box, Building, Check, ChevronDown, ChevronRight, Handshake, History, Home, Search, Settings, Shield, Sidebar, SignOut, File, Users } from './icons'
 
+/** Phone widths; the same breakpoint as the max-width rule in v2.css. */
+const PHONE_QUERY = '(max-width: 720px)'
+
 /** A sidebar entry: `href` opens the v2 page when it exists, else the current app's; `access` is the page it guards like. */
 const MAIN_NAV = [
   { key: 'dashboard', href: '/v2/dashboard', access: '/app/dashboard', icon: Home },
@@ -74,7 +77,7 @@ const AccountMenu = ({ onClose }: { onClose: () => void }) => {
   }
 
   return (
-    <div ref={ref} className="menu" role="menu" style={{ position: 'absolute', left: 12, bottom: 72, width: 280, zIndex: 6 }}>
+    <div ref={ref} className="menu" role="menu" style={{ position: 'absolute', left: 12, bottom: 72, width: 280, maxWidth: 'calc(100% - 24px)', zIndex: 6 }}>
       <div className="row" style={{ padding: '8px 10px 10px', gap: 10 }}>
         <span className="av">{initials(user.name ?? user.email)}</span>
         <span className="col" style={{ minWidth: 0 }}>
@@ -123,7 +126,28 @@ export const V2Shell = ({ fontClassName, children }: { fontClassName: string; ch
   const t = useTranslations('v2.shell')
   const pathname = usePathname()
   const { user } = useAuth()
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsedPref, setCollapsed] = useState(false)
+  // On a phone the sidebar is a drawer over the page (the same width as the max-width rule in v2.css), never the icon rail.
+  const [phone, setPhone] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const collapsed = collapsedPref && !phone
+  useEffect(() => {
+    const query = window.matchMedia(PHONE_QUERY)
+    const sync = () => {
+      setPhone(query.matches)
+      // Widening the window leaves no drawer open behind it.
+      if (!query.matches) setDrawer(false)
+    }
+    sync()
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
+  useEffect(() => {
+    if (!drawer) return
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setDrawer(false)
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [drawer])
   const [menuOpen, setMenuOpen] = useState(false)
   const [crumbs, setCrumbs] = useState<Crumb[]>([])
 
@@ -151,7 +175,12 @@ export const V2Shell = ({ fontClassName, children }: { fontClassName: string; ch
     <CrumbsContext.Provider value={setCrumbs}>
       <div className={`v2 r ${fontClassName}`}>
         <div className="app">
-          <aside className={collapsed ? 'rail' : 'side'} style={{ position: 'relative' }}>
+          <aside
+            className={`${collapsed ? 'rail' : 'side'}${drawer ? ' open' : ''}`}
+            style={{ position: 'relative' }}
+            // Opening a page (also the one already open) puts the drawer away.
+            onClick={(event) => (event.target as HTMLElement).closest('a') && setDrawer(false)}
+          >
             <div className="brand">
               <i />
               {collapsed ? null : 'previo'}
@@ -200,9 +229,16 @@ export const V2Shell = ({ fontClassName, children }: { fontClassName: string; ch
               ) : null}
             </div>
           </aside>
+          {drawer ? <div className="drawer-scrim" aria-hidden="true" onClick={() => setDrawer(false)} /> : null}
           <main className="main">
             <header className="top">
-              <button type="button" className="btn g i" aria-label={t('toggleSidebar')} onClick={() => setCollapsed((value) => !value)}>
+              <button
+                type="button"
+                className="btn g i"
+                aria-label={t('toggleSidebar')}
+                aria-expanded={phone ? drawer : undefined}
+                onClick={() => (phone ? setDrawer((value) => !value) : setCollapsed((value) => !value))}
+              >
                 <Sidebar size={18} />
               </button>
               <div className="crumb">

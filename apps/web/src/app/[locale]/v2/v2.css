@@ -258,6 +258,25 @@
 .v2 .v2-print-rich p{margin:0 0 .4em}
 .v2 .v2-print-rich ul,.v2 .v2-print-rich ol{margin:0 0 .4em;padding-left:1.2em}
 .v2 .v2-print-rich > :last-child{margin-bottom:0}
+/* Phones: the sidebar becomes a drawer over the page, and the page uses the whole width (PHONE_QUERY in v2-shell.tsx). */
+.v2 .drawer-scrim{display:none}
+@media (max-width:720px){
+.v2 .side,.v2 .rail{position:absolute!important;top:0;bottom:0;left:0;z-index:30;width:260px;background:var(--canvas);transform:translateX(-105%);visibility:hidden;transition:transform .18s ease,visibility 0s .18s;align-items:stretch}
+.v2 .side.open,.v2 .rail.open{transform:none;visibility:visible;box-shadow:var(--sh3);transition:transform .18s ease}
+.v2 .drawer-scrim{display:block;position:absolute;inset:0;z-index:29;background:var(--scrim)}
+.v2 .main{margin:8px}
+.v2 .cmdk{display:none}
+.v2 .top{padding:0 12px}
+.v2 .crumb{min-width:0;margin-right:auto}
+.v2 .crumb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2 .page{padding:20px 16px 32px}
+.v2 .h1{font-size:28px}
+.v2 .page>.row{flex-wrap:wrap}
+.v2 .tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.v2 .tabs .tab{white-space:nowrap}
+.v2 .tab.on:after{bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.v2 .side,.v2 .rail{transition:none}}
 @media print{
   @page{size:A4;margin:0}
   .v2.v2-print{background:#fff}
