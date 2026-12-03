@@ -12,3 +12,12 @@ export const useEuro = (decimals = 2) => {
     [format, decimals],
   )
 }
+
+/** "PS" for Paolo Suppli: the design's avatar letters. */
+export const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0]!.toUpperCase())
+    .join('')

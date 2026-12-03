@@ -11,6 +11,7 @@ import { locales, type Locale } from '@/i18n/config'
 import { useRouter } from '@/i18n/navigation'
 import { canAccess, PAGE_ACCESS, type GuardedPath } from '@/lib/auth/page-access'
 
+import { initials } from './format'
 import { Bell, Book, Box, Building, Check, ChevronDown, ChevronRight, Handshake, Home, Search, Settings, Shield, Sidebar, SignOut, File } from './icons'
 
 /** A sidebar entry: `href` opens the v2 page when it exists, else the current app's; `access` is the page it guards like. */
@@ -22,14 +23,6 @@ const MAIN_NAV = [
 ] as const satisfies readonly { key: string; href: string; access: GuardedPath; icon: unknown }[]
 
 const LOCALE_NAMES: Record<Locale, string> = { it: 'Italiano', en: 'English', de: 'Deutsch' }
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join('')
 
 type Crumb = { label: string; href?: string }
 

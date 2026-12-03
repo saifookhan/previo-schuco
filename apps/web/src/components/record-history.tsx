@@ -14,30 +14,29 @@ type Metadata = Record<string, unknown>
 const text = (value: unknown): string | undefined => (typeof value === 'string' && value.trim() ? value : undefined)
 
 /**
- * "Who changed what, when" for one record (a quote, a product family), built from
- * its audit entries. Collapsed until opened — nothing is fetched before that.
- * While open, a change of `refreshKey` (e.g. the record's `updatedAt`) reloads it.
+ * The audit entries of one record (a quote, a product family), a page at a time, with a readable sentence and
+ * author for each. Nothing is fetched while `enabled` is false; while enabled, a change of `refreshKey` (e.g. the
+ * record's `updatedAt`) reloads the first page.
  */
-export const RecordHistory = ({
+export const useRecordHistory = ({
   endpoint,
   itemNames = {},
   refreshKey,
-  defaultOpen = false,
+  enabled,
 }: {
   /** Web API route returning an `AuditLogListResponse`, e.g. `/api/sales-quotes/<id>/history`. */
   endpoint: string
   /** Names for ids that appear in entries (product lines, options, price tables). */
   itemNames?: Record<string, string>
   refreshKey?: string
-  /** Open and loading from the start, for a page that shows only the history (the v2 History tab). */
-  defaultOpen?: boolean
+  enabled: boolean
 }) => {
   const t = useTranslations('recordHistory')
   const format = useFormatter()
-  const [open, setOpen] = useState(defaultOpen)
   const [entries, setEntries] = useState<AuditLogEntry[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
+  // Loading from the start when enabled, so the first paint shows no "nothing recorded" before the fetch begins.
+  const [loading, setLoading] = useState(enabled)
   const [error, setError] = useState(false)
   const latestRequest = useRef(0)
 
@@ -47,6 +46,8 @@ export const RecordHistory = ({
       const isCurrent = () => requestNumber === latestRequest.current
       setLoading(true)
       setError(false)
+      // A reload drops the old cursor, so "Show older" can't page on from a list that is being replaced.
+      if (!cursor) setNextCursor(null)
       try {
         const response = await fetch(cursor ? `${endpoint}?cursor=${encodeURIComponent(cursor)}` : endpoint, { cache: 'no-store' })
         if (!isCurrent()) return
@@ -68,10 +69,10 @@ export const RecordHistory = ({
   )
 
   useEffect(() => {
-    if (open) {
+    if (enabled) {
       void load()
     }
-  }, [open, refreshKey, load])
+  }, [enabled, refreshKey, load])
 
   const who = (entry: AuditLogEntry): string => {
     if (entry.actorType === 'system') return t('system')
@@ -113,6 +114,28 @@ export const RecordHistory = ({
       published: meta.published === true ? 'yes' : 'no',
     })
   }
+
+  return { entries, nextCursor, loading, error, load, describe, who }
+}
+
+/**
+ * "Who changed what, when" for one record (a quote, a product family), built from
+ * its audit entries. Collapsed until opened — nothing is fetched before that.
+ * While open, a change of `refreshKey` (e.g. the record's `updatedAt`) reloads it.
+ */
+export const RecordHistory = ({
+  endpoint,
+  itemNames,
+  refreshKey,
+}: {
+  endpoint: string
+  itemNames?: Record<string, string>
+  refreshKey?: string
+}) => {
+  const t = useTranslations('recordHistory')
+  const format = useFormatter()
+  const [open, setOpen] = useState(false)
+  const { entries, nextCursor, loading, error, load, describe, who } = useRecordHistory({ endpoint, itemNames, refreshKey, enabled: open })
 
   return (
     <Card>

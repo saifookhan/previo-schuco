@@ -2032,6 +2032,11 @@
         "new": "new",
         "periodFrom": "from {month}",
         "periodTo": "until {month}"
+      },
+      "history": {
+        "hint": "Every change to this family, newest first: who made it and when.",
+        "today": "Today",
+        "yesterday": "Yesterday"
       }
     }
   }
