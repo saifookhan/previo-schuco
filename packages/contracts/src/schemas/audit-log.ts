@@ -10,7 +10,14 @@ export const auditLogQuerySchema = z.object({
   /** Super-admin with `scope=platform` only — ignored otherwise. */
   companyId: z.string().uuid().optional(),
   actorUserId: z.string().uuid().optional(),
-  resourceType: z.string().min(1).max(64).optional(),
+  /** One record type, or several separated by commas (e.g. `role,role_permissions`). */
+  resourceType: z
+    .string()
+    .min(1)
+    .max(200)
+    .transform((value) => value.split(',').map((type) => type.trim()).filter(Boolean))
+    .pipe(z.array(z.string().max(64)).min(1).max(10))
+    .optional(),
   resourceId: z.string().min(1).max(128).optional(),
   requestId: z.string().min(1).max(64).optional(),
   /** Inclusive lower bound and exclusive upper bound, ISO date or datetime; a date-only `to` includes that whole day. */

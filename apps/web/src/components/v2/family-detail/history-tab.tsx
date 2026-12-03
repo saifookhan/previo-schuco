@@ -8,7 +8,6 @@ import type { AuditLogEntry } from '@schuco/contracts'
 
 import { initials } from '../format'
 
-const DAY_MS = 86_400_000
 
 /** The family's History tab, like the design's audit log: one row per change, under the day it was made. */
 export const HistoryTab = ({ familyId, itemNames, refreshKey }: { familyId: string; itemNames: Record<string, string>; refreshKey: string }) => {
@@ -27,7 +26,8 @@ export const HistoryTab = ({ familyId, itemNames, refreshKey }: { familyId: stri
   // Days are told apart by the same formatter (and so the same time zone) that writes the headings and times.
   const dayOf = (date: Date) => format.dateTime(date, { dateStyle: 'long' })
   const today = dayOf(now)
-  const yesterday = dayOf(new Date(now.getTime() - DAY_MS))
+  // Noon of the day before, so a 23- or 25-hour DST day can't make it the wrong day.
+  const yesterday = dayOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12))
   const days = useMemo(() => {
     const groups: { day: string; entries: AuditLogEntry[] }[] = []
     for (const entry of entries) {

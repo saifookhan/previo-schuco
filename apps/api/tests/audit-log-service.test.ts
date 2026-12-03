@@ -121,6 +121,13 @@ describe('listAuditLog', () => {
     expect(byActor.entries).toHaveLength(4)
   })
 
+  it('filters by several record types at once', async () => {
+    const one = await listAuditLog(asCompany(companyA), query({ resourceType: 'quote,role' }))
+    expect(one.entries).toHaveLength(5)
+    const none = await listAuditLog(asCompany(companyA), query({ resourceType: 'role, role_permissions' }))
+    expect(none.entries).toHaveLength(0)
+  })
+
   it('treats a date-only `to` as including that whole day', async () => {
     const page = await listAuditLog(asCompany(companyA), query({ from: '2026-03-10', to: '2026-03-10' }))
     expect(page.entries).toHaveLength(3)

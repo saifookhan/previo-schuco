@@ -120,13 +120,19 @@ export const V2Shell = ({ fontClassName, children }: { fontClassName: string; ch
   const [crumbs, setCrumbs] = useState<Crumb[]>([])
 
   const allowed = (path: GuardedPath) => (user ? canAccess(user, PAGE_ACCESS[path]) : false)
-  // Users is built in the design; the others still open the current settings pages.
-  const settingsHref = allowed('/app/settings/users') ? '/v2/settings/users' : (['/app/settings/company', '/app/settings/audit-log'] as const).find(allowed)
+  // The first settings tab the user may open; Settings stays highlighted on every tab.
+  const settingsHref = (
+    [
+      ['/app/settings/users', '/v2/settings/users'],
+      ['/app/settings/company', '/v2/settings/company'],
+      ['/app/settings/audit-log', '/v2/settings/audit'],
+    ] as const
+  ).find(([access]) => allowed(access))?.[1]
   // localePrefix is 'never', so the path has no locale segment.
   const isOn = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
-  const item = (key: string, href: string, Icon: typeof Home) => (
-    <Link key={key} href={href} className={`nv${isOn(href) ? ' on' : ''}`} title={collapsed ? t(`nav.${key}`) : undefined}>
+  const item = (key: string, href: string, Icon: typeof Home, on = isOn(href)) => (
+    <Link key={key} href={href} className={`nv${on ? ' on' : ''}`} title={collapsed ? t(`nav.${key}`) : undefined}>
       <Icon size={18} />
       {collapsed ? null : <span>{t(`nav.${key}`)}</span>}
     </Link>
@@ -146,7 +152,7 @@ export const V2Shell = ({ fontClassName, children }: { fontClassName: string; ch
             </nav>
             {collapsed ? null : <div className="grp">{t('workspace')}</div>}
             <nav className="col" style={{ gap: 2 }}>
-              {settingsHref ? item('settings', settingsHref, Settings) : null}
+              {settingsHref ? item('settings', settingsHref, Settings, isOn('/v2/settings')) : null}
               {item('handbook', '/help', Book)}
               {allowed('/admin/dashboard') ? item('adminPortal', '/admin/dashboard', Shield) : null}
             </nav>

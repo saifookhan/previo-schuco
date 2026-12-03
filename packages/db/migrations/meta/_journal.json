@@ -246,6 +246,13 @@
       "when": 1795766400004,
       "tag": "0035_quote_status_lost_on_hold_archived",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1795766400005,
+      "tag": "0036_audit_log_company_type_idx",
+      "breakpoints": true
     }
   ]
 }

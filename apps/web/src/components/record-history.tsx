@@ -24,7 +24,7 @@ export const useRecordHistory = ({
   refreshKey,
   enabled,
 }: {
-  /** Web API route returning an `AuditLogListResponse`, e.g. `/api/sales-quotes/<id>/history`. */
+  /** Web API route returning an `AuditLogListResponse`, e.g. `/api/sales-quotes/<id>/history`; it may carry its own query. */
   endpoint: string
   /** Names for ids that appear in entries (product lines, options, price tables). */
   itemNames?: Record<string, string>
@@ -49,7 +49,8 @@ export const useRecordHistory = ({
       // A reload drops the old cursor, so "Show older" can't page on from a list that is being replaced.
       if (!cursor) setNextCursor(null)
       try {
-        const response = await fetch(cursor ? `${endpoint}?cursor=${encodeURIComponent(cursor)}` : endpoint, { cache: 'no-store' })
+        const url = cursor ? `${endpoint}${endpoint.includes('?') ? '&' : '?'}cursor=${encodeURIComponent(cursor)}` : endpoint
+        const response = await fetch(url, { cache: 'no-store' })
         if (!isCurrent()) return
         if (!response.ok) {
           setError(true)
@@ -112,6 +113,9 @@ export const useRecordHistory = ({
       validFrom: day(meta.priceValidFrom) ?? 'none',
       validTo: day(meta.priceValidTo) ?? 'none',
       published: meta.published === true ? 'yes' : 'no',
+      // Only in the audit log, which keeps the full metadata.
+      email: text(meta.email) ?? 'none',
+      company: text(meta.companyName) ?? 'none',
     })
   }
 

@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lt, or, sql, type SQL } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray, lt, or, sql, type SQL } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 
 import type { DbLike } from '../client'
@@ -45,7 +45,8 @@ export const writeAuditLog = async (tx: DbLike, input: WriteAuditLogInput): Prom
 export interface AuditLogFilters {
   companyId?: string
   actorUserId?: string
-  resourceType?: string
+  /** One record type, or any of several. */
+  resourceType?: string | readonly string[]
   resourceId?: string
   requestId?: string
   /**
@@ -103,8 +104,10 @@ export const listAuditLogEntries = async (tx: DbLike, filters: AuditLogFilters, 
   if (filters.actorUserId !== undefined) {
     conditions.push(eq(auditLog.actorUserId, filters.actorUserId))
   }
-  if (filters.resourceType !== undefined) {
+  if (typeof filters.resourceType === 'string') {
     conditions.push(eq(auditLog.resourceType, filters.resourceType))
+  } else if (filters.resourceType !== undefined) {
+    conditions.push(inArray(auditLog.resourceType, [...filters.resourceType]))
   }
   if (filters.resourceId !== undefined) {
     conditions.push(eq(auditLog.resourceId, filters.resourceId))

@@ -36,6 +36,8 @@ export const auditLog = pgTable('audit_log', {
   // The audit viewer pages newest-first with a (created_at, id) keyset; each filter has an index that keeps that order.
   index('audit_log_created_idx').on(table.createdAt.desc(), table.id.desc()),
   index('audit_log_company_created_idx').on(table.effectiveCompanyId, table.createdAt.desc(), table.id.desc()),
+  // The company audit page narrowed to a record type (Quotes, Roles…).
+  index('audit_log_company_type_created_idx').on(table.effectiveCompanyId, table.resourceType, table.createdAt.desc(), table.id.desc()),
   index('audit_log_actor_created_idx').on(table.actorUserId, table.createdAt.desc(), table.id.desc()),
   index('audit_log_type_created_idx').on(table.resourceType, table.createdAt.desc(), table.id.desc()),
   index('audit_log_resource_created_idx').on(table.resourceType, table.resourceId, table.createdAt.desc(), table.id.desc()),
