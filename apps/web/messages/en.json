@@ -1897,7 +1897,6 @@
       "tabOwn": "Own",
       "tabShared": "Shared with me",
       "import": "Import from Excel",
-      "checking": "Checking…",
       "errorLoading": "Could not load the product families",
       "searchPlaceholder": "Search families by name or code…",
       "removeFilter": "Remove the {name} filter",
@@ -1929,7 +1928,8 @@
       "cancel": "Cancel",
       "archiveConfirmTitle": "Archive this product family?",
       "restoreConfirmTitle": "Restore this product family?",
-      "restoreConfirm": "\"{name}\" shows in the catalog again."
+      "restoreConfirm": "\"{name}\" shows in the catalog again.",
+      "fileFamily": "Family in the file: “{name}”"
     },
     "family": {
       "errorLoading": "Could not load this product family",

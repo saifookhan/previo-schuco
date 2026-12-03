@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 
-import { ProductFamilyUploadButton } from '@/components/product-family-upload-button'
 import { LoadingRegion, LoadingRegionProvider, useLoadingTransition } from '@/components/ui/loading-region'
 import { PendingLink } from '@/components/ui/pending-link'
 import { useAuth } from '@/hooks/use-auth'
@@ -15,7 +14,8 @@ import { showToast } from '@/lib/toast'
 import type { ProductFamilyDetail, ProductFamilyImage } from '@/types/product-family'
 import type { FamilyVersionsResponse } from '@schuco/contracts'
 
-import { Image as ImageIcon, More, Upload } from '../icons'
+import { V2ImportButton } from '../family-import-dialog'
+import { Image as ImageIcon, More } from '../icons'
 import { MenuButton } from '../menu-button'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
 import { useV2Crumbs } from '../v2-shell'
@@ -336,19 +336,15 @@ export const V2FamilyDetail = ({
           <div className="row" style={{ gap: 8 }}>
             <V2ShareButton familyId={family.id} familyName={family.name} isPublished={family.isPublished} />
             {canManage ? (
-              <ProductFamilyUploadButton
+              <V2ImportButton
+                className="btn o"
+                label={t('newVersion')}
                 version={{
                   familyId: family.id,
                   familyName: family.name,
                   readyForInvoicing: family.readyForInvoicing,
                   lastValidTo: lastValidToOf(versions?.versions ?? [family]),
                 }}
-                trigger={(pick, checking) => (
-                  <button type="button" className="btn o" disabled={checking} onClick={pick}>
-                    <Upload size={16} />
-                    {checking ? tl('checking') : t('newVersion')}
-                  </button>
-                )}
               />
             ) : null}
             <FamilyMenu detail={detail} />

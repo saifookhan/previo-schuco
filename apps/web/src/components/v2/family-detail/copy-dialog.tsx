@@ -6,13 +6,14 @@ import type { useFamilyCopy } from '@/hooks/use-family-copy'
 import type { ProductFamilyDetail } from '@/types/product-family'
 
 import { Copy, Info } from '../icons'
+import { V2FamilyFields } from '../family-fields'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
+import { ToggleRow } from '../toggle-row'
 import { useValidityRange } from './family-side'
 
 /** The design's "Copy as a new family": what is copied, the copy's name, technical name and price validity. */
 export const CopyDialog = ({ detail, copy }: { detail: ProductFamilyDetail; copy: ReturnType<typeof useFamilyCopy> }) => {
   const t = useTranslations('v2.family.copy')
-  const tv = useTranslations('priceValidity')
   const ta = useTranslations('productFamilyActions')
   const tf = useTranslations('productFamilyFlags')
   const range = useValidityRange()
@@ -64,56 +65,18 @@ export const CopyDialog = ({ detail, copy }: { detail: ProductFamilyDetail; copy
             <span className="xs m">{summary.join(' · ')}</span>
           </span>
         </div>
-        <div className="fld">
-          <label htmlFor="v2-copy-name">{t('name')}</label>
-          <input id="v2-copy-name" className="inp" required maxLength={200} value={details.name} onChange={(event) => set('name', event.target.value)} />
-        </div>
-        <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
+        <V2FamilyFields idPrefix="v2-copy" nameLabel={t('name')} values={details} dateError={dateError} onChange={set}>
           <div className="fld sp">
             <label htmlFor="v2-copy-technical">{t('technicalName')}</label>
             <input id="v2-copy-technical" className="inp" maxLength={200} value={details.technicalName ?? ''} onChange={(event) => set('technicalName', event.target.value)} />
           </div>
-          <div className="fld sp">
-            <label htmlFor="v2-copy-from">{tv('validFrom')}</label>
-            <input
-              id="v2-copy-from"
-              type="date"
-              className="inp"
-              required
-              max={details.priceValidTo || undefined}
-              value={details.priceValidFrom}
-              onChange={(event) => set('priceValidFrom', event.target.value)}
-            />
-          </div>
-          <div className="fld sp">
-            <label htmlFor="v2-copy-to">{tv('validTo')}</label>
-            <input
-              id="v2-copy-to"
-              type="date"
-              className="inp"
-              min={details.priceValidFrom || undefined}
-              value={details.priceValidTo}
-              onChange={(event) => set('priceValidTo', event.target.value)}
-            />
-          </div>
-        </div>
-        {dateError ? <span className="xs" style={{ color: 'var(--er)' }}>{dateError}</span> : null}
-        <div className="row" style={{ gap: 10 }}>
-          <button
-            type="button"
-            className={`tg${details.readyForInvoicing ? ' on' : ''}`}
-            role="switch"
-            aria-checked={details.readyForInvoicing}
-            aria-labelledby="v2-copy-ready"
-            onClick={() => copy.update((current) => ({ ...current, readyForInvoicing: !current.readyForInvoicing }))}
-          />
-          <span className="col">
-            <span id="v2-copy-ready" className="s">
-              {tf('readyForInvoicing.title')}
-            </span>
-            <span className="xs m">{t('readyHint')}</span>
-          </span>
-        </div>
+        </V2FamilyFields>
+        <ToggleRow
+          on={details.readyForInvoicing}
+          label={tf('readyForInvoicing.title')}
+          hint={t('readyHint')}
+          onChange={(on) => copy.update((current) => ({ ...current, readyForInvoicing: on }))}
+        />
         <div className="al inf">
           <Info size={18} />
           <div className="t">

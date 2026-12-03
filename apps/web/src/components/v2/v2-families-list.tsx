@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { ProductFamilyCreateButton } from '@/components/product-family-create-button'
-import { ProductFamilyUploadButton } from '@/components/product-family-upload-button'
 import { LoadingRegion, LoadingRegionProvider } from '@/components/ui/loading-region'
 import { PendingLink } from '@/components/ui/pending-link'
 import { useProductFamilyFilters } from '@/components/use-product-family-filters'
@@ -21,7 +20,8 @@ import {
   type ProductFamilyFilters,
 } from '@schuco/contracts'
 
-import { Box, ChevronDown, Link as LinkIcon, More, Plus, Search, Sliders, Sort, Star, Upload, X } from './icons'
+import { V2ImportButton } from './family-import-dialog'
+import { Box, ChevronDown, Link as LinkIcon, More, Plus, Search, Sliders, Sort, Star, X } from './icons'
 import { MenuButton } from './menu-button'
 import { V2Dialog } from './quote-editor/v2-dialogs'
 import { dayText, ValidityBadge } from './validity-badge'
@@ -413,14 +413,7 @@ export const V2FamiliesList = ({
               </button>
             )}
           />
-          <ProductFamilyUploadButton
-            trigger={(pick, checking) => (
-              <button type="button" className="btn p" disabled={checking} onClick={pick}>
-                <Upload size={16} />
-                {checking ? t('checking') : t('import')}
-              </button>
-            )}
-          />
+          <V2ImportButton className="btn p" label={t('import')} />
         </div>
 
         {loadFailed ? (

@@ -1897,7 +1897,6 @@
       "tabOwn": "Eigene",
       "tabShared": "Mit mir geteilt",
       "import": "Aus Excel importieren",
-      "checking": "Wird geprüft…",
       "errorLoading": "Die Produktfamilien konnten nicht geladen werden",
       "searchPlaceholder": "Familien nach Name oder Code suchen…",
       "removeFilter": "Filter {name} entfernen",
@@ -1929,7 +1928,8 @@
       "cancel": "Abbrechen",
       "archiveConfirmTitle": "Diese Produktfamilie archivieren?",
       "restoreConfirmTitle": "Diese Produktfamilie wiederherstellen?",
-      "restoreConfirm": "„{name}“ erscheint wieder im Katalog."
+      "restoreConfirm": "„{name}“ erscheint wieder im Katalog.",
+      "fileFamily": "Familie in der Datei: „{name}“"
     },
     "family": {
       "errorLoading": "Diese Produktfamilie konnte nicht geladen werden",
