@@ -14,7 +14,7 @@ import type { NotificationDto, NotificationsResponse } from '@schuco/contracts'
 /** How often the bell checks for new notifications. */
 const POLL_MS = 60_000
 
-interface NotificationsContextValue {
+export interface NotificationsContextValue {
   data: NotificationsResponse | null
   failed: boolean
   markAllRead: () => Promise<void>
@@ -70,7 +70,7 @@ export const NotificationsProvider = ({ children }: { children: ReactNode }) => 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>
 }
 
-const useNotifications = (): NotificationsContextValue => {
+export const useNotifications = (): NotificationsContextValue => {
   const context = useContext(NotificationsContext)
   if (!context) {
     throw new Error('useNotifications needs a NotificationsProvider (the app shell has one)')
@@ -78,7 +78,7 @@ const useNotifications = (): NotificationsContextValue => {
   return context
 }
 
-const relativeTime = (iso: string, locale: string): string => {
+export const relativeTime = (iso: string, locale: string): string => {
   const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000)
   const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
   const steps: Array<[Intl.RelativeTimeFormatUnit, number]> = [
@@ -135,13 +135,17 @@ const NotificationItem = ({ notification }: { notification: NotificationDto }) =
   )
 }
 
+/** The message of a notification type, with the company name wrapped by `bold`. Both designs' bells use it. */
+export const useNotificationMessage = () => {
+  const t = useTranslations('notifications')
+  return (type: NotificationDto['type'], company: string, bold: (chunks: ReactNode) => ReactNode) =>
+    t.rich(`types.${type.replace('.', '_')}`, { company, b: bold })
+}
+
 /** The message, with the company name in bold. */
 const NotificationText = ({ type, company }: { type: NotificationDto['type']; company: string }) => {
-  const t = useTranslations('notifications')
-  return t.rich(`types.${type.replace('.', '_')}`, {
-    company,
-    b: (chunks) => <span className="font-semibold text-slate-900">{chunks}</span>,
-  })
+  const message = useNotificationMessage()
+  return message(type, company, (chunks) => <span className="font-semibold text-slate-900">{chunks}</span>)
 }
 
 const NotificationList = ({ notifications }: { notifications: NotificationDto[] }) => {

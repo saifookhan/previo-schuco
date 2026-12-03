@@ -12,7 +12,8 @@ import { useRouter } from '@/i18n/navigation'
 import { canAccess, PAGE_ACCESS, type GuardedPath } from '@/lib/auth/page-access'
 
 import { initials } from './format'
-import { ArrowLeft, Bell, Book, Box, Building, Check, ChevronDown, ChevronRight, Handshake, History, Home, Search, Settings, Shield, Sidebar, SignOut, File, Users } from './icons'
+import { V2NotificationBell } from './notifications/v2-notification-bell'
+import { ArrowLeft, Book, Box, Building, Check, ChevronDown, ChevronRight, Handshake, History, Home, Search, Settings, Shield, Sidebar, SignOut, File, Users } from './icons'
 
 /** A sidebar entry: `href` opens the v2 page when it exists, else the current app's; `access` is the page it guards like. */
 const MAIN_NAV = [
@@ -223,11 +224,7 @@ export const V2Shell = ({ fontClassName, children }: { fontClassName: string; ch
                   <span className="kbd">K</span>
                 </span>
               </div>
-              {allowed('/app/partners') ? (
-                <Link href="/app/partners" className="btn o i" aria-label={t('notifications')} style={{ position: 'relative' }}>
-                  <Bell size={18} />
-                </Link>
-              ) : null}
+              <V2NotificationBell />
             </header>
             {children}
           </main>
