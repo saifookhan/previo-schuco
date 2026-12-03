@@ -189,6 +189,7 @@ export const V2FamilyCard = ({ family, onChange, onDelete, onDuplicate, onMove, 
         <>
           {/* DndContext renders a live region <div>, so it wraps the table rather than sitting inside it. */}
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={(event) => setLines((lines) => reorderOnDrop(lines, event))}>
+          <div className="qtw">
           <table className="qt">
             <thead>
               <tr>
@@ -223,6 +224,7 @@ export const V2FamilyCard = ({ family, onChange, onDelete, onDuplicate, onMove, 
                 </tbody>
               </SortableContext>
           </table>
+          </div>
           </DndContext>
           <div className="row" style={{ padding: '10px 14px' }}>
             {readOnly ? null : (
