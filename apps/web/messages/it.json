@@ -2197,6 +2197,16 @@
       "signInSubtitle": "Preventivi e famiglie di prodotti per i partner Schüco.",
       "devTitle": "Accesso utenti demo · solo in locale, senza password",
       "passwordRule": "Almeno {count} caratteri"
+    },
+    "partners": {
+      "wantsToConnect": "Vuole connettersi",
+      "more": "Altro",
+      "filter": {
+        "connected": "Connessi",
+        "requests": "Richieste",
+        "pending": "In attesa",
+        "notConnected": "Non connessi"
+      }
     }
   }
 }

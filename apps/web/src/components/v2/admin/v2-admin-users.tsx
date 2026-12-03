@@ -252,7 +252,7 @@ const Page = ({
   const searchParams = useSearchParams()
   const tab: AdminUsersTab = searchParams.get('tab') === 'pending' ? 'pending' : 'all'
   // Only the address changes: the list is already loaded, so no server round trip.
-  const setTab = (key: AdminUsersTab) => window.history.replaceState(null, '', key === 'pending' ? '?tab=pending' : window.location.pathname)
+  const setTab = (key: AdminUsersTab) => window.history.replaceState(window.history.state, '', key === 'pending' ? '?tab=pending' : window.location.pathname)
   // Invites waiting for a super-admin are in the same list (the API's /pending is this status, across companies).
   const pending = useMemo(() => users.filter((user) => user.status === 'pending_approval'), [users])
   const tabButton = (key: AdminUsersTab, label: string, count: number) => (

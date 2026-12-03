@@ -2197,6 +2197,16 @@
       "signInSubtitle": "Quotes and product families for Schüco partners.",
       "devTitle": "Dev seed login · local only, no password",
       "passwordRule": "At least {count} characters"
+    },
+    "partners": {
+      "wantsToConnect": "Wants to connect",
+      "more": "More",
+      "filter": {
+        "connected": "Connected",
+        "requests": "Requests",
+        "pending": "Pending",
+        "notConnected": "Not connected"
+      }
     }
   }
 }

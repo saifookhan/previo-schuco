@@ -2197,6 +2197,16 @@
       "signInSubtitle": "Angebote und Produktfamilien für Schüco-Partner.",
       "devTitle": "Demo-Anmeldung · nur lokal, ohne Passwort",
       "passwordRule": "Mindestens {count} Zeichen"
+    },
+    "partners": {
+      "wantsToConnect": "Möchte sich verbinden",
+      "more": "Mehr",
+      "filter": {
+        "connected": "Verbunden",
+        "requests": "Anfragen",
+        "pending": "Ausstehend",
+        "notConnected": "Nicht verbunden"
+      }
     }
   }
 }

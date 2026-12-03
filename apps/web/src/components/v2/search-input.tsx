@@ -20,7 +20,7 @@ export const SearchInput = ({
   width?: number
   small?: boolean
 }) => (
-  <label className={`search${small ? ' sm' : ''}`} style={{ cursor: 'text', width, flex: 'none' }}>
+  <label className={`search${small ? ' sm' : ''}`} style={{ cursor: 'text', width, maxWidth: '100%', flex: 'none' }}>
     <Search size={16} />
     <input type="search" value={value} maxLength={200} placeholder={placeholder} aria-label={label} onChange={(event) => onChange(event.target.value)} style={INPUT} />
   </label>

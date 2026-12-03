@@ -19,7 +19,7 @@ const MAIN_NAV = [
   { key: 'dashboard', href: '/v2/dashboard', access: '/app/dashboard', icon: Home },
   { key: 'quotes', href: '/v2/quotes', access: '/app/quotes', icon: File },
   { key: 'productFamilies', href: '/v2/product-families', access: '/app/product-families', icon: Box },
-  { key: 'partners', href: '/app/partners', access: '/app/partners', icon: Handshake },
+  { key: 'partners', href: '/v2/partners', access: '/app/partners', icon: Handshake },
 ] as const satisfies readonly { key: string; href: string; access: GuardedPath; icon: unknown }[]
 
 /** The admin portal's sidebar (super-admin). */

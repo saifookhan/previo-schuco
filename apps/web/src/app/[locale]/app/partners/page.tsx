@@ -6,6 +6,7 @@ import { PartnersBrowser } from '@/components/partners-browser'
 import { LoadingRegion, LoadingRegionProvider } from '@/components/ui/loading-region'
 import { PendingLink } from '@/components/ui/pending-link'
 import { fetchFromApiResult } from '@/lib/api/server-client'
+import { EMPTY_PARTNERS, partnerTabs } from '@/lib/partner-tabs'
 import { cn } from '@/lib/utils'
 import type { PartnersResponse } from '@schuco/contracts'
 
@@ -18,19 +19,10 @@ const PartnersPage = async ({ searchParams }: { searchParams: Promise<Record<str
   const params = await searchParams
   const t = await getTranslations('partners')
   const result = await fetchFromApiResult<PartnersResponse>('/api/partners')
-  const data = result.data ?? { tabs: { clients: false, suppliers: false }, companies: [] }
+  const data = result.data ?? EMPTY_PARTNERS
   const loadFailed = result.status === 'error'
 
-  // A company that no longer fits either side (its kind changed) still comes with its connection or request,
-  // so it can be removed: list it under the first tab.
-  const orphans = data.companies.filter((c) => !c.isClient && !c.isSupplier)
-  const orphanTab = data.tabs.clients || !data.tabs.suppliers ? 'clients' : 'suppliers'
-  const tabs = [
-    { key: 'clients' as const, label: t('tabClients'), list: data.companies.filter((c) => c.isClient) },
-    { key: 'suppliers' as const, label: t('tabSuppliers'), list: data.companies.filter((c) => c.isSupplier) },
-  ]
-    .map((tab) => (tab.key === orphanTab ? { ...tab, list: [...tab.list, ...orphans] } : tab))
-    .filter((tab) => data.tabs[tab.key] || tab.list.length > 0)
+  const tabs = partnerTabs(data).map((tab) => ({ ...tab, label: t(tab.key === 'clients' ? 'tabClients' : 'tabSuppliers') }))
   const activeTab = tabs.find((tab) => tab.key === params.tab) ?? tabs[0]
 
   return (
