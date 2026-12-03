@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { LOCALE_NAMES, locales, type Locale } from '@/i18n/config'
 import { useRouter } from '@/i18n/navigation'
 import { canAccess, PAGE_ACCESS, type GuardedPath } from '@/lib/auth/page-access'
+import { V2_HELP_BASE } from '@/lib/help/nav'
 
 import { initials } from './format'
 import { V2NotificationBell } from './notifications/v2-notification-bell'
@@ -98,7 +99,7 @@ const AccountMenu = ({ onClose }: { onClose: () => void }) => {
         </button>
       ))}
       <div className="msep" />
-      <Link href="/help" className="mi" role="menuitem" onClick={onClose}>
+      <Link href={V2_HELP_BASE} className="mi" role="menuitem" onClick={onClose}>
         <Book size={16} />
         {t('handbook')}
       </Link>
@@ -169,7 +170,7 @@ export const V2Shell = ({ fontClassName, children }: { fontClassName: string; ch
             <nav className="col" style={{ gap: 2 }}>
               {admin ? item('backToApp', '/v2/dashboard', ArrowLeft, false) : null}
               {!admin && settingsHref ? item('settings', settingsHref, Settings, isOn('/v2/settings')) : null}
-              {item('handbook', '/help', Book)}
+              {item('handbook', V2_HELP_BASE, Book)}
               {!admin && allowed('/admin/dashboard') ? item('adminPortal', '/v2/admin/dashboard', Shield) : null}
             </nav>
             {menuOpen ? <AccountMenu onClose={() => setMenuOpen(false)} /> : null}

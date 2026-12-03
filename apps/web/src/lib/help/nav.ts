@@ -97,7 +97,17 @@ export const helpGroupLabel = (id: GroupId, locale: Locale): string => groupLabe
 export const admonitionLabel = (kind: string, locale: Locale): string =>
   admonitionLabels[kind]?.[locale] ?? kind
 
-export const helpHref = (slug: string): string => (slug ? `/help/${slug}` : '/help')
+/** Where the new design serves the handbook. */
+export const V2_HELP_BASE = '/v2/help'
+
+export const helpHref = (slug: string, base = '/help'): string => (slug ? `${base}/${slug}` : base)
 
 export const flatHelpSlugs = (): HelpSlug[] =>
   helpNav.flatMap((entry) => (entry.kind === 'page' ? [entry.slug] : entry.slugs))
+
+/** The pages before and after `slug` in reading order. */
+export const helpNeighbours = (slug: HelpSlug): { previous?: HelpSlug; next?: HelpSlug } => {
+  const flat = flatHelpSlugs()
+  const index = flat.indexOf(slug)
+  return { previous: index > 0 ? flat[index - 1] : undefined, next: index >= 0 && index < flat.length - 1 ? flat[index + 1] : undefined }
+}

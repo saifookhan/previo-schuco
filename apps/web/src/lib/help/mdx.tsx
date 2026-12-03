@@ -1,10 +1,14 @@
 import Link from 'next/link'
 import type { AnchorHTMLAttributes, ImgHTMLAttributes, ReactNode, TableHTMLAttributes } from 'react'
 
-/** Turn a handbook link into a same-app path. `slug` is the page the link is on. */
-export const rewriteHelpHref = (href: string | undefined, slug: string): string | undefined => {
+/** Turn a handbook link into a same-app path. `slug` is the page the link is on; `base` where the handbook is served. */
+export const rewriteHelpHref = (href: string | undefined, slug: string, base = '/help'): string | undefined => {
   if (!href) return href
-  if (href.startsWith('pathname:///')) return `/help/${href.slice('pathname:///'.length)}`
+  if (href.startsWith('pathname:///')) {
+    const path = href.slice('pathname:///'.length)
+    // A file (the sample workbook) is only served under /help; pages follow the design's base.
+    return /\.[a-z0-9]+$/i.test(path.split('#')[0] ?? '') ? `/help/${path}` : `${base}/${path}`
+  }
   if (href.startsWith('/img/screens/')) return `/help/screens/${href.slice('/img/screens/'.length)}`
   if (
     href.startsWith('#') ||
@@ -25,7 +29,7 @@ export const rewriteHelpHref = (href: string | undefined, slug: string): string 
     if (part === '..') segments.pop()
     else segments.push(part.replace(/\.(md|mdx)$/, ''))
   }
-  const next = segments.length === 0 ? '/help' : `/help/${segments.join('/')}`
+  const next = segments.length === 0 ? base : `${base}/${segments.join('/')}`
   return `${next}${hash}`
 }
 
@@ -54,12 +58,14 @@ export const AppLink = ({ to = 'app', path = '', appUrl, mailpitUrl }: AppLinkPr
 
 type HelpAnchorProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   slug: string
+  /** Where the handbook is served (the current design's `/help`, or the new one's). */
+  base?: string
   node?: unknown
   children?: ReactNode
 }
 
-export const HelpAnchor = ({ href, slug, children, node: _node, ...rest }: HelpAnchorProps) => {
-  const rewritten = rewriteHelpHref(typeof href === 'string' ? href : undefined, slug)
+export const HelpAnchor = ({ href, slug, base, children, node: _node, ...rest }: HelpAnchorProps) => {
+  const rewritten = rewriteHelpHref(typeof href === 'string' ? href : undefined, slug, base)
   if (!rewritten) return <a {...rest}>{children}</a>
   const external = rewritten.startsWith('http://') || rewritten.startsWith('https://')
   if (external) {
