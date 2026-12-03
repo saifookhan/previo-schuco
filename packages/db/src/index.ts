@@ -60,6 +60,7 @@ export {
   type ValidAuthToken,
 } from './queries/auth-tokens'
 export {
+  countActiveUsersByCompany,
   capabilitiesOf,
   getCompanyById,
   getCompanyProfile,

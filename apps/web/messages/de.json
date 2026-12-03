@@ -1149,7 +1149,8 @@
       "supplier": "Verkauft – erstellt Angebote aus Katalogen verknüpfter Hersteller",
       "client": "Kauft bei verknüpften Lieferanten",
       "platform": "Betreiber der PREVIO-/Schüco-Plattform"
-    }
+    },
+    "deactivateTitle": "„{name}“ deaktivieren?"
   },
   "setPassword": {
     "title": "Passwort festlegen",
@@ -2179,6 +2180,16 @@
       "users": {
         "all": "Alle Benutzer",
         "pending": "Freigabe ausstehend"
+      },
+      "companies": {
+        "all": "Alle Unternehmen",
+        "search": "Unternehmen suchen…",
+        "allCapabilities": "Alle Funktionen",
+        "company": "Unternehmen",
+        "users": "{count, plural, one {# Benutzer} other {# Benutzer}}",
+        "vat": "USt-IdNr. {vat}",
+        "deactivate": "Deaktivieren",
+        "activeUsersHeader": "Aktive Benutzer"
       }
     }
   }

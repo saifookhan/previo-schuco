@@ -38,7 +38,9 @@ const actorFrom = (c: Context<{ Variables: AuthVariables }>): CompanyActor => ({
 
 adminCompanies.get('/', requireAuth, requireRoles(['super-admin']), async (c) => {
   const rows = await listCompanies(ctxFrom(c))
-  const parsed = companiesListResponseSchema.safeParse({ companies: rows.map(toCompanyDto) })
+  const parsed = companiesListResponseSchema.safeParse({
+    companies: rows.map((row) => ({ ...toCompanyDto(row), activeUserCount: row.activeUserCount })),
+  })
   if (!parsed.success) {
     return c.json({ error: 'Internal response validation failed' }, 500)
   }

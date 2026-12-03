@@ -52,8 +52,9 @@ export const AdminUserInviteButton = ({ companies, roles, optionsFailed }: Admin
               </div>
               <button
                 type="button"
+                disabled={saving}
                 onClick={close}
-                className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+                className="rounded-md p-1 disabled:opacity-50 text-slate-500 hover:bg-slate-100"
                 aria-label={t('close')}
               >
                 <X className="h-4 w-4" />

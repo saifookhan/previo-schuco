@@ -27,9 +27,9 @@ export const companyDtoSchema = z.object({
 
 export type CompanyDto = z.infer<typeof companyDtoSchema>
 
-/** GET /api/admin/companies response. */
+/** GET /api/admin/companies response. `activeUserCount`: the company's users who can sign in. */
 export const companiesListResponseSchema = z.object({
-  companies: z.array(companyDtoSchema),
+  companies: z.array(companyDtoSchema.extend({ activeUserCount: z.number().int().nonnegative() })),
 })
 
 export type CompaniesListResponse = z.infer<typeof companiesListResponseSchema>

@@ -17,10 +17,12 @@ export const useEuro = (decimals = 2) => {
 export const initials = (name: string) =>
   name
     .split(/\s+/)
+    // Letters, not punctuation: "Schüco / PREVIO" is "SP" and "«Alu» Srl" is "AS".
+    .map((part) => part.replace(/^[^\p{L}\p{N}]+/u, ''))
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => Array.from(part)[0]!.toUpperCase())
-    .join('')
+    .join('') || Array.from(name.trim())[0] || ''
 
 /** How a user is named in lists: their name, or their email when they have none. */
 export const displayName = (user: { name: string | null; email: string }) => user.name?.trim() || user.email

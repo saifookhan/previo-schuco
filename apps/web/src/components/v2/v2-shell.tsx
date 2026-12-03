@@ -26,7 +26,7 @@ const MAIN_NAV = [
 const ADMIN_NAV = [
   { key: 'adminDashboard', href: '/v2/admin/dashboard', icon: Home },
   { key: 'adminUsers', href: '/v2/admin/users', icon: Users },
-  { key: 'adminCompanies', href: '/admin/companies', icon: Building },
+  { key: 'adminCompanies', href: '/v2/admin/companies', icon: Building },
   { key: 'adminAudit', href: '/admin/audit-log', icon: History },
 ] as const
 

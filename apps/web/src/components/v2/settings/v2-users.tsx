@@ -9,7 +9,8 @@ import { useUserInvite } from '@/hooks/use-user-invite'
 import type { BusinessUnit, CompanyProfileResponse, UserDto } from '@schuco/contracts'
 
 import { displayName, initials, USER_STATUS_TONE, USER_STATUSES } from '../format'
-import { Info, Pencil, Search } from '../icons'
+import { Info, Pencil } from '../icons'
+import { SearchInput } from '../search-input'
 import { V2Portal } from '../portal'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
 import { filterLabel, RadioMenu } from '../radio-menu'
@@ -272,18 +273,7 @@ export const V2Users = ({ users, loadFailed }: { users: UserDto[]; loadFailed: b
       <div className="page">
         <SettingsHeader tab="users" action={<InviteButton />} />
         <div className="row" style={{ gap: 10 }}>
-          <label className="search sm" style={{ cursor: 'text', width: 320, flex: 'none' }}>
-            <Search size={16} />
-            <input
-              type="search"
-              value={query}
-              maxLength={200}
-              placeholder={t('search')}
-              aria-label={t('search')}
-              onChange={(event) => setQuery(event.target.value)}
-              style={{ flex: 1, border: 0, outline: 0, background: 'none', font: 'inherit', color: 'var(--fg)' }}
-            />
-          </label>
+          <SearchInput value={query} onChange={setQuery} placeholder={t('search')} width={320} small />
           <RadioMenu<string | null>
             className={`fb${role ? ' on' : ''}`}
             label={filterLabel(roles.find((item) => item.value === role)?.name ?? t('roleFilter'))}

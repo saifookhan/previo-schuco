@@ -1149,7 +1149,8 @@
       "supplier": "Vende: crea preventivi dai cataloghi dei produttori collegati",
       "client": "Acquista dai fornitori collegati",
       "platform": "Operatore della piattaforma PREVIO / Schüco"
-    }
+    },
+    "deactivateTitle": "Disattivare “{name}”?"
   },
   "setPassword": {
     "title": "Imposta la tua password",
@@ -2179,6 +2180,16 @@
       "users": {
         "all": "Tutti gli utenti",
         "pending": "In attesa di approvazione"
+      },
+      "companies": {
+        "all": "Tutte le aziende",
+        "search": "Cerca aziende…",
+        "allCapabilities": "Tutte le funzionalità",
+        "company": "Azienda",
+        "users": "{count, plural, one {# utente} other {# utenti}}",
+        "vat": "P. IVA {vat}",
+        "deactivate": "Disattiva",
+        "activeUsersHeader": "Utenti attivi"
       }
     }
   }

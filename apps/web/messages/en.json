@@ -1149,7 +1149,8 @@
       "supplier": "Sells — creates quotes from linked manufacturers' catalogs",
       "client": "Buys from linked suppliers",
       "platform": "The PREVIO / Schüco platform operator"
-    }
+    },
+    "deactivateTitle": "Deactivate “{name}”?"
   },
   "setPassword": {
     "title": "Set your password",
@@ -2179,6 +2180,16 @@
       "users": {
         "all": "All users",
         "pending": "Pending approval"
+      },
+      "companies": {
+        "all": "All companies",
+        "search": "Search companies…",
+        "allCapabilities": "All capabilities",
+        "company": "Company",
+        "users": "{count, plural, one {# user} other {# users}}",
+        "vat": "VAT {vat}",
+        "deactivate": "Deactivate",
+        "activeUsersHeader": "Active users"
       }
     }
   }

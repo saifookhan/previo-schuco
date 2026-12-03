@@ -11,7 +11,8 @@ import { usePendingApprovals } from '@/hooks/use-pending-approvals'
 import type { AdminUserDto } from '@schuco/contracts'
 
 import { displayName, initials, USER_STATUS_TONE, USER_STATUSES } from '../format'
-import { Plus, Refresh, Search } from '../icons'
+import { Plus, Refresh } from '../icons'
+import { SearchInput } from '../search-input'
 import { V2Portal } from '../portal'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
 import { filterLabel, RadioMenu } from '../radio-menu'
@@ -182,18 +183,7 @@ const Directory = ({ users }: { users: AdminUserDto[] }) => {
   return (
     <>
       <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-        <label className="search" style={{ cursor: 'text', width: 360, flex: 'none' }}>
-          <Search size={16} />
-          <input
-            type="search"
-            value={query}
-            maxLength={200}
-            placeholder={t('searchPlaceholder')}
-            aria-label={t('search')}
-            onChange={(event) => setQuery(event.target.value)}
-            style={{ flex: 1, border: 0, outline: 0, background: 'none', font: 'inherit', color: 'var(--fg)' }}
-          />
-        </label>
+        <SearchInput value={query} onChange={setQuery} placeholder={t('searchPlaceholder')} label={t('search')} />
         {menu(companyId, setCompanyId, t('company'), t('allCompanies'), companies)}
         {menu(roleId, setRoleId, t('role'), t('allRoles'), roles)}
         {menu(status, setStatus, t('status'), t('allStatuses'), USER_STATUSES.map((id) => ({ id, name: ts(id) })))}

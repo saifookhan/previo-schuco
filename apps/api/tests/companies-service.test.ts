@@ -93,6 +93,13 @@ describe('createCompany + listCompanies', () => {
 
     const all = await listCompanies(superAdminCtx)
     expect(all.map((c) => c.id)).toContain(company.id)
+    expect(all.find((c) => c.id === company.id)?.activeUserCount).toBe(0)
+  })
+
+  it('counts only the users who can sign in', async () => {
+    const all = await listCompanies(superAdminCtx)
+    // The test platform has one active user (the super-admin acting here).
+    expect(all.find((c) => c.id === superAdminCtx.effectiveCompanyId)?.activeUserCount).toBe(1)
   })
 })
 

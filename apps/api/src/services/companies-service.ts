@@ -1,4 +1,5 @@
 import {
+  countActiveUsersByCompany,
   insertCompany,
   listAllCompanies,
   setCompanyActive,
@@ -42,7 +43,11 @@ export const createCompany = async (
   })
 
 /** Lists every company on the platform. */
-export const listCompanies = (ctx: TenantContext): Promise<CompanyRow[]> => withTenantDb(ctx, (tx) => listAllCompanies(tx))
+export const listCompanies = (ctx: TenantContext): Promise<Array<CompanyRow & { activeUserCount: number }>> =>
+  withTenantDb(ctx, async (tx) => {
+    const [rows, counts] = await Promise.all([listAllCompanies(tx), countActiveUsersByCompany(tx)])
+    return rows.map((row) => ({ ...row, activeUserCount: counts.get(row.id) ?? 0 }))
+  })
 
 export interface UpdateCompanyInput {
   capabilities?: CompanyCapabilities

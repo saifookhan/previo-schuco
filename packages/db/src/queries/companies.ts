@@ -1,7 +1,7 @@
-import { desc, eq } from 'drizzle-orm'
+import { count, desc, eq } from 'drizzle-orm'
 
 import type { DbLike } from '../client'
-import { companies } from '../schema'
+import { companies, users } from '../schema'
 
 /** What a company can do — independent flags, any combination (but at least one, enforced by a DB CHECK). */
 export interface CompanyCapabilities {
@@ -56,6 +56,16 @@ export const insertCompany = async (db: DbLike, input: InsertCompanyInput): Prom
 /** Lists every company on the platform, newest first. RLS-scoped: a non-super-admin transaction only ever sees its own single company here. */
 export const listAllCompanies = (db: DbLike): Promise<CompanyRow[]> =>
   db.select().from(companies).orderBy(desc(companies.createdAt))
+
+/** Users who can sign in (status `active`), per company id; companies without any are left out. */
+export const countActiveUsersByCompany = async (db: DbLike): Promise<Map<string, number>> => {
+  const rows = await db
+    .select({ companyId: users.companyId, total: count() })
+    .from(users)
+    .where(eq(users.status, 'active'))
+    .groupBy(users.companyId)
+  return new Map(rows.map((row) => [row.companyId, row.total]))
+}
 
 export interface UpdateCompanyInput {
   capabilities?: CompanyCapabilities
