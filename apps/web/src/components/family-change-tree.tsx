@@ -63,37 +63,10 @@ const initiallyFolded = (comparison: FamilyVersionComparison | null) => {
 /** Width of the root pill for a label. */
 const rootWidth = (label: string) => Math.max(64, label.length * 7.5 + 16)
 
-/**
- * What changed between two versions of a family, as a tree: what changed → section → line /
- * option → field. Every change is added, removed, economic or description, and each kind can be
- * hidden; a change opens in full below the tree. `labels` name the two sides (e.g. "v1", "v2").
- */
-export const FamilyChangeTree = ({
-  comparison,
-  labels,
-  loading,
-  error,
-}: {
-  comparison: FamilyVersionComparison | null
-  labels: { from: string; to: string } | null
-  loading: boolean
-  error: boolean
-}) => {
+/** How a change's values read: yes/no, dates, percentages, "3 prices changed · +5%" for a price table. */
+export const useFamilyChangeText = () => {
   const t = useTranslations('productFamilyVersions')
   const format = useFormatter()
-  const [shownKinds, setShownKinds] = useState<Set<FamilyChangeKind>>(() => new Set(FAMILY_CHANGE_KINDS))
-  const [folded, setFolded] = useState(() => initiallyFolded(comparison))
-  const [selectedKey, setSelectedKey] = useState<string | null>(null)
-  const [hovered, setHovered] = useState<{ datum: Datum; x: number; y: number } | null>(null)
-  const [view, setView] = useState<'tree' | 'list'>('tree')
-
-  // A new comparison starts folded afresh, with nothing selected — set while rendering, so it never shows unfolded first.
-  const [shownComparison, setShownComparison] = useState(comparison)
-  if (shownComparison !== comparison) {
-    setShownComparison(comparison)
-    setFolded(initiallyFolded(comparison))
-    setSelectedKey(null)
-  }
 
   const day = (value: string) => format.dateTime(new Date(`${value}T00:00:00Z`), { dateStyle: 'medium', timeZone: 'UTC' })
 
@@ -133,6 +106,42 @@ export const FamilyChangeTree = ({
     if (change.priceTable) return priceTableSummary(change.priceTable)
     return `${truncate(fieldValue(change, change.before), 28)} → ${truncate(fieldValue(change, change.after), 28)}`
   }
+
+  return { fieldValue, priceTableSummary, changeSummary }
+}
+
+/**
+ * What changed between two versions of a family, as a tree: what changed → section → line /
+ * option → field. Every change is added, removed, economic or description, and each kind can be
+ * hidden; a change opens in full below the tree. `labels` name the two sides (e.g. "v1", "v2").
+ */
+export const FamilyChangeTree = ({
+  comparison,
+  labels,
+  loading,
+  error,
+}: {
+  comparison: FamilyVersionComparison | null
+  labels: { from: string; to: string } | null
+  loading: boolean
+  error: boolean
+}) => {
+  const t = useTranslations('productFamilyVersions')
+  const [shownKinds, setShownKinds] = useState<Set<FamilyChangeKind>>(() => new Set(FAMILY_CHANGE_KINDS))
+  const [folded, setFolded] = useState(() => initiallyFolded(comparison))
+  const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  const [hovered, setHovered] = useState<{ datum: Datum; x: number; y: number } | null>(null)
+  const [view, setView] = useState<'tree' | 'list'>('tree')
+
+  // A new comparison starts folded afresh, with nothing selected — set while rendering, so it never shows unfolded first.
+  const [shownComparison, setShownComparison] = useState(comparison)
+  if (shownComparison !== comparison) {
+    setShownComparison(comparison)
+    setFolded(initiallyFolded(comparison))
+    setSelectedKey(null)
+  }
+
+  const { fieldValue, priceTableSummary, changeSummary } = useFamilyChangeText()
 
   /** The comparison as tree data, without the hidden kinds and with folded items closed. Null when nothing is left to show. */
   const data = useMemo<Datum | null>(() => {
@@ -177,7 +186,7 @@ export const FamilyChangeTree = ({
       root: true,
       children,
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- t / format only change with the locale, which reloads the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t and the change texts only change with the locale, which reloads the page.
   }, [comparison, shownKinds, folded, labels?.from, labels?.to])
 
   const layout = useMemo(() => {

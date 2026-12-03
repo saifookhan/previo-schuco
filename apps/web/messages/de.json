@@ -2002,6 +2002,36 @@
         "markup": "Aufschlag",
         "hours": "Montagestunden / Stück",
         "fromPosition": "Von der Position"
+      },
+      "versions": {
+        "graph": "Versionsgrafik",
+        "hint": "Klicken Sie auf eine Version, um sie mit der angezeigten zu vergleichen. Kanten zeigen + hinzugefügt, ~ geändert, − entfernt.",
+        "legendFamily": "Diese Familie",
+        "legendCopies": "Kopien und Original",
+        "legendCurrent": "Aktuell",
+        "copied": "kopiert",
+        "same": "keine Änderungen",
+        "compareWith": "Mit {name} v{version} vergleichen",
+        "copyOf": "Kopie von v{version}",
+        "viewing": "angezeigt",
+        "draft": "Entwurf",
+        "openPicked": "Verglichene Version öffnen",
+        "title": "Änderungen",
+        "comparing": "Vergleich {from} mit {to}",
+        "groups": {
+          "all": "Alle",
+          "prices": "Preise",
+          "lines": "Linien",
+          "options": "Optionen",
+          "details": "Details"
+        },
+        "addedLine": "Linie hinzugefügt: {name}",
+        "removedLine": "Linie entfernt: {name}",
+        "addedOption": "Option hinzugefügt: {name}",
+        "removedOption": "Option entfernt: {name}",
+        "new": "neu",
+        "periodFrom": "ab {month}",
+        "periodTo": "bis {month}"
       }
     }
   }

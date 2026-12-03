@@ -2002,6 +2002,36 @@
         "markup": "Markup",
         "hours": "Install hours / piece",
         "fromPosition": "From the position"
+      },
+      "versions": {
+        "graph": "Version graph",
+        "hint": "Click a version to compare it with the one you are viewing. Edges show + added, ~ changed, − removed.",
+        "legendFamily": "This family",
+        "legendCopies": "Copies and original",
+        "legendCurrent": "Current",
+        "copied": "copied",
+        "same": "no changes",
+        "compareWith": "Compare with {name} v{version}",
+        "copyOf": "copy of v{version}",
+        "viewing": "viewing",
+        "draft": "draft",
+        "openPicked": "Open the compared version",
+        "title": "Changes",
+        "comparing": "Comparing {from} with {to}",
+        "groups": {
+          "all": "All",
+          "prices": "Prices",
+          "lines": "Lines",
+          "options": "Options",
+          "details": "Details"
+        },
+        "addedLine": "Added line {name}",
+        "removedLine": "Removed line {name}",
+        "addedOption": "Added option {name}",
+        "removedOption": "Removed option {name}",
+        "new": "new",
+        "periodFrom": "from {month}",
+        "periodTo": "until {month}"
       }
     }
   }

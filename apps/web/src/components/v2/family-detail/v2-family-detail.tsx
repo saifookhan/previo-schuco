@@ -5,7 +5,6 @@ import { useMemo, useState } from 'react'
 
 import { ProductFamilyShareButton } from '@/components/product-family-share-button'
 import { ProductFamilyUploadButton } from '@/components/product-family-upload-button'
-import { ProductFamilyVersions } from '@/components/product-family-versions'
 import { RecordHistory } from '@/components/record-history'
 import { LoadingRegion, LoadingRegionProvider, useLoadingTransition } from '@/components/ui/loading-region'
 import { PendingLink } from '@/components/ui/pending-link'
@@ -24,6 +23,7 @@ import { useV2Crumbs } from '../v2-shell'
 import { FamilySide, useValidityRange } from './family-side'
 import { PriceTables } from './price-tables'
 import { usePriceText } from './use-price-text'
+import { VersionsTab } from './versions-tab'
 
 export type V2FamilyTab = 'overview' | 'prices' | 'versions' | 'history'
 
@@ -366,8 +366,9 @@ export const V2FamilyDetail = ({
             </div>
           ) : null}
           {shown === 'prices' ? <PriceTables familyId={family.id} tables={price.tables} canEdit={detail.editable && canManage && can('catalog.edit')} /> : null}
-          {/* The current page's panels until the design's Versions and History are built. */}
-          {shown === 'versions' && versions ? <ProductFamilyVersions key={family.id} familyId={family.id} graph={versions} initialCompareId={compare} today={today} /> : null}
+          {/* Keyed so moving to another version starts a fresh comparison. */}
+          {shown === 'versions' && versions ? <VersionsTab key={family.id} familyId={family.id} graph={versions} initialCompareId={compare} today={today} /> : null}
+          {/* The current page's panel until the design's History is built. */}
           {shown === 'history' ? (
             <RecordHistory endpoint={`/api/product-families/${family.id}/history`} itemNames={historyNames} refreshKey={renderedAt} defaultOpen />
           ) : null}

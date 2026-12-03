@@ -263,3 +263,5 @@
 }
 /* Dashboard: the period switch is links. */
 .v2 .seg>a:not(.on):hover,.v2 .seg>button:not(.on):hover{color:var(--fg)}
+.v2 .vnode .vfocus{opacity:0}
+.v2 .vnode:focus-visible .vfocus{opacity:1}

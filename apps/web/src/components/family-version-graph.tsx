@@ -4,7 +4,8 @@ import { useFormatter, useTranslations } from 'next-intl'
 import type { KeyboardEvent } from 'react'
 
 import { KIND_COLOR, KIND_GLYPH } from '@/components/family-change-kinds'
-import { FAMILY_CHANGE_KINDS, priceValidityStatus, type FamilyVersionSummary, type FamilyVersionsResponse } from '@schuco/contracts'
+import { versionGraphLayout, type GraphLane } from '@/lib/family-version-graph-layout'
+import { FAMILY_CHANGE_KINDS, priceValidityStatus, type FamilyVersionsResponse } from '@schuco/contracts'
 
 /**
  * Lane colours: the family being viewed in the brand colour, its first two copies in the next
@@ -20,8 +21,7 @@ const LANE_HEIGHT = 104
 const PAD_X = 80
 const PAD_TOP = 34
 
-type Lane = { key: string; name: string; color: string; versions: FamilyVersionSummary[] }
-type Point = { x: number; y: number; lane: Lane; version: FamilyVersionSummary }
+const laneColor = (lane: GraphLane) => (lane.kind === 'main' ? MAIN_LANE : lane.kind === 'branch' ? (BRANCH_LANES[lane.branch] ?? NEUTRAL_LANE) : NEUTRAL_LANE)
 
 const truncate = (value: string, max: number) => (value.length > max ? `${value.slice(0, max - 1)}…` : value)
 
@@ -49,33 +49,9 @@ export const FamilyVersionGraph = ({
   const t = useTranslations('productFamilyVersions')
   const format = useFormatter()
 
-  const lanes: Lane[] = [
-    ...(graph.origin ? [{ key: 'origin', name: graph.origin.name, color: NEUTRAL_LANE, versions: [graph.origin] }] : []),
-    { key: 'main', name: graph.versions[graph.versions.length - 1]?.name ?? '', color: MAIN_LANE, versions: graph.versions },
-    ...graph.branches.map((branch, i) => ({
-      key: branch.versions[0]?.id ?? String(i),
-      name: branch.versions[branch.versions.length - 1]?.name ?? '',
-      color: BRANCH_LANES[i] ?? NEUTRAL_LANE,
-      versions: branch.versions,
-    })),
-  ]
-  const ordered = lanes.flatMap((lane) => lane.versions).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-  const column = new Map(ordered.map((v, i) => [v.id, i]))
-  const points = new Map<string, Point>()
-  lanes.forEach((lane, laneIndex) =>
-    lane.versions.forEach((version) =>
-      points.set(version.id, { x: PAD_X + (column.get(version.id) ?? 0) * COLUMN, y: PAD_TOP + laneIndex * LANE_HEIGHT, lane, version }),
-    ),
-  )
+  const { lanes, points, edges, columns } = versionGraphLayout(graph, (column, lane) => ({ x: PAD_X + column * COLUMN, y: PAD_TOP + lane * LANE_HEIGHT }))
 
-  // The API's edges (version → next version, original → copy), as drawn between the points.
-  const edges = graph.edges.flatMap(({ fromId, toId }) => {
-    const from = points.get(fromId)
-    const to = points.get(toId)
-    return from && to ? [{ from, to }] : []
-  })
-
-  const width = PAD_X * 2 + (ordered.length - 1) * COLUMN + 220
+  const width = PAD_X * 2 + (columns - 1) * COLUMN + 220
   const height = PAD_TOP + (lanes.length - 1) * LANE_HEIGHT + 70
 
   const onKey = (event: KeyboardEvent, id: string) => {
@@ -101,7 +77,7 @@ export const FamilyVersionGraph = ({
           const chipWidth = 30
           return (
             <g key={`${from.version.id}→${to.version.id}`}>
-              <path d={d} fill="none" stroke={to.lane.color} strokeWidth={2.5} strokeLinecap="round" strokeOpacity={0.7} />
+              <path d={d} fill="none" stroke={laneColor(to.lane)} strokeWidth={2.5} strokeLinecap="round" strokeOpacity={0.7} />
               {step ? (
                 kinds.length ? (
                   <g aria-label={kinds.map((kind) => `${step.counts[kind]} ${t(`kinds.${kind}`)}`).join(', ')}>
@@ -161,13 +137,13 @@ export const FamilyVersionGraph = ({
                 <title>{`${version.name} v${version.version}`}</title>
                 {/* Hit target bigger than the mark. */}
                 <circle r={18} fill="transparent" stroke="transparent" strokeWidth={2} />
-                {isTarget ? <circle r={14} fill="none" stroke={lane.color} strokeWidth={2} strokeDasharray="3 3" /> : null}
-                {isBase ? <circle r={15} fill={lane.color} fillOpacity={0.15} /> : null}
+                {isTarget ? <circle r={14} fill="none" stroke={laneColor(lane)} strokeWidth={2} strokeDasharray="3 3" /> : null}
+                {isBase ? <circle r={15} fill={laneColor(lane)} fillOpacity={0.15} /> : null}
                 {/* A draft is drawn hollow. */}
                 <circle
                   r={isBase ? 10 : 8}
-                  fill={status === 'draft' ? 'white' : lane.color}
-                  stroke={lane.color}
+                  fill={status === 'draft' ? 'white' : laneColor(lane)}
+                  stroke={laneColor(lane)}
                   strokeWidth={2.5}
                 />
               </g>
