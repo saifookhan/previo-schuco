@@ -2084,6 +2084,15 @@
         "allStatuses": "Tutti gli stati",
         "noMatches": "Nessun utente corrisponde a questi filtri.",
         "businessUnitsFailed": "Impossibile caricare le unità operative."
+      },
+      "company": {
+        "capabilities": "Funzionalità",
+        "capabilitiesHint": "Impostate da Schüco. Decidono quali moduli possono usare i tuoi utenti.",
+        "addTemplate": "Aggiungi testo",
+        "edit": "Modifica",
+        "delete": "Elimina",
+        "discard": "Annulla modifiche",
+        "templatesFailed": "Impossibile caricare i testi salvati."
       }
     }
   }

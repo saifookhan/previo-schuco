@@ -1,13 +1,6 @@
 'use client'
 
-import {
-  LOGO_MAX_BYTES,
-  type BusinessUnit,
-  type BusinessUnitInput,
-  type CompanyProfile,
-  type CompanyProfileResponse,
-  type TextTemplate,
-} from '@schuco/contracts'
+import type { BusinessUnit, BusinessUnitInput, CompanyProfile, CompanyProfileResponse, TextTemplate } from '@schuco/contracts'
 import { Building2, Loader2, Pencil, Plus, Trash2, Upload, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -17,32 +10,12 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { emptyUnit, readLogo, templatePreview, unitInput, useCompanySettings, type CompanySettingsModel } from '@/hooks/use-company-settings'
 import { showToast } from '@/lib/toast'
-
-const errorMessage = async (response: Response, fallback: string): Promise<string> => {
-  const body = (await response.json().catch(() => null)) as { error?: string; issues?: { message: string }[] } | null
-  return body?.issues?.[0]?.message ?? body?.error ?? fallback
-}
-
-const send = async <T,>(url: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown): Promise<{ ok: true; data: T } | { ok: false; error: string }> => {
-  try {
-    const response = await fetch(url, {
-      method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-    if (!response.ok) return { ok: false, error: await errorMessage(response, String(response.status)) }
-    return { ok: true, data: (await response.json()) as T }
-  } catch {
-    return { ok: false, error: 'unreachable' }
-  }
-}
-
-const orNull = (value: string) => value.trim() || null
 
 // ── Company (fiscal data in every page's footer) ─────────────────────────────
 
-const ProfileCard = ({ initial, onSaved }: { initial: CompanyProfile; onSaved: (response: CompanyProfileResponse) => void }) => {
+const ProfileCard = ({ initial, settings }: { initial: CompanyProfile; settings: CompanySettingsModel }) => {
   const t = useTranslations('settingsCompany')
   const [form, setForm] = useState(initial)
   const [saving, setSaving] = useState(false)
@@ -61,21 +34,8 @@ const ProfileCard = ({ initial, onSaved }: { initial: CompanyProfile; onSaved: (
   )
   const save = async () => {
     setSaving(true)
-    const result = await send<CompanyProfileResponse>('/api/company/profile', 'PUT', {
-      fiscalAddress: orNull(form.fiscalAddress ?? ''),
-      fiscalCode: orNull(form.fiscalCode ?? ''),
-      sdiCode: orNull(form.sdiCode ?? ''),
-      email: orNull(form.email ?? ''),
-      pecEmail: orNull(form.pecEmail ?? ''),
-      phone: orNull(form.phone ?? ''),
-    })
+    await settings.saveProfile(form)
     setSaving(false)
-    if (!result.ok) {
-      showToast(t('saveFailed', { error: result.error }), 'error')
-      return
-    }
-    onSaved(result.data)
-    showToast(t('savedSuccessfully'))
   }
   return (
     <Card>
@@ -106,8 +66,6 @@ const ProfileCard = ({ initial, onSaved }: { initial: CompanyProfile; onSaved: (
 
 // ── Branches (logo, name and contacts in every page's header) ────────────────
 
-const emptyUnit = (): BusinessUnitInput => ({ name: '', address: null, email: null, phone: null, primaryColor: '#1E5F8C', logoDataUrl: null, userIds: [] })
-
 const UnitForm = ({
   initial,
   contacts,
@@ -125,14 +83,7 @@ const UnitForm = ({
   const set = (patch: Partial<BusinessUnitInput>) => setForm((f) => ({ ...f, ...patch }))
 
   const chooseLogo = (file: File | undefined) => {
-    if (!file) return
-    if (file.size > LOGO_MAX_BYTES) {
-      showToast(t('logoTooLarge'), 'error')
-      return
-    }
-    const reader = new FileReader()
-    reader.onload = () => set({ logoDataUrl: String(reader.result) })
-    reader.readAsDataURL(file)
+    if (file && !readLogo(file, (logoDataUrl) => set({ logoDataUrl }))) showToast(t('logoTooLarge'), 'error')
   }
 
   return (
@@ -219,13 +170,7 @@ const UnitForm = ({
           className="gap-2"
           onClick={async () => {
             setSaving(true)
-            const saved = await onSave({
-              ...form,
-              name: form.name.trim(),
-              address: orNull(form.address ?? ''),
-              email: orNull(form.email ?? ''),
-              phone: orNull(form.phone ?? ''),
-            })
+            const saved = await onSave(form)
             setSaving(false)
             if (saved) onCancel()
           }}
@@ -238,30 +183,15 @@ const UnitForm = ({
   )
 }
 
-const UnitsCard = ({ data, onChange }: { data: CompanyProfileResponse; onChange: (response: CompanyProfileResponse) => void }) => {
+const UnitsCard = ({ settings }: { settings: CompanySettingsModel }) => {
   const t = useTranslations('settingsCompany')
   const [editing, setEditing] = useState<string | 'new' | null>(null)
 
-  const save = async (unit: BusinessUnit | null, input: BusinessUnitInput) => {
-    const result = unit
-      ? await send<CompanyProfileResponse>(`/api/company/business-units/${unit.id}`, 'PUT', input)
-      : await send<CompanyProfileResponse>('/api/company/business-units', 'POST', input)
-    if (!result.ok) {
-      showToast(t('saveFailed', { error: result.error }), 'error')
-      return false
-    }
-    onChange(result.data)
-    showToast(t('savedSuccessfully'))
-    return true
-  }
+  const { data } = settings
+  const save = (unit: BusinessUnit | null, input: BusinessUnitInput) => settings.saveUnit(unit?.id ?? null, input)
   const remove = async (unit: BusinessUnit) => {
     if (!window.confirm(t('deleteUnitConfirm', { name: unit.name }))) return
-    const result = await send<CompanyProfileResponse>(`/api/company/business-units/${unit.id}`, 'DELETE')
-    if (!result.ok) {
-      showToast(t('saveFailed', { error: result.error }), 'error')
-      return
-    }
-    onChange(result.data)
+    await settings.removeUnit(unit)
   }
 
   return (
@@ -285,7 +215,7 @@ const UnitsCard = ({ data, onChange }: { data: CompanyProfileResponse; onChange:
           editing === unit.id ? (
             <UnitForm
               key={unit.id}
-              initial={{ name: unit.name, address: unit.address, email: unit.email, phone: unit.phone, primaryColor: unit.primaryColor, logoDataUrl: unit.logoDataUrl, userIds: unit.userIds }}
+              initial={unitInput(unit)}
               contacts={data.salesContacts}
               onCancel={() => setEditing(null)}
               onSave={(input) => save(unit, input)}
@@ -321,20 +251,15 @@ const UnitsCard = ({ data, onChange }: { data: CompanyProfileResponse; onChange:
 
 // ── Sales contacts ("Vostro referente": name, email and phone) ───────────────
 
-const ContactsCard = ({ data, onChange }: { data: CompanyProfileResponse; onChange: (response: CompanyProfileResponse) => void }) => {
+const ContactsCard = ({ settings }: { settings: CompanySettingsModel }) => {
+  const { data } = settings
   const t = useTranslations('settingsCompany')
   const [phones, setPhones] = useState<Record<string, string>>(() => Object.fromEntries(data.salesContacts.map((c) => [c.id, c.phone ?? ''])))
   const [saving, setSaving] = useState<string | null>(null)
   const save = async (userId: string) => {
     setSaving(userId)
-    const result = await send<CompanyProfileResponse>(`/api/company/sales-contacts/${userId}`, 'PUT', { phone: orNull(phones[userId] ?? '') })
+    await settings.savePhone(userId, phones[userId] ?? '')
     setSaving(null)
-    if (!result.ok) {
-      showToast(t('saveFailed', { error: result.error }), 'error')
-      return
-    }
-    onChange(result.data)
-    showToast(t('savedSuccessfully'))
   }
   return (
     <Card>
@@ -372,36 +297,22 @@ const ContactsCard = ({ data, onChange }: { data: CompanyProfileResponse; onChan
 
 // ── Saved texts (to start a quote's text modules from) ───────────────────────
 
-const TemplatesCard = ({ initial }: { initial: TextTemplate[] }) => {
+const TemplatesCard = ({ settings }: { settings: CompanySettingsModel }) => {
   const t = useTranslations('settingsCompany')
-  const [templates, setTemplates] = useState(initial)
+  const { templates } = settings
   const [editing, setEditing] = useState<{ id: string | null; name: string; html: string } | null>(null)
   const [saving, setSaving] = useState(false)
 
   const save = async () => {
     if (!editing) return
     setSaving(true)
-    const body = { name: editing.name.trim(), html: editing.html }
-    const result = editing.id
-      ? await send<TextTemplate>(`/api/company/text-templates/${editing.id}`, 'PUT', body)
-      : await send<TextTemplate>('/api/company/text-templates', 'POST', body)
+    const saved = await settings.saveTemplate(editing)
     setSaving(false)
-    if (!result.ok) {
-      showToast(t('saveFailed', { error: result.error }), 'error')
-      return
-    }
-    setTemplates((current) => [...current.filter((tpl) => tpl.id !== result.data.id), result.data].sort((a, b) => a.name.localeCompare(b.name)))
-    setEditing(null)
-    showToast(t('savedSuccessfully'))
+    if (saved) setEditing(null)
   }
   const remove = async (template: TextTemplate) => {
     if (!window.confirm(t('deleteTemplateConfirm', { name: template.name }))) return
-    const result = await send<{ ok: true }>(`/api/company/text-templates/${template.id}`, 'DELETE')
-    if (!result.ok) {
-      showToast(t('saveFailed', { error: result.error }), 'error')
-      return
-    }
-    setTemplates((current) => current.filter((tpl) => tpl.id !== template.id))
+    await settings.removeTemplate(template)
   }
 
   return (
@@ -445,7 +356,7 @@ const TemplatesCard = ({ initial }: { initial: TextTemplate[] }) => {
           <div key={template.id} className="flex items-start gap-3 rounded-lg border border-slate-200 p-3">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-slate-800">{template.name}</p>
-              <p className="line-clamp-2 text-xs text-slate-500">{template.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || '—'}</p>
+              <p className="line-clamp-2 text-xs text-slate-500">{templatePreview(template) || '—'}</p>
             </div>
             <button
               type="button"
@@ -472,13 +383,14 @@ const TemplatesCard = ({ initial }: { initial: TextTemplate[] }) => {
 
 /** The company profile the printed quotes take their header, footer and sales contact from, and the saved texts. */
 export const CompanySettings = ({ initialProfile, initialTemplates }: { initialProfile: CompanyProfileResponse; initialTemplates: TextTemplate[] }) => {
-  const [data, setData] = useState(initialProfile)
+  const settings = useCompanySettings(initialProfile, initialTemplates)
+  const { data } = settings
   return (
     <div className="max-w-3xl space-y-6">
-      <ProfileCard initial={data.profile} onSaved={setData} />
-      <UnitsCard data={data} onChange={setData} />
-      <ContactsCard key={data.salesContacts.map((c) => `${c.id}:${c.phone ?? ''}`).join(',')} data={data} onChange={setData} />
-      <TemplatesCard initial={initialTemplates} />
+      <ProfileCard initial={data.profile} settings={settings} />
+      <UnitsCard settings={settings} />
+      <ContactsCard key={data.salesContacts.map((c) => `${c.id}:${c.phone ?? ''}`).join(',')} settings={settings} />
+      <TemplatesCard settings={settings} />
     </div>
   )
 }

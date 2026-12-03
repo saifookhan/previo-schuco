@@ -2084,6 +2084,15 @@
         "allStatuses": "Alle Status",
         "noMatches": "Kein Benutzer entspricht diesen Filtern.",
         "businessUnitsFailed": "Die Geschäftsbereiche konnten nicht geladen werden."
+      },
+      "company": {
+        "capabilities": "Funktionen",
+        "capabilitiesHint": "Von Schüco festgelegt. Sie bestimmen, welche Module Ihre Benutzer nutzen können.",
+        "addTemplate": "Text hinzufügen",
+        "edit": "Bearbeiten",
+        "delete": "Löschen",
+        "discard": "Verwerfen",
+        "templatesFailed": "Die gespeicherten Texte konnten nicht geladen werden."
       }
     }
   }

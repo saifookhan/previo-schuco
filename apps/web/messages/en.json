@@ -2084,6 +2084,15 @@
         "allStatuses": "All statuses",
         "noMatches": "No user matches these filters.",
         "businessUnitsFailed": "Could not load the business units."
+      },
+      "company": {
+        "capabilities": "Capabilities",
+        "capabilitiesHint": "Set by Schüco. They decide which modules your users can use.",
+        "addTemplate": "Add text",
+        "edit": "Edit",
+        "delete": "Delete",
+        "discard": "Discard",
+        "templatesFailed": "Could not load the saved texts."
       }
     }
   }

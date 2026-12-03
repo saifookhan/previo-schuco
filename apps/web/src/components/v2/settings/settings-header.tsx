@@ -14,7 +14,7 @@ export type SettingsTab = 'users' | 'roles' | 'company' | 'audit'
 const TABS: { key: SettingsTab; href: string; access: GuardedPath }[] = [
   { key: 'users', href: '/v2/settings/users', access: '/app/settings/users' },
   { key: 'roles', href: '/app/settings/access-rights', access: '/app/settings/access-rights' },
-  { key: 'company', href: '/app/settings/company', access: '/app/settings/company' },
+  { key: 'company', href: '/v2/settings/company', access: '/app/settings/company' },
   { key: 'audit', href: '/app/settings/audit-log', access: '/app/settings/audit-log' },
 ]
 
