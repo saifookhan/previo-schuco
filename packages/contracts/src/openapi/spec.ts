@@ -1453,6 +1453,12 @@ export const buildOpenApiDocument = (options: OpenApiOptions): OpenApiDocument =
             priceValidTo: { type: 'string', format: 'date', nullable: true, description: 'Null means until further notice' },
             publish: { type: 'boolean', description: 'Publish the copy right away instead of saving a draft' },
             readyForInvoicing: { type: 'boolean', default: false, description: 'Offer the copy for new quote positions' },
+            technicalName: {
+              type: 'string',
+              maxLength: 200,
+              nullable: true,
+              description: "The copy's own technical name. Left out keeps the original's; blank or null clears it",
+            },
           },
         },
         ProductFamilyImportForm: {

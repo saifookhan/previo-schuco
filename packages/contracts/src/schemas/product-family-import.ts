@@ -103,6 +103,8 @@ export const duplicateProductFamilyRequestSchema = z
     publish: z.boolean(),
     /** Offer the copy for new quote positions; not ready when left out. */
     readyForInvoicing: z.boolean().default(false),
+    /** The copy's own technical name; left out keeps the original's, blank clears it. */
+    technicalName: z.preprocess((value) => (typeof value === 'string' && value.trim() === '' ? null : value), z.string().trim().max(200).nullable()).optional(),
   })
   .refine(validToNotBeforeFrom, VALID_TO_MESSAGE)
 

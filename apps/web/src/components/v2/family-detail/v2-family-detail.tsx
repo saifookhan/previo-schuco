@@ -7,6 +7,7 @@ import { ProductFamilyUploadButton } from '@/components/product-family-upload-bu
 import { LoadingRegion, LoadingRegionProvider, useLoadingTransition } from '@/components/ui/loading-region'
 import { PendingLink } from '@/components/ui/pending-link'
 import { useAuth } from '@/hooks/use-auth'
+import { useFamilyCopy } from '@/hooks/use-family-copy'
 import { Link, useRouter } from '@/i18n/navigation'
 import { familyImageSrc } from '@/components/quote-print/use-quote-print'
 import { lastValidToOf, productFamilyHistoryNames } from '@/lib/product-family-detail'
@@ -18,6 +19,7 @@ import { Image as ImageIcon, More, Upload } from '../icons'
 import { MenuButton } from '../menu-button'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
 import { useV2Crumbs } from '../v2-shell'
+import { CopyDialog } from './copy-dialog'
 import { FamilySide, useValidityRange } from './family-side'
 import { HistoryTab } from './history-tab'
 import { PriceTables } from './price-tables'
@@ -148,6 +150,13 @@ const FamilyMenu = ({ detail }: { detail: ProductFamilyDetail }) => {
   const [busy, setBusy] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const canEdit = canManage && can('catalog.edit')
+  const copy = useFamilyCopy({
+    familyId: family.id,
+    familyName: family.name,
+    validity: family,
+    readyForInvoicing: family.readyForInvoicing,
+    hrefOf: (id) => `/v2/product-families/${id}`,
+  })
 
   const publish = async () => {
     setBusy(true)
@@ -204,6 +213,13 @@ const FamilyMenu = ({ detail }: { detail: ProductFamilyDetail }) => {
                   void publish()
                 })
               : null}
+            {/* Only its own families: the copy is filed under the same owner, which a shared family's isn't. */}
+            {canEdit
+              ? item(t('copy.menu'), () => {
+                  close()
+                  copy.start(family.technicalName ?? '')
+                })
+              : null}
             <Link href={classicHref(family.id)} role="menuitem" className="mi" onClick={close}>
               {canEdit && detail.editable ? t('editClassic') : t('openClassic')}
             </Link>
@@ -242,6 +258,7 @@ const FamilyMenu = ({ detail }: { detail: ProductFamilyDetail }) => {
           <p className="s m">{t('deleteDescription', { name: family.name })}</p>
         </V2Dialog>
       ) : null}
+      <CopyDialog detail={detail} copy={copy} />
     </>
   )
 }

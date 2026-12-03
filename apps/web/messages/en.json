@@ -2046,6 +2046,19 @@
         "hint": "Every change to this family, newest first: who made it and when.",
         "today": "Today",
         "yesterday": "Yesterday"
+      },
+      "copy": {
+        "menu": "Copy as a new family",
+        "title": "Copy as a new family",
+        "from": "From {name} · v{version}",
+        "prices": "Prices {range}",
+        "lines": "{count, plural, one {# line} other {# lines}}",
+        "options": "{count, plural, one {# option} other {# options}}",
+        "tables": "{count, plural, one {# price table} other {# price tables}}",
+        "name": "Name of the copy",
+        "technicalName": "Technical name",
+        "info": "The copy is a new family you own. It starts at its own v1, in draft, and isn’t shared with anyone until you publish and share it. It stays linked to this family, so you can compare the two under Versions.",
+        "readyHint": "Offer the copy for new quote positions once it is published."
       }
     }
   }

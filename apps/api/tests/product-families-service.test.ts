@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
+import { duplicateProductFamilyRequestSchema } from '@schuco/contracts'
 import { auditLog, companies, createDb, productFamilies, roles, users, withSystemTransaction, type Db } from '@schuco/db'
 import { and, eq, inArray } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
@@ -180,6 +181,9 @@ describe('duplicateProductFamily + setProductFamilyPublishedStatus', () => {
     expect(duplicate.duplicatedFromId).toBe(original.id)
     expect(duplicate.isPublished).toBe(false)
     expect(duplicate.name).toContain('(copy)')
+    // Without a technical name of its own, the copy keeps the original's.
+    expect(original.technicalName).toBeTruthy()
+    expect(duplicate.technicalName).toBe(original.technicalName)
 
     const duplicateDetail = await getProductFamilyDetail(ctx, duplicate.id)
     expect(duplicateDetail!.lines).toHaveLength(5)
@@ -211,8 +215,9 @@ describe('duplicateProductFamily + setProductFamilyPublishedStatus', () => {
       priceValidTo: null,
       publish: true,
       readyForInvoicing: true,
+      technicalName: 'NEST-27',
     })
-    expect(copy).toMatchObject({ name: 'NEST 2027', priceValidFrom: '2027-01-01', priceValidTo: null, isPublished: true, readyForInvoicing: true })
+    expect(copy).toMatchObject({ name: 'NEST 2027', technicalName: 'NEST-27', priceValidFrom: '2027-01-01', priceValidTo: null, isPublished: true, readyForInvoicing: true })
 
     const originalAfter = await getProductFamilyDetail(ctx, original.id)
     expect(originalAfter!.family).toMatchObject({ priceValidFrom: '2026-01-01', priceValidTo: '2026-12-31', isPublished: false })
@@ -227,7 +232,20 @@ describe('duplicateProductFamily + setProductFamilyPublishedStatus', () => {
       priceValidTo: null,
       published: true,
       readyForInvoicing: true,
+      technicalName: 'NEST-27',
     })
+  })
+
+  it("clears the copy's technical name when the dialog sends it blank", async () => {
+    const ctx = { effectiveCompanyId: supplierCompanyId, isSuperAdmin: false }
+    const original = await importProductFamilyFromExcel(ctx, actor, supplierCompanyId, { buffer: fixtureBuffer, originalName: 'product-family-sample.xlsx' })
+    // Through the request schema, as the route parses it: a blank field means "none".
+    const request = duplicateProductFamilyRequestSchema.parse({ name: 'No code', priceValidFrom: '2027-01-01', priceValidTo: null, publish: false, technicalName: '  ' })
+    expect(request.technicalName).toBeNull()
+    expect(duplicateProductFamilyRequestSchema.parse({ name: 'Kept', priceValidFrom: '2027-01-01', priceValidTo: null, publish: false }).technicalName).toBeUndefined()
+
+    const copy = await duplicateProductFamily(ctx, actor, original.id, request)
+    expect(copy.technicalName).toBeNull()
   })
 
   it('throws ProductFamilyNotFoundError copying a family the caller cannot see', async () => {

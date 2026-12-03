@@ -6,19 +6,15 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import {
-  ProductFamilyDetailsFields,
-  useProductFamilyDetailsError,
-  type ProductFamilyDetails,
-} from '@/components/product-family-details-fields'
+import { ProductFamilyDetailsFields } from '@/components/product-family-details-fields'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useLoadingTransition } from '@/components/ui/loading-region'
 import { Switch } from '@/components/ui/switch'
 import { useAuth } from '@/hooks/use-auth'
+import { useFamilyCopy } from '@/hooks/use-family-copy'
 import { useRouter } from '@/i18n/navigation'
 import { showToast } from '@/lib/toast'
-import { priceValidityStatus, priceValidityToday } from '@schuco/contracts'
 
 interface ProductFamilyRowActionsProps {
   familyId: string
@@ -59,12 +55,9 @@ export const ProductFamilyRowActions = ({
   // Refreshes run in the table's loading region, so the list shows it is reloading (ADR 0014).
   const { startTransition } = useLoadingTransition()
   const { user, can } = useAuth()
-  const [busyAction, setBusyAction] = useState<'publish' | 'duplicate' | 'delete' | null>(null)
+  const [busyAction, setBusyAction] = useState<'publish' | 'delete' | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
-  const [copyDetails, setCopyDetails] = useState<ProductFamilyDetails | null>(null)
-  const [copyError, setCopyError] = useState<string | null>(null)
-  const detailsError = useProductFamilyDetailsError()
-  const copyDateError = copyDetails ? detailsError(copyDetails) : null
+  const copy = useFamilyCopy({ familyId, familyName, validity, readyForInvoicing, hrefOf: (id) => `/app/product-families/${id}` })
 
   if (!user || !can('catalog.edit')) {
     return null
@@ -79,59 +72,6 @@ export const ProductFamilyRowActions = ({
         body: JSON.stringify({ isPublished: !isPublished }),
       })
       startTransition(() => router.refresh())
-    } finally {
-      setBusyAction(null)
-    }
-  }
-
-  const openCopyDialog = () => {
-    setCopyError(null)
-    const today = priceValidityToday()
-    // An expired range would make a copy nobody can quote from, so it starts from today instead.
-    const expired = priceValidityStatus(validity, today) === 'expired'
-    setCopyDetails({
-      name: t('copyName', { name: familyName }).slice(0, 200),
-      priceValidFrom: expired ? today : (validity.priceValidFrom ?? today),
-      priceValidTo: expired ? '' : (validity.priceValidTo ?? ''),
-      publish: false,
-      readyForInvoicing,
-    })
-  }
-
-  const duplicate = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!copyDetails || copyDateError) {
-      return
-    }
-    setBusyAction('duplicate')
-    setCopyError(null)
-    try {
-      const response = await fetch(`/api/product-families/${familyId}/duplicate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: copyDetails.name,
-          priceValidFrom: copyDetails.priceValidFrom,
-          priceValidTo: copyDetails.priceValidTo || null,
-          publish: copyDetails.publish,
-          readyForInvoicing: copyDetails.readyForInvoicing,
-        }),
-      })
-      const data = (await response.json().catch(() => ({}))) as { error?: string; family?: { id: string; name: string } }
-      if (!response.ok || !data.family) {
-        setCopyError(data.error ? `${t('duplicateFailed')}: ${data.error}` : t('duplicateFailed'))
-        // The family may be gone (deleted elsewhere) — let the page behind the dialog catch up.
-        startTransition(() => router.refresh())
-        return
-      }
-      setCopyDetails(null)
-      showToast(t('duplicateSuccess', { name: data.family.name }))
-      router.push(`/app/product-families/${data.family.id}`)
-      // Also busts the list page's client router cache, so it doesn't
-      // show stale (pre-duplicate) data the next time it's visited.
-      startTransition(() => router.refresh())
-    } catch {
-      setCopyError(t('duplicateFailedUnreachable'))
     } finally {
       setBusyAction(null)
     }
@@ -168,7 +108,7 @@ export const ProductFamilyRowActions = ({
             type="button"
             variant="outline"
             size="sm"
-            disabled={busyAction !== null}
+            disabled={busyAction !== null || copy.saving}
             onClick={() => void togglePublish()}
           >
             {busyAction === 'publish' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
@@ -180,10 +120,10 @@ export const ProductFamilyRowActions = ({
             type="button"
             variant="icon"
             size="icon"
-            disabled={busyAction !== null}
+            disabled={busyAction !== null || copy.saving}
             aria-label={t('duplicate')}
             title={t('duplicate')}
-            onClick={openCopyDialog}
+            onClick={() => copy.start()}
           >
             <Copy className="h-3.5 w-3.5" />
           </Button>
@@ -193,7 +133,7 @@ export const ProductFamilyRowActions = ({
             type="button"
             variant={labeledDelete ? 'outline' : 'icon'}
             size={labeledDelete ? 'sm' : 'icon'}
-            disabled={busyAction !== null}
+            disabled={busyAction !== null || copy.saving}
             aria-label={t('delete')}
             title={t('delete')}
             className="hover:border-red-300 hover:bg-red-50 hover:text-red-600"
@@ -206,14 +146,20 @@ export const ProductFamilyRowActions = ({
       </div>
 
       <Dialog.Root
-        open={copyDetails !== null}
-        onOpenChange={(open) => (!open && busyAction !== 'duplicate' ? setCopyDetails(null) : undefined)}
+        open={copy.details !== null}
+        onOpenChange={(open) => (!open ? copy.close() : undefined)}
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[60] bg-slate-950/60" />
           <Dialog.Content className="fixed left-1/2 top-1/2 z-[60] max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-xl bg-white p-5 shadow-xl focus:outline-none">
-            {copyDetails ? (
-              <form onSubmit={(e) => void duplicate(e)} className="space-y-5">
+            {copy.details ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void copy.save()
+                }}
+                className="space-y-5"
+              >
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <Dialog.Title className="text-lg font-semibold text-slate-900">{t('copyTitle', { name: familyName })}</Dialog.Title>
@@ -224,7 +170,7 @@ export const ProductFamilyRowActions = ({
                       type="button"
                       aria-label={t('cancel')}
                       className="rounded p-1 text-slate-400 hover:text-slate-600"
-                      disabled={busyAction === 'duplicate'}
+                      disabled={copy.saving}
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -233,27 +179,27 @@ export const ProductFamilyRowActions = ({
 
                 <ProductFamilyDetailsFields
                   idPrefix={`copy-${familyId}`}
-                  details={copyDetails}
-                  dateError={copyDateError}
-                  onChange={(update) => setCopyDetails((current) => (current ? update(current) : current))}
+                  details={copy.details}
+                  dateError={copy.dateError}
+                  onChange={(update) => copy.update((current) => ({ ...current, ...update(current) }))}
                   nameHint={t('copyNameHint')}
                 />
 
-                {copyError ? <p className="text-sm text-red-600">{copyError}</p> : null}
+                {copy.error ? <p className="text-sm text-red-600">{copy.error}</p> : null}
 
                 <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
                   <Dialog.Close asChild>
-                    <Button type="button" variant="outline" disabled={busyAction === 'duplicate'}>
+                    <Button type="button" variant="outline" disabled={copy.saving}>
                       {t('cancel')}
                     </Button>
                   </Dialog.Close>
                   <Button
                     type="submit"
                     className="gap-2"
-                    disabled={busyAction === 'duplicate' || copyDateError !== null || copyDetails.name.trim() === ''}
+                    disabled={copy.saving || copy.dateError !== null || copy.details.name.trim() === ''}
                   >
-                    {busyAction === 'duplicate' ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                    {busyAction === 'duplicate' ? t('copySaving') : t('copySave')}
+                    {copy.saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                    {copy.saving ? t('copySaving') : t('copySave')}
                   </Button>
                 </div>
               </form>

@@ -944,7 +944,7 @@ export const duplicateProductFamily = async (
     const newFamilyId = await insertProductFamily(tx, {
       supplierCompanyId: source.family.supplierCompanyId,
       name: options.name,
-      technicalName: source.family.technicalName,
+      technicalName: options.technicalName === undefined ? source.family.technicalName : options.technicalName,
       category: source.family.category,
       brand: source.family.brand,
       description1: source.family.description1,
@@ -1049,7 +1049,15 @@ export const duplicateProductFamily = async (
         action: 'product_family.duplicate',
         resourceType: 'product_family',
         resourceId: newFamilyId,
-        metadata: { duplicatedFromId: familyId, priceValidFrom, priceValidTo, published, readyForInvoicing },
+        metadata: {
+          duplicatedFromId: familyId,
+          priceValidFrom,
+          priceValidTo,
+          published,
+          readyForInvoicing,
+          // Only when the dialog gave the copy its own (or cleared it).
+          ...(options.technicalName === undefined ? {} : { technicalName: options.technicalName }),
+        },
       },
     )
 

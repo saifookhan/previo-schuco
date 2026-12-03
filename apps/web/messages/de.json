@@ -2046,6 +2046,19 @@
         "hint": "Jede Änderung an dieser Familie, die neueste zuerst: wer sie gemacht hat und wann.",
         "today": "Heute",
         "yesterday": "Gestern"
+      },
+      "copy": {
+        "menu": "Als neue Familie kopieren",
+        "title": "Als neue Familie kopieren",
+        "from": "Von {name} · v{version}",
+        "prices": "Preise {range}",
+        "lines": "{count, plural, one {# Linie} other {# Linien}}",
+        "options": "{count, plural, one {# Option} other {# Optionen}}",
+        "tables": "{count, plural, one {# Preistabelle} other {# Preistabellen}}",
+        "name": "Name der Kopie",
+        "technicalName": "Technischer Name",
+        "info": "Die Kopie ist eine neue Familie in deinem Besitz. Sie beginnt mit ihrer eigenen v1 als Entwurf und wird mit niemandem geteilt, bis du sie veröffentlichst und teilst. Sie bleibt mit dieser Familie verknüpft, sodass du beide unter Versionen vergleichen kannst.",
+        "readyHint": "Die Kopie nach dem Veröffentlichen für neue Angebotspositionen anbieten."
       }
     }
   }

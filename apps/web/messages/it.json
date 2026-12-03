@@ -2046,6 +2046,19 @@
         "hint": "Ogni modifica a questa famiglia, dalla più recente: chi l'ha fatta e quando.",
         "today": "Oggi",
         "yesterday": "Ieri"
+      },
+      "copy": {
+        "menu": "Copia come nuova famiglia",
+        "title": "Copia come nuova famiglia",
+        "from": "Da {name} · v{version}",
+        "prices": "Prezzi {range}",
+        "lines": "{count, plural, one {# linea} other {# linee}}",
+        "options": "{count, plural, one {# opzione} other {# opzioni}}",
+        "tables": "{count, plural, one {# listino} other {# listini}}",
+        "name": "Nome della copia",
+        "technicalName": "Nome tecnico",
+        "info": "La copia è una nuova famiglia di tua proprietà. Parte dalla sua v1, in bozza, e non è condivisa con nessuno finché non la pubblichi e condividi. Resta collegata a questa famiglia, così puoi confrontarle in Versioni.",
+        "readyHint": "Offri la copia per nuove posizioni di preventivo una volta pubblicata."
       }
     }
   }
