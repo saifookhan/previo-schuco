@@ -1939,7 +1939,16 @@
       "pricesValid": "Prices valid {range}",
       "validFromOnly": "from {date}",
       "validToOnly": "until {date}",
-      "share": "Share",
+      "share": {
+        "hint": "Choose which companies can use this family and what they get on each product line and option. Their quote positions start with these values.",
+        "company": "Company",
+        "perItem": "Per line and option",
+        "varies": "Varies",
+        "addClient": "Add a connected client…",
+        "discountPctAll": "Discount for {name}",
+        "markupPctAll": "Markup for {name}",
+        "setsAll": "Sets this for every line and option; open the company to set them one by one"
+      },
       "newVersion": "New version",
       "more": "More actions",
       "publish": "Publish",

@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 
-import { ProductFamilyShareButton } from '@/components/product-family-share-button'
 import { ProductFamilyUploadButton } from '@/components/product-family-upload-button'
 import { LoadingRegion, LoadingRegionProvider, useLoadingTransition } from '@/components/ui/loading-region'
 import { PendingLink } from '@/components/ui/pending-link'
@@ -15,13 +14,14 @@ import { showToast } from '@/lib/toast'
 import type { ProductFamilyDetail, ProductFamilyImage } from '@/types/product-family'
 import type { FamilyVersionsResponse } from '@schuco/contracts'
 
-import { Image as ImageIcon, Link as LinkIcon, More, Upload } from '../icons'
+import { Image as ImageIcon, More, Upload } from '../icons'
 import { MenuButton } from '../menu-button'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
 import { useV2Crumbs } from '../v2-shell'
 import { FamilySide, useValidityRange } from './family-side'
 import { HistoryTab } from './history-tab'
 import { PriceTables } from './price-tables'
+import { V2ShareButton } from './share-dialog'
 import { usePriceText } from './use-price-text'
 import { VersionsTab } from './versions-tab'
 
@@ -317,17 +317,7 @@ export const V2FamilyDetail = ({
             </span>
           </div>
           <div className="row" style={{ gap: 8 }}>
-            <ProductFamilyShareButton
-              familyId={family.id}
-              familyName={family.name}
-              isPublished={family.isPublished}
-              trigger={(open, disabledReason) => (
-                <button type="button" className="btn o" disabled={disabledReason !== null} title={disabledReason ?? undefined} onClick={open}>
-                  <LinkIcon size={16} />
-                  {t('share')}
-                </button>
-              )}
-            />
+            <V2ShareButton familyId={family.id} familyName={family.name} isPublished={family.isPublished} />
             {canManage ? (
               <ProductFamilyUploadButton
                 version={{

@@ -1939,7 +1939,16 @@
       "pricesValid": "Preise gültig {range}",
       "validFromOnly": "ab {date}",
       "validToOnly": "bis {date}",
-      "share": "Teilen",
+      "share": {
+        "hint": "Wähle, welche Firmen diese Familie nutzen können und was sie auf jede Produktlinie und Option erhalten. Ihre Angebotspositionen starten mit diesen Werten.",
+        "company": "Firma",
+        "perItem": "Pro Linie und Option",
+        "varies": "Variiert",
+        "addClient": "Verbundenen Kunden hinzufügen…",
+        "discountPctAll": "Rabatt für {name}",
+        "markupPctAll": "Aufschlag für {name}",
+        "setsAll": "Gilt für jede Linie und Option; öffne die Firma, um sie einzeln festzulegen"
+      },
       "newVersion": "Neue Version",
       "more": "Weitere Aktionen",
       "publish": "Veröffentlichen",
