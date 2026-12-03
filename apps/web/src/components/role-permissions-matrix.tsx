@@ -3,25 +3,12 @@
 import * as Popover from '@radix-ui/react-popover'
 import { Info, Loader2, Lock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { permissionKey, useRolePermissions } from '@/hooks/use-role-permissions'
 import { cn } from '@/lib/utils'
-import { IMPLIED_PERMISSIONS, permissionLock, type Permission, type RolePermissionsResponse } from '@schuco/contracts'
-
-type Matrix = Record<string, Permission[]>
-
-/** next-intl keys can't contain dots, so `catalog.view` is stored as `catalog_view`. */
-const permissionKey = (permission: Permission) => permission.replace('.', '_')
-
-const cloneMatrix = (matrix: Record<string, readonly Permission[]>): Matrix =>
-  Object.fromEntries(Object.entries(matrix).map(([role, perms]) => [role, [...perms]]))
-
-const sameMatrix = (a: Matrix, b: Matrix) => {
-  const roles = new Set([...Object.keys(a), ...Object.keys(b)])
-  return [...roles].every((role) => [...(a[role] ?? [])].sort().join() === [...(b[role] ?? [])].sort().join())
-}
+import type { RolePermissionsResponse } from '@schuco/contracts'
 
 /**
  * Info icon next to a role's name; clicking it shows the role's description. The popover is
@@ -53,71 +40,7 @@ const RoleDescriptionHint = ({ roleName, description, label }: { roleName: strin
 /** Global role × permission editor (super-admin). Cells that the API would reject are locked here too. */
 export const RolePermissionsMatrix = ({ initial }: { initial: RolePermissionsResponse }) => {
   const t = useTranslations('settingsAccessRights')
-  const [saved, setSaved] = useState<Matrix>(() => cloneMatrix(initial.matrix))
-  const [draft, setDraft] = useState<Matrix>(() => cloneMatrix(initial.matrix))
-  const [isDefault, setIsDefault] = useState(initial.isDefault)
-  const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
-
-  const dirty = !sameMatrix(draft, saved)
-
-  /** Built-in roles have translated descriptions; custom ones show what was typed, if anything. */
-  const roleDescription = (role: { id: string; description: string }) =>
-    t.has(`roleDescriptions.${role.id}`) ? t(`roleDescriptions.${role.id}`) : role.description || t('customRole')
-
-  const lockReason = (roleId: string, permission: Permission): string | null => {
-    const lock = permissionLock(roleId, permission)
-    if (lock === 'super-admin') {
-      return t('lockSuperAdmin')
-    }
-    if (lock === 'company-admin-users') {
-      return t('lockCompanyAdminUsers')
-    }
-    return null
-  }
-
-  const isAllowed = (roleId: string, permission: Permission) =>
-    roleId === 'super-admin' ? true : draft[roleId]?.includes(permission) ?? false
-
-  const toggle = (roleId: string, permission: Permission) => {
-    setMessage(null)
-    setDraft((prev) => {
-      const current = prev[roleId] ?? []
-      let next = current.includes(permission) ? current.filter((p) => p !== permission) : [...current, permission]
-      // edit needs view: granting edit grants view too, revoking view revokes edit too
-      for (const [edit, view] of IMPLIED_PERMISSIONS) {
-        if (next.includes(edit) && !next.includes(view)) {
-          next = permission === edit ? [...next, view] : next.filter((p) => p !== edit)
-        }
-      }
-      return { ...prev, [roleId]: next }
-    })
-  }
-
-  const save = async () => {
-    setSaving(true)
-    setMessage(null)
-    try {
-      const response = await fetch('/api/admin/role-permissions', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ matrix: draft }),
-      })
-      const data = (await response.json().catch(() => ({}))) as Partial<RolePermissionsResponse> & { error?: string }
-      if (!response.ok || !data.matrix) {
-        setMessage({ kind: 'error', text: data.error ? `${t('saveFailed')}: ${data.error}` : t('saveFailed') })
-        return
-      }
-      setSaved(cloneMatrix(data.matrix))
-      setDraft(cloneMatrix(data.matrix))
-      setIsDefault(data.isDefault ?? false)
-      setMessage({ kind: 'ok', text: t('saved') })
-    } catch {
-      setMessage({ kind: 'error', text: t('saveFailedUnreachable') })
-    } finally {
-      setSaving(false)
-    }
-  }
+  const { dirty, isDefault, saving, message, roleDescription, lockReason, isAllowed, toggle, discard, save } = useRolePermissions(initial)
 
   return (
     <Card className="overflow-hidden">
@@ -159,7 +82,7 @@ export const RolePermissionsMatrix = ({ initial }: { initial: RolePermissionsRes
                       <td key={role.id} className="px-4 py-3 text-center">
                         <button
                           type="button"
-                          disabled={lock !== null}
+                          disabled={lock !== null || saving}
                           title={lock ?? undefined}
                           onClick={() => toggle(role.id, permission)}
                           className={cn(
@@ -193,7 +116,7 @@ export const RolePermissionsMatrix = ({ initial }: { initial: RolePermissionsRes
                 {message.text}
               </span>
             ) : null}
-            <Button type="button" variant="outline" disabled={!dirty || saving} onClick={() => setDraft(cloneMatrix(saved))}>
+            <Button type="button" variant="outline" disabled={!dirty || saving} onClick={discard}>
               {t('discard')}
             </Button>
             <Button type="button" disabled={!dirty || saving} className="gap-2" onClick={() => void save()}>

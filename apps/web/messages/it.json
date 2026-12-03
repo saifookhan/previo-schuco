@@ -2108,7 +2108,7 @@
       "title": "Impostazioni",
       "tabs": {
         "users": "Utenti",
-        "roles": "Ruoli",
+        "access": "Diritti di accesso",
         "company": "Azienda",
         "audit": "Registro attività"
       },
@@ -2155,6 +2155,14 @@
         "noDetails": "Nessun altro dettaglio.",
         "yesterday": "Ieri",
         "retry": "Riprova"
+      },
+      "access": {
+        "groups": {
+          "catalog": "Catalogo",
+          "quote": "Preventivi",
+          "users": "Utenti",
+          "partners": "Partner"
+        }
       }
     }
   }

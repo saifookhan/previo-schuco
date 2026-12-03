@@ -2108,7 +2108,7 @@
       "title": "Settings",
       "tabs": {
         "users": "Users",
-        "roles": "Roles",
+        "access": "Access rights",
         "company": "Company",
         "audit": "Audit log"
       },
@@ -2155,6 +2155,14 @@
         "noDetails": "No further details.",
         "yesterday": "Yesterday",
         "retry": "Try again"
+      },
+      "access": {
+        "groups": {
+          "catalog": "Catalog",
+          "quote": "Quotes",
+          "users": "Users",
+          "partners": "Partners"
+        }
       }
     }
   }
