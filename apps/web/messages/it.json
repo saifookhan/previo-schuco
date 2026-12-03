@@ -1631,8 +1631,14 @@
         "partners": "Partner",
         "settings": "Impostazioni",
         "handbook": "Manuale",
-        "adminPortal": "Portale admin"
-      }
+        "adminPortal": "Portale admin",
+        "adminDashboard": "Dashboard",
+        "adminUsers": "Utenti",
+        "adminCompanies": "Aziende",
+        "adminAudit": "Registro attività",
+        "backToApp": "Torna all'app"
+      },
+      "admin": "Admin"
     },
     "quotes": {
       "title": "Preventivi",
@@ -2163,6 +2169,12 @@
           "users": "Utenti",
           "partners": "Partner"
         }
+      }
+    },
+    "admin": {
+      "dashboard": {
+        "pendingApprovals": "In attesa di approvazione",
+        "viewAll": "Vedi tutti"
       }
     }
   }

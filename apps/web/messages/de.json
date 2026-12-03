@@ -1631,8 +1631,14 @@
         "partners": "Partner",
         "settings": "Einstellungen",
         "handbook": "Handbuch",
-        "adminPortal": "Admin-Portal"
-      }
+        "adminPortal": "Admin-Portal",
+        "adminDashboard": "Dashboard",
+        "adminUsers": "Benutzer",
+        "adminCompanies": "Unternehmen",
+        "adminAudit": "Audit-Log",
+        "backToApp": "Zurück zur App"
+      },
+      "admin": "Admin"
     },
     "quotes": {
       "title": "Angebote",
@@ -2163,6 +2169,12 @@
           "users": "Benutzer",
           "partners": "Partner"
         }
+      }
+    },
+    "admin": {
+      "dashboard": {
+        "pendingApprovals": "Ausstehende Freigaben",
+        "viewAll": "Alle anzeigen"
       }
     }
   }

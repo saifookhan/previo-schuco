@@ -1631,8 +1631,14 @@
         "partners": "Partners",
         "settings": "Settings",
         "handbook": "Handbook",
-        "adminPortal": "Admin portal"
-      }
+        "adminPortal": "Admin portal",
+        "adminDashboard": "Dashboard",
+        "adminUsers": "Users",
+        "adminCompanies": "Companies",
+        "adminAudit": "Audit log",
+        "backToApp": "Back to app"
+      },
+      "admin": "Admin"
     },
     "quotes": {
       "title": "Quotes",
@@ -2163,6 +2169,12 @@
           "users": "Users",
           "partners": "Partners"
         }
+      }
+    },
+    "admin": {
+      "dashboard": {
+        "pendingApprovals": "Pending approvals",
+        "viewAll": "View all"
       }
     }
   }

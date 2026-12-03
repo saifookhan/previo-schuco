@@ -21,3 +21,15 @@ export const initials = (name: string) =>
     .slice(0, 2)
     .map((part) => Array.from(part)[0]!.toUpperCase())
     .join('')
+
+/** How a user is named in lists: their name, or their email when they have none. */
+export const displayName = (user: { name: string | null; email: string }) => user.name?.trim() || user.email
+
+/** The badge tone of each user status. */
+export const USER_STATUS_TONE: Record<'active' | 'invited' | 'pending_approval' | 'invite_failed' | 'inactive', string> = {
+  active: 'ok',
+  invited: 'wa',
+  pending_approval: '',
+  invite_failed: 'er',
+  inactive: 'arc',
+}

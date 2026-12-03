@@ -12,7 +12,7 @@ import { useRouter } from '@/i18n/navigation'
 import { canAccess, PAGE_ACCESS, type GuardedPath } from '@/lib/auth/page-access'
 
 import { initials } from './format'
-import { Bell, Book, Box, Building, Check, ChevronDown, ChevronRight, Handshake, Home, Search, Settings, Shield, Sidebar, SignOut, File } from './icons'
+import { ArrowLeft, Bell, Book, Box, Building, Check, ChevronDown, ChevronRight, Handshake, History, Home, Search, Settings, Shield, Sidebar, SignOut, File, Users } from './icons'
 
 /** A sidebar entry: `href` opens the v2 page when it exists, else the current app's; `access` is the page it guards like. */
 const MAIN_NAV = [
@@ -21,6 +21,14 @@ const MAIN_NAV = [
   { key: 'productFamilies', href: '/v2/product-families', access: '/app/product-families', icon: Box },
   { key: 'partners', href: '/app/partners', access: '/app/partners', icon: Handshake },
 ] as const satisfies readonly { key: string; href: string; access: GuardedPath; icon: unknown }[]
+
+/** The admin portal's sidebar (super-admin); pages not built in the design yet open the current admin pages. */
+const ADMIN_NAV = [
+  { key: 'adminDashboard', href: '/v2/admin/dashboard', icon: Home },
+  { key: 'adminUsers', href: '/admin/users', icon: Users },
+  { key: 'adminCompanies', href: '/admin/companies', icon: Building },
+  { key: 'adminAudit', href: '/admin/audit-log', icon: History },
+] as const
 
 const LOCALE_NAMES: Record<Locale, string> = { it: 'Italiano', en: 'English', de: 'Deutsch' }
 
@@ -130,6 +138,7 @@ export const V2Shell = ({ fontClassName, children }: { fontClassName: string; ch
   ).find(([access]) => allowed(access))?.[1]
   // localePrefix is 'never', so the path has no locale segment.
   const isOn = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
+  const admin = isOn('/v2/admin')
 
   const item = (key: string, href: string, Icon: typeof Home, on = isOn(href)) => (
     <Link key={key} href={href} className={`nv${on ? ' on' : ''}`} title={collapsed ? t(`nav.${key}`) : undefined}>
@@ -146,15 +155,23 @@ export const V2Shell = ({ fontClassName, children }: { fontClassName: string; ch
             <div className="brand">
               <i />
               {collapsed ? null : 'previo'}
+              {admin && !collapsed ? (
+                <span className="bd dk" style={{ height: 20, fontSize: 11 }}>
+                  {t('admin')}
+                </span>
+              ) : null}
             </div>
             <nav className="col" style={{ gap: 2 }}>
-              {MAIN_NAV.filter((entry) => allowed(entry.access)).map((entry) => item(entry.key, entry.href, entry.icon))}
+              {admin
+                ? ADMIN_NAV.map((entry) => item(entry.key, entry.href, entry.icon))
+                : MAIN_NAV.filter((entry) => allowed(entry.access)).map((entry) => item(entry.key, entry.href, entry.icon))}
             </nav>
             {collapsed ? null : <div className="grp">{t('workspace')}</div>}
             <nav className="col" style={{ gap: 2 }}>
-              {settingsHref ? item('settings', settingsHref, Settings, isOn('/v2/settings')) : null}
+              {admin ? item('backToApp', '/v2/dashboard', ArrowLeft, false) : null}
+              {!admin && settingsHref ? item('settings', settingsHref, Settings, isOn('/v2/settings')) : null}
               {item('handbook', '/help', Book)}
-              {allowed('/admin/dashboard') ? item('adminPortal', '/admin/dashboard', Shield) : null}
+              {!admin && allowed('/admin/dashboard') ? item('adminPortal', '/v2/admin/dashboard', Shield) : null}
             </nav>
             {menuOpen ? <AccountMenu onClose={() => setMenuOpen(false)} /> : null}
             <div className="sfoot">

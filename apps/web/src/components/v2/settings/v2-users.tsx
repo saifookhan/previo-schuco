@@ -8,7 +8,7 @@ import { useUserEdit } from '@/hooks/use-user-edit'
 import { useUserInvite } from '@/hooks/use-user-invite'
 import type { BusinessUnit, CompanyProfileResponse, UserDto } from '@schuco/contracts'
 
-import { initials } from '../format'
+import { displayName, initials, USER_STATUS_TONE } from '../format'
 import { ChevronDown, Info, Pencil, Search } from '../icons'
 import { V2Portal } from '../portal'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
@@ -18,7 +18,6 @@ import { SettingsHeader } from './settings-header'
 
 type Status = UserDto['status']
 const STATUSES: Status[] = ['active', 'invited', 'pending_approval', 'invite_failed', 'inactive']
-const STATUS_TONE: Record<Status, string> = { active: 'ok', invited: 'wa', pending_approval: '', invite_failed: 'er', inactive: 'arc' }
 
 /** Toggle chips for a multiple choice (roles, business units), as the design's invite dialog shows them. */
 const Chips = ({ items, picked, locked, onToggle }: { items: { id: string; name: string }[]; picked: string[]; locked?: (id: string) => boolean; onToggle: (id: string) => void }) => (
@@ -130,7 +129,7 @@ const UserRow = ({ user }: { user: UserDto }) => {
   const tu = useTranslations('settingsUsers')
   const edit = useUserEdit(user)
   const { form, saving, error, rolesState, roleOptions, isLocked, isSelf, canToggleStatus, holdsOwnAdminRole } = edit
-  const label = user.name?.trim() || user.email
+  const label = displayName(user)
   const extraRoles = user.roles.length - 1
 
   return (
@@ -147,7 +146,7 @@ const UserRow = ({ user }: { user: UserDto }) => {
         {extraRoles > 0 ? <span className="m"> +{extraRoles}</span> : null}
       </span>
       <span style={{ width: 210 }} className="row">
-        <span className={`bd ${STATUS_TONE[user.status]}`}>
+        <span className={`bd ${USER_STATUS_TONE[user.status]}`}>
           <i />
           {tu(`statusValue.${user.status}`)}
         </span>

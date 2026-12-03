@@ -14,7 +14,8 @@ const sessionCookieName = 'previo_session'
  */
 const adminApiForbidden = async (request: NextRequest): Promise<NextResponse | null> => {
   const { pathname } = request.nextUrl
-  const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
+  // The current admin portal and the one in the client's design.
+  const isAdmin = ['/admin', '/v2/admin'].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
   if (!isAdmin || isDocumentNavigation(request)) return null
 
   const token = request.cookies.get(sessionCookieName)?.value
