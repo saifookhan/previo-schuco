@@ -107,7 +107,7 @@ const AccountMenu = ({ onClose }: { onClose: () => void }) => {
         {t('handbook')}
       </Link>
       {canAccess(user, PAGE_ACCESS['/app/settings/company']) ? (
-        <Link href="/app/settings/company" className="mi" role="menuitem" onClick={onClose}>
+        <Link href="/v2/settings/company" className="mi" role="menuitem" onClick={onClose}>
           <Building size={16} />
           {t('companySettings')}
         </Link>

@@ -414,7 +414,7 @@ export const V2FamiliesList = ({
         <FiltersBar key={tab} filters={filters} tab={tab} categories={categories} brands={brands} owners={owners} />
 
         <LoadingRegion>
-          <div className="lst">
+          <div className="lst wide">
             <div className="lr hd">
               <span style={{ width: 40 }} />
               <span className="sp">{t('colName')}</span>

@@ -248,7 +248,7 @@ export const V2ShareButton = ({ familyId, familyName, isPublished }: { familyId:
               {targets.length === 0 ? (
                 <span className="s m">
                   {ts('noPartners')}{' '}
-                  <Link href="/app/partners" style={{ color: 'var(--ac)' }}>
+                  <Link href="/v2/partners" style={{ color: 'var(--ac)' }}>
                     {ts('managePartners')}
                   </Link>
                 </span>

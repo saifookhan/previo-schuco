@@ -230,7 +230,7 @@ const Page = ({ companies, loadFailed }: { companies: Company[]; loadFailed: boo
             />
           </div>
           <LoadingRegion>
-            <div className="lst">
+            <div className="lst wide">
               <div className="lr hd">
                 <span style={{ width: 40 }} />
                 <span className="sp">{tv('company')}</span>

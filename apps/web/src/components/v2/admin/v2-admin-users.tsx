@@ -138,7 +138,7 @@ const PendingList = ({ pending }: { pending: AdminUserDto[] }) => {
         </div>
       ) : null}
       {pending.length === 0 ? <span className="s m">{t('noUsersFound')}</span> : null}
-      <div className="lst">
+      <div className="lst wide">
         {pending.map((user) => (
           <div key={user.id} className="lr" aria-busy={busyId === user.id} style={{ opacity: busyId === user.id ? 0.6 : 1 }}>
             <span className="av g" style={{ width: 40, height: 40 }} aria-hidden>
@@ -195,7 +195,7 @@ const Directory = ({ users }: { users: AdminUserDto[] }) => {
         ) : null}
       </div>
       {filtering ? <span className="s m">{t('usersCountFiltered', { count: filtered.length, total: users.length })}</span> : null}
-      <div className="lst">
+      <div className="lst wide">
         <div className="lr hd">
           <span style={{ width: 40 }} />
           <span className="sp">{t('name')}</span>

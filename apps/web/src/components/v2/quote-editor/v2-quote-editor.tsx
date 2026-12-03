@@ -223,7 +223,7 @@ export const V2QuoteEditor = ({ initialDetail, families, profile, initialTemplat
               {model.unreplaceable.map((status) => (
                 <span key={status.productFamilyId}>
                   {t('expiredNoReplacement', { name: status.name, version: status.version })}{' '}
-                  <Link href={`/app/product-families/${status.productFamilyId}`} style={{ textDecoration: 'underline' }}>
+                  <Link href={`/v2/product-families/${status.productFamilyId}`} style={{ textDecoration: 'underline' }}>
                     {t('uploadNewVersion')}
                   </Link>
                 </span>

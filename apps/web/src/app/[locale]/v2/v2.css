@@ -215,6 +215,9 @@
 .v2 .kv{display:grid;grid-template-columns:140px 1fr;row-gap:12px;column-gap:16px;font-size:14px}
 .v2 .kv dt{color:var(--fg2)}
 .v2 .kv dd{margin:0}
+.v2 .g4{display:grid;grid-template-columns:repeat(4,1fr)}
+.v2 .g4 .stat+.stat{box-shadow:-1px 0 0 var(--l1)}
+.v2 .g2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
 .v2 .stat{display:flex;flex-direction:column;gap:6px;padding:20px 22px}
 .v2 .stat .v{font-size:30px;font-weight:300;letter-spacing:-.02em}
 .v2 .dot{width:8px;height:8px;border-radius:3px;display:inline-block;flex:none}
@@ -275,6 +278,19 @@
 .v2 .tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .v2 .tabs .tab{white-space:nowrap}
 .v2 .tab.on:after{bottom:0}
+.v2 .g4{grid-template-columns:1fr 1fr}
+.v2 .g4 .stat+.stat{box-shadow:none}
+.v2 .g4 .stat:nth-child(even){box-shadow:-1px 0 0 var(--l1)}
+.v2 .g4 .stat:nth-child(n+3){box-shadow:0 -1px 0 var(--l1)}
+.v2 .g4 .stat:nth-child(4){box-shadow:-1px 0 0 var(--l1),0 -1px 0 var(--l1)}
+.v2 .g2{grid-template-columns:minmax(0,1fr)}
+/* Padding and negative margin leave room inside the scroller for a row's open menu. */
+.v2 .lst.wide{overflow-x:auto;padding-bottom:260px;margin-bottom:-260px}
+.v2 .lst.wide>.lr:not(.s){min-width:720px}
+.v2 .lst.wide>.lr>.sp{min-width:180px}
+.v2 .tabs:has(>.btn){flex-wrap:wrap;overflow:visible;height:auto;flex:none;row-gap:8px}
+.v2 .tabs:has(>.btn)>.sp{display:none}
+.v2 .tabs:has(>.btn)>.btn{order:-1;flex:1 0 100%;margin-top:4px}
 }
 @media (prefers-reduced-motion:reduce){.v2 .side,.v2 .rail{transition:none}}
 @media print{

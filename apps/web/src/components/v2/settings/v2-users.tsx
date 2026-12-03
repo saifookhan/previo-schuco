@@ -301,7 +301,7 @@ export const V2Users = ({ users, loadFailed }: { users: UserDto[]; loadFailed: b
           </div>
         ) : null}
         <LoadingRegion>
-          <div className="lst">
+          <div className="lst wide">
             <div className="lr hd">
               <span style={{ width: 40 }} />
               <span className="sp">{tu('name')}</span>

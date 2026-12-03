@@ -208,13 +208,13 @@ const DashboardView = ({ data, filters, nowIso }: { data: DashboardResponse | nu
         <LoadingRegion>
           {/* The page's own gap, inside the region's wrapper. */}
           <div className="col" style={{ gap: 22 }}>
-          <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)' }}>
+          <div className="card g4">
             <div className="stat">
               <span className="s m">{t('openQuotes')}</span>
               <span className="v num">{data.kpis.openQuotes.count}</span>
               <span className="xs m">{t('openQuotesHint', { total: whole(data.kpis.openQuotes.total) })}</span>
             </div>
-            <div className="stat" style={{ boxShadow: '-1px 0 0 var(--l1)' }}>
+            <div className="stat">
               <span className="s m">{t('won')}</span>
               <span className="v num">{whole(data.kpis.acceptedInPeriod.total)}</span>
               <span className="xs m">
@@ -224,19 +224,19 @@ const DashboardView = ({ data, filters, nowIso }: { data: DashboardResponse | nu
                   : ` · ${t('winRate', { rate: format.number(data.winRate.acceptedOverDecided, { style: 'percent', maximumFractionDigits: 0 }) })}`}
               </span>
             </div>
-            <div className="stat" style={{ boxShadow: '-1px 0 0 var(--l1)' }}>
+            <div className="stat">
               <span className="s m">{t('averageQuote')}</span>
               <span className="v num">{data.kpis.averageQuoteValue ? whole(data.kpis.averageQuoteValue) : '—'}</span>
               <span className="xs m">{data.kpis.averageQuoteValue ? t('averageHint', { count: data.kpis.averageQuoteSample }) : t('averageEmpty')}</span>
             </div>
-            <div className="stat" style={{ boxShadow: '-1px 0 0 var(--l1)' }}>
+            <div className="stat">
               <span className="s m">{t('needsAttention')}</span>
               <span className="v num">{data.attention.staleDrafts.count}</span>
               <span className="xs m">{t('needsAttentionHint', { days: data.attention.staleAfterDays })}</span>
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1.55fr 1fr', gap: 16 }}>
+          <div className="g2">
             <div className="card" style={{ padding: '20px 22px' }}>
               <div className="row" style={{ marginBottom: 18 }}>
                 <h2 className="h3 sp">{t('overTime')}</h2>
@@ -275,7 +275,7 @@ const DashboardView = ({ data, filters, nowIso }: { data: DashboardResponse | nu
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1.55fr 1fr', gap: 16 }}>
+          <div className="g2">
             <div className="col">
               <div className="row" style={{ marginBottom: 6 }}>
                 <h2 className="h2 sp">
