@@ -155,7 +155,7 @@
     "status": "Status",
     "noUsersFound": "Keine Benutzer gefunden.",
     "search": "Suche",
-    "searchPlaceholder": "Name oder E-Mail",
+    "searchPlaceholder": "Name, E-Mail oder Unternehmen",
     "allCompanies": "Alle Firmen",
     "allRoles": "Alle Benutzertypen",
     "allStatuses": "Alle Status",
@@ -2175,6 +2175,10 @@
       "dashboard": {
         "pendingApprovals": "Ausstehende Freigaben",
         "viewAll": "Alle anzeigen"
+      },
+      "users": {
+        "all": "Alle Benutzer",
+        "pending": "Freigabe ausstehend"
       }
     }
   }

@@ -25,8 +25,11 @@ export const initials = (name: string) =>
 /** How a user is named in lists: their name, or their email when they have none. */
 export const displayName = (user: { name: string | null; email: string }) => user.name?.trim() || user.email
 
+/** Every user status, in the order filters list them. */
+export const USER_STATUSES = ['active', 'invited', 'pending_approval', 'invite_failed', 'inactive'] as const
+
 /** The badge tone of each user status. */
-export const USER_STATUS_TONE: Record<'active' | 'invited' | 'pending_approval' | 'invite_failed' | 'inactive', string> = {
+export const USER_STATUS_TONE: Record<(typeof USER_STATUSES)[number], string> = {
   active: 'ok',
   invited: 'wa',
   pending_approval: '',

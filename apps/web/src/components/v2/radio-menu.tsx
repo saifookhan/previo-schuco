@@ -1,6 +1,15 @@
 'use client'
 
+import { ChevronDown } from './icons'
 import { MenuButton } from './menu-button'
+
+/** A filter chip's label: the picked value (or the filter's name) and the chevron. */
+export const filterLabel = (text: string) => (
+  <>
+    {text}
+    <ChevronDown size={14} />
+  </>
+)
 
 /** A menu button whose items pick one value (sort orders, filters), the picked one marked as in the design. */
 export const RadioMenu = <V extends string | null>({

@@ -25,7 +25,7 @@ const MAIN_NAV = [
 /** The admin portal's sidebar (super-admin); pages not built in the design yet open the current admin pages. */
 const ADMIN_NAV = [
   { key: 'adminDashboard', href: '/v2/admin/dashboard', icon: Home },
-  { key: 'adminUsers', href: '/admin/users', icon: Users },
+  { key: 'adminUsers', href: '/v2/admin/users', icon: Users },
   { key: 'adminCompanies', href: '/admin/companies', icon: Building },
   { key: 'adminAudit', href: '/admin/audit-log', icon: History },
 ] as const

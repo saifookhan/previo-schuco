@@ -8,7 +8,7 @@ import type { AuditLogEntry, UsersListResponse } from '@schuco/contracts'
 
 import { initials } from '../format'
 import { ChevronDown } from '../icons'
-import { RadioMenu } from '../radio-menu'
+import { filterLabel, RadioMenu } from '../radio-menu'
 import { SettingsHeader } from './settings-header'
 
 /** The design's chips and the record types each one shows (every `resourceType` the API writes is in one of them). */
@@ -38,13 +38,6 @@ export const AuditRowsSkeleton = () => (
   </div>
 )
 type Period = keyof typeof PERIODS
-
-const filterLabel = (text: string) => (
-  <>
-    {text}
-    <ChevronDown size={14} />
-  </>
-)
 
 /** A metadata value on one line: text as is, anything else as compact JSON. */
 const valueText = (value: unknown): string => (typeof value === 'string' ? value : (JSON.stringify(value) ?? '—'))

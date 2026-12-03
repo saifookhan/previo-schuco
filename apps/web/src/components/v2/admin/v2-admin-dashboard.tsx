@@ -30,7 +30,7 @@ const PendingApprovals = ({ pending }: { pending: AdminUserDto[] }) => {
             {pending.length}
           </span>
         </h2>
-        <Link href="/admin/users" className="s m">
+        <Link href="/v2/admin/users?tab=pending" className="s m">
           {t('viewAll')}
         </Link>
       </div>

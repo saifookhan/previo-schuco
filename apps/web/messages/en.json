@@ -155,7 +155,7 @@
     "status": "Status",
     "noUsersFound": "No users found.",
     "search": "Search",
-    "searchPlaceholder": "Name or email",
+    "searchPlaceholder": "Name, email or company",
     "allCompanies": "All companies",
     "allRoles": "All user types",
     "allStatuses": "All statuses",
@@ -2175,6 +2175,10 @@
       "dashboard": {
         "pendingApprovals": "Pending approvals",
         "viewAll": "View all"
+      },
+      "users": {
+        "all": "All users",
+        "pending": "Pending approval"
       }
     }
   }

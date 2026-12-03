@@ -2,31 +2,15 @@
 
 import { Loader2, Plus, RefreshCw, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useLoadingTransition } from '@/components/ui/loading-region'
-import { useRouter } from '@/i18n/navigation'
-import type { UserDto } from '@schuco/contracts'
+import { generateTemporaryPassword, useAdminUserInvite, type AdminInviteOption } from '@/hooks/use-admin-user-invite'
 
 const SELECT_CLASS =
   'flex h-9 w-full rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand disabled:cursor-not-allowed disabled:opacity-50'
 
-const PASSWORD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
-
-/** A readable temporary password, always longer than the 10-character minimum. */
-const generateTemporaryPassword = (): string => {
-  const bytes = new Uint8Array(14)
-  crypto.getRandomValues(bytes)
-  return Array.from(bytes, (byte) => PASSWORD_ALPHABET[byte % PASSWORD_ALPHABET.length]).join('')
-}
-
-export interface AdminInviteOption {
-  id: string
-  name: string
-}
 
 interface AdminUserInviteButtonProps {
   companies: AdminInviteOption[]
@@ -41,86 +25,21 @@ interface AdminUserInviteButtonProps {
  */
 export const AdminUserInviteButton = ({ companies, roles, optionsFailed }: AdminUserInviteButtonProps) => {
   const t = useTranslations('adminUsers')
-  const router = useRouter()
-  const { startTransition } = useLoadingTransition()
-  const [open, setOpen] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [form, setForm] = useState({ email: '', name: '', companyId: '', roleId: '', password: '' })
-
-  const update = (patch: Partial<typeof form>) => {
-    setForm((current) => ({ ...current, ...patch }))
-    setError(null)
-  }
-
-  const openDialog = () => {
-    setForm({ email: '', name: '', companyId: '', roleId: '', password: '' })
-    setError(null)
-    setOpen(true)
-  }
-
-  const create = async () => {
-    if (!form.email.trim()) {
-      setError(t('emailRequired'))
-      return
-    }
-    if (!form.companyId) {
-      setError(t('companyRequired'))
-      return
-    }
-    if (!form.roleId) {
-      setError(t('roleRequired'))
-      return
-    }
-    if (form.password && form.password.length < 10) {
-      setError(t('passwordTooShort'))
-      return
-    }
-    setSaving(true)
-    setError(null)
-    try {
-      const response = await fetch('/api/admin/invites', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: form.email.trim(),
-          name: form.name.trim() || undefined,
-          companyId: form.companyId,
-          roleIds: [form.roleId],
-          ...(form.password ? { password: form.password } : {}),
-        }),
-      })
-      const data = (await response.json().catch(() => ({}))) as { user?: UserDto; error?: string }
-      if (!response.ok || !data.user) {
-        setError(data.error ? `${t('addUserFailed')}: ${data.error}` : t('addUserFailed'))
-        return
-      }
-      startTransition(() => router.refresh())
-      if (data.user.status === 'invite_failed') {
-        setError(t('inviteEmailFailed'))
-        return
-      }
-      setOpen(false)
-    } catch {
-      setError(t('addUserFailedUnreachable'))
-    } finally {
-      setSaving(false)
-    }
-  }
+  const { form, saving, error, open, close, update, create } = useAdminUserInvite()
 
   const canSubmit = !saving && !optionsFailed && companies.length > 0 && roles.length > 0
 
   return (
     <>
-      <Button type="button" className="gap-2" onClick={openDialog}>
+      <Button type="button" className="gap-2" onClick={open}>
         <Plus className="h-4 w-4" />
         {t('addUser')}
       </Button>
 
-      {open ? (
+      {form ? (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-6"
-          onClick={() => !saving && setOpen(false)}
+          onClick={() => !saving && close()}
         >
           <div
             className="max-h-full w-full max-w-md overflow-auto rounded-xl bg-white p-5 shadow-xl"
@@ -133,7 +52,7 @@ export const AdminUserInviteButton = ({ companies, roles, optionsFailed }: Admin
               </div>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={close}
                 className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
                 aria-label={t('close')}
               >
@@ -228,7 +147,7 @@ export const AdminUserInviteButton = ({ companies, roles, optionsFailed }: Admin
 
             {error ? <p className="mt-3 text-xs text-red-600">{error}</p> : null}
             <div className="mt-5 flex justify-end gap-2">
-              <Button type="button" variant="outline" disabled={saving} onClick={() => setOpen(false)}>
+              <Button type="button" variant="outline" disabled={saving} onClick={close}>
                 {t('cancel')}
               </Button>
               <Button type="button" disabled={!canSubmit} className="gap-2" onClick={() => void create()}>

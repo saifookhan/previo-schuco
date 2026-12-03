@@ -8,16 +8,14 @@ import { useUserEdit } from '@/hooks/use-user-edit'
 import { useUserInvite } from '@/hooks/use-user-invite'
 import type { BusinessUnit, CompanyProfileResponse, UserDto } from '@schuco/contracts'
 
-import { displayName, initials, USER_STATUS_TONE } from '../format'
-import { ChevronDown, Info, Pencil, Search } from '../icons'
+import { displayName, initials, USER_STATUS_TONE, USER_STATUSES } from '../format'
+import { Info, Pencil, Search } from '../icons'
 import { V2Portal } from '../portal'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
-import { RadioMenu } from '../radio-menu'
+import { filterLabel, RadioMenu } from '../radio-menu'
 import { ToggleRow } from '../toggle-row'
 import { SettingsHeader } from './settings-header'
 
-type Status = UserDto['status']
-const STATUSES: Status[] = ['active', 'invited', 'pending_approval', 'invite_failed', 'inactive']
 
 /** Toggle chips for a multiple choice (roles, business units), as the design's invite dialog shows them. */
 const Chips = ({ items, picked, locked, onToggle }: { items: { id: string; name: string }[]; picked: string[]; locked?: (id: string) => boolean; onToggle: (id: string) => void }) => (
@@ -222,13 +220,6 @@ const UserRow = ({ user }: { user: UserDto }) => {
   )
 }
 
-const filterLabel = (text: string) => (
-  <>
-    {text}
-    <ChevronDown size={14} />
-  </>
-)
-
 /** The company's business units for the invite dialog, loaded when it opens (the page doesn't need them). */
 const useBusinessUnits = (open: boolean) => {
   const [list, setList] = useState<BusinessUnit[]>([])
@@ -303,7 +294,7 @@ export const V2Users = ({ users, loadFailed }: { users: UserDto[]; loadFailed: b
           <RadioMenu<string | null>
             className={`fb${status ? ' on' : ''}`}
             label={filterLabel(status ? tu(`statusValue.${status}`) : t('statusFilter'))}
-            options={[{ value: null, name: t('allStatuses') }, ...STATUSES.map((value) => ({ value, name: tu(`statusValue.${value}`) }))]}
+            options={[{ value: null, name: t('allStatuses') }, ...USER_STATUSES.map((value) => ({ value, name: tu(`statusValue.${value}`) }))]}
             value={status}
             onChange={setStatus}
           />
