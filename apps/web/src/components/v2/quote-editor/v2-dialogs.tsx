@@ -13,7 +13,7 @@ import {
   type SalesContact,
 } from '@schuco/contracts'
 import { useTranslations } from 'next-intl'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 
 import { useAuth } from '@/hooks/use-auth'
 import type { ProductFamilySummary } from '@/types/product-family'
@@ -25,7 +25,13 @@ import { ValidityBadge } from '../validity-badge'
 
 const searchInputStyle = { flex: 1, border: 0, outline: 0, background: 'none', font: 'inherit', color: 'var(--fg)', minWidth: 0 } as const
 
-/** The design's dialog frame: a scrim that closes on an outside click, a title row, body and footer. */
+const FOCUSABLE = 'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+
+/**
+ * The design's dialog frame: a scrim that closes on an outside click, a title row, body and footer. As a modal it
+ * takes the focus (its first field, else its first control), keeps Tab inside, closes on Escape and gives the focus
+ * back to what had it when it closes.
+ */
 export const V2Dialog = ({
   title,
   subtitle,
@@ -42,9 +48,48 @@ export const V2Dialog = ({
   children: React.ReactNode
 }) => {
   const t = useTranslations('v2.editor')
+  const ref = useRef<HTMLDivElement>(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+
+  useEffect(() => {
+    const dialog = ref.current
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const body = dialog?.querySelector<HTMLElement>('.db')
+    const first = body?.querySelector<HTMLElement>('input:not([disabled]), select:not([disabled]), textarea:not([disabled])') ?? dialog?.querySelector<HTMLElement>(FOCUSABLE)
+    ;(first ?? dialog)?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      // Only the top dialog when one opens over another.
+      const dialogs = document.querySelectorAll('.dlg')
+      if (!dialog || dialogs[dialogs.length - 1] !== dialog) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeRef.current()
+      } else if (event.key === 'Tab') {
+        const items = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((item) => item.offsetParent !== null)
+        if (items.length === 0) return
+        const [head, tail] = [items[0]!, items[items.length - 1]!]
+        const outside = !dialog.contains(document.activeElement)
+        if (event.shiftKey && (outside || document.activeElement === head)) {
+          event.preventDefault()
+          tail.focus()
+        } else if (!event.shiftKey && (outside || document.activeElement === tail)) {
+          event.preventDefault()
+          head.focus()
+        }
+      }
+    }
+    // On the document, after React's handlers: a field that handles Escape itself (and stops it) keeps it.
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      before?.focus()
+    }
+  }, [])
+
   return (
-    <div className="scrim" onMouseDown={(event) => event.target === event.currentTarget && onClose()} onKeyDown={(event) => event.key === 'Escape' && onClose()}>
-      <div className="dlg" role="dialog" aria-modal="true" aria-label={title} style={{ width, maxHeight: '88vh' }}>
+    <div className="scrim" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <div ref={ref} className="dlg" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} style={{ width, maxHeight: '88vh', outline: 'none' }}>
         <div className="dh">
           <div className="col sp">
             <h2 className="h2">{title}</h2>

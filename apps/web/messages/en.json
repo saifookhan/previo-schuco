@@ -2060,6 +2060,31 @@
         "info": "The copy is a new family you own. It starts at its own v1, in draft, and isn’t shared with anyone until you publish and share it. It stays linked to this family, so you can compare the two under Versions.",
         "readyHint": "Offer the copy for new quote positions once it is published."
       }
+    },
+    "settings": {
+      "title": "Settings",
+      "tabs": {
+        "users": "Users",
+        "roles": "Roles",
+        "company": "Company",
+        "audit": "Audit log"
+      },
+      "users": {
+        "invite": "Invite user",
+        "sendForApproval": "Send for approval",
+        "sending": "Sending…",
+        "fullName": "Full name",
+        "businessUnits": "Business units",
+        "inviteInfo": "Schüco approves the user first. The invite email goes out after that.",
+        "approvalInfo": "New users wait for Schüco to approve them before the invite email goes out.",
+        "search": "Search users",
+        "roleFilter": "Role",
+        "statusFilter": "Status",
+        "allRoles": "All roles",
+        "allStatuses": "All statuses",
+        "noMatches": "No user matches these filters.",
+        "businessUnitsFailed": "Could not load the business units."
+      }
     }
   }
 }

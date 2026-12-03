@@ -23,6 +23,7 @@ import {
 import { V2ImportButton } from './family-import-dialog'
 import { Box, ChevronDown, Link as LinkIcon, More, Plus, Search, Sliders, Sort, Star, X } from './icons'
 import { MenuButton } from './menu-button'
+import { RadioMenu } from './radio-menu'
 import { V2Dialog } from './quote-editor/v2-dialogs'
 import { dayText, ValidityBadge } from './validity-badge'
 import { useV2Crumbs } from './v2-shell'
@@ -246,29 +247,16 @@ const FiltersBar = ({
           <Sliders size={16} />
           {tf('moreFilters')}
         </button>
-        <MenuButton label={<Sort size={18} />} className="fb sq" align="right">
-          {(close) => (
-            <div style={{ width: 240 }} aria-label={tf('sort')}>
-              <div className="mlab">{tf('sort')}</div>
-              {PRODUCT_FAMILY_SORTS.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={filters.sort === value}
-                  className={`mi${filters.sort === value ? ' on' : ''}`}
-                  style={{ width: '100%', border: 0 }}
-                  onClick={() => {
-                    close()
-                    set('sort', value)
-                  }}
-                >
-                  {tf(`sortOptions.${value}`)}
-                </button>
-              ))}
-            </div>
-          )}
-        </MenuButton>
+        <RadioMenu
+          label={<Sort size={18} />}
+          className="fb sq"
+          align="right"
+          ariaLabel={tf('sort')}
+          title={tf('sort')}
+          options={PRODUCT_FAMILY_SORTS.map((value) => ({ value, name: tf(`sortOptions.${value}`) }))}
+          value={filters.sort}
+          onChange={(value) => set('sort', value)}
+        />
       </div>
 
       {moreOpen ? (

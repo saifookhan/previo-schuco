@@ -2060,6 +2060,31 @@
         "info": "Die Kopie ist eine neue Familie in deinem Besitz. Sie beginnt mit ihrer eigenen v1 als Entwurf und wird mit niemandem geteilt, bis du sie veröffentlichst und teilst. Sie bleibt mit dieser Familie verknüpft, sodass du beide unter Versionen vergleichen kannst.",
         "readyHint": "Die Kopie nach dem Veröffentlichen für neue Angebotspositionen anbieten."
       }
+    },
+    "settings": {
+      "title": "Einstellungen",
+      "tabs": {
+        "users": "Benutzer",
+        "roles": "Rollen",
+        "company": "Firma",
+        "audit": "Protokoll"
+      },
+      "users": {
+        "invite": "Benutzer einladen",
+        "sendForApproval": "Zur Freigabe senden",
+        "sending": "Wird gesendet…",
+        "fullName": "Vollständiger Name",
+        "businessUnits": "Geschäftsbereiche",
+        "inviteInfo": "Schüco gibt den Benutzer zuerst frei. Danach wird die Einladung verschickt.",
+        "approvalInfo": "Neue Benutzer warten auf die Freigabe durch Schüco, bevor die Einladung verschickt wird.",
+        "search": "Benutzer suchen",
+        "roleFilter": "Rolle",
+        "statusFilter": "Status",
+        "allRoles": "Alle Rollen",
+        "allStatuses": "Alle Status",
+        "noMatches": "Kein Benutzer entspricht diesen Filtern.",
+        "businessUnitsFailed": "Die Geschäftsbereiche konnten nicht geladen werden."
+      }
     }
   }
 }

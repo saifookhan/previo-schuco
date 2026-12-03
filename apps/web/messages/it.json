@@ -2060,6 +2060,31 @@
         "info": "La copia è una nuova famiglia di tua proprietà. Parte dalla sua v1, in bozza, e non è condivisa con nessuno finché non la pubblichi e condividi. Resta collegata a questa famiglia, così puoi confrontarle in Versioni.",
         "readyHint": "Offri la copia per nuove posizioni di preventivo una volta pubblicata."
       }
+    },
+    "settings": {
+      "title": "Impostazioni",
+      "tabs": {
+        "users": "Utenti",
+        "roles": "Ruoli",
+        "company": "Azienda",
+        "audit": "Registro attività"
+      },
+      "users": {
+        "invite": "Invita utente",
+        "sendForApproval": "Invia per approvazione",
+        "sending": "Invio…",
+        "fullName": "Nome completo",
+        "businessUnits": "Unità operative",
+        "inviteInfo": "Schüco approva prima l'utente. L'email di invito parte dopo.",
+        "approvalInfo": "I nuovi utenti attendono l'approvazione di Schüco prima che parta l'email di invito.",
+        "search": "Cerca utenti",
+        "roleFilter": "Ruolo",
+        "statusFilter": "Stato",
+        "allRoles": "Tutti i ruoli",
+        "allStatuses": "Tutti gli stati",
+        "noMatches": "Nessun utente corrisponde a questi filtri.",
+        "businessUnitsFailed": "Impossibile caricare le unità operative."
+      }
     }
   }
 }

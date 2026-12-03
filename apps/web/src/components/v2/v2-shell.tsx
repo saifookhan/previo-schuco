@@ -120,7 +120,8 @@ export const V2Shell = ({ fontClassName, children }: { fontClassName: string; ch
   const [crumbs, setCrumbs] = useState<Crumb[]>([])
 
   const allowed = (path: GuardedPath) => (user ? canAccess(user, PAGE_ACCESS[path]) : false)
-  const settingsHref = (['/app/settings/company', '/app/settings/users', '/app/settings/audit-log'] as const).find(allowed)
+  // Users is built in the design; the others still open the current settings pages.
+  const settingsHref = allowed('/app/settings/users') ? '/v2/settings/users' : (['/app/settings/company', '/app/settings/audit-log'] as const).find(allowed)
   // localePrefix is 'never', so the path has no locale segment.
   const isOn = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 

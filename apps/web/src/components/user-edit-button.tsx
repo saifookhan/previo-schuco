@@ -3,18 +3,12 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { Loader2, Pencil, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useLoadingTransition } from '@/components/ui/loading-region'
-import { useAuth } from '@/hooks/use-auth'
-import { useRouter } from '@/i18n/navigation'
-import { showToast } from '@/lib/toast'
-import type { GrantableRolesResponse, UserDto } from '@schuco/contracts'
-
-type Form = { name: string; roleIds: string[]; active: boolean }
+import { useUserEdit } from '@/hooks/use-user-edit'
+import type { UserDto } from '@schuco/contracts'
 
 /**
  * Pencil button + dialog to edit a user of the caller's company: name, roles, active/inactive.
@@ -24,83 +18,12 @@ type Form = { name: string; roleIds: string[]; active: boolean }
  */
 export const UserEditButton = ({ user: target }: { user: UserDto }) => {
   const t = useTranslations('settingsUsers')
-  const router = useRouter()
-  // Refreshes run in the table's loading region, so the list shows it is reloading (ADR 0014).
-  const { startTransition } = useLoadingTransition()
-  const { user, hasRole } = useAuth()
-  const [form, setForm] = useState<Form | null>(null)
-  const [availableRoles, setAvailableRoles] = useState<GrantableRolesResponse['roles']>([])
-  const [rolesState, setRolesState] = useState<'loading' | 'ready' | 'failed'>('loading')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  /** Ignores a slow role-list response from an earlier opening of the dialog. */
-  const rolesRequest = useRef(0)
+  const edit = useUserEdit(target)
+  const { form, saving, error, rolesState, roleOptions, isLocked, isSelf, canToggleStatus, holdsOwnAdminRole } = edit
 
-  // Only a super-admin may change a super-admin; the API refuses it for everyone else anyway.
-  if (!user || (target.roles.some((role) => role.id === 'super-admin') && !hasRole('super-admin'))) {
+  if (!edit.canEdit) {
     return null
   }
-
-  const isSelf = target.id === user.id
-  const canToggleStatus = target.status === 'active' || target.status === 'inactive'
-
-  const openDialog = () => {
-    setForm({ name: target.name ?? '', roleIds: target.roles.map((role) => role.id), active: target.status !== 'inactive' })
-    setError(null)
-    setRolesState('loading')
-    const request = ++rolesRequest.current
-    void fetch('/api/roles', { cache: 'no-store' })
-      .then((response) => (response.ok ? (response.json() as Promise<GrantableRolesResponse>) : null))
-      .then((data) => {
-        if (request !== rolesRequest.current) return
-        setAvailableRoles(data?.roles ?? [])
-        setRolesState(data ? 'ready' : 'failed')
-      })
-      .catch(() => {
-        if (request === rolesRequest.current) setRolesState('failed')
-      })
-  }
-
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!form) return
-    if (form.roleIds.length === 0) {
-      setError(t('rolesRequired'))
-      return
-    }
-    setSaving(true)
-    setError(null)
-    try {
-      const response = await fetch(`/api/users/${target.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name,
-          roleIds: form.roleIds,
-          ...(canToggleStatus ? { status: form.active ? 'active' : 'inactive' } : {}),
-        }),
-      })
-      const data = (await response.json().catch(() => ({}))) as { user?: UserDto; error?: string }
-      if (!response.ok || !data.user) {
-        setError(data.error ? `${t('editFailed')}: ${data.error}` : t('editFailed'))
-        return
-      }
-      setForm(null)
-      showToast(t('editSaved', { email: target.email }))
-      startTransition(() => router.refresh())
-    } catch {
-      setError(t('editFailedUnreachable'))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  /** Roles the caller can grant, plus any the user already holds (kept, shown read-only if not grantable). */
-  const roleOptions = [
-    ...availableRoles,
-    ...target.roles.filter((role) => !availableRoles.some((r) => r.id === role.id)).map((role) => ({ ...role, description: '' })),
-  ]
-  const grantable = new Set(availableRoles.map((role) => role.id))
 
   return (
     <>
@@ -110,17 +33,23 @@ export const UserEditButton = ({ user: target }: { user: UserDto }) => {
         size="icon"
         aria-label={t('editUser', { email: target.email })}
         title={t('edit')}
-        onClick={openDialog}
+        onClick={edit.start}
       >
         <Pencil className="h-3.5 w-3.5" />
       </Button>
 
-      <Dialog.Root open={form !== null} onOpenChange={(open) => (!open && !saving ? setForm(null) : undefined)}>
+      <Dialog.Root open={form !== null} onOpenChange={(open) => (!open ? edit.close() : undefined)}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[60] bg-slate-950/60" />
           <Dialog.Content className="fixed left-1/2 top-1/2 z-[60] max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-xl bg-white p-5 shadow-xl focus:outline-none">
             {form ? (
-              <form onSubmit={(e) => void save(e)} className="space-y-4">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void edit.save()
+                }}
+                className="space-y-4"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <Dialog.Title className="text-lg font-semibold text-slate-900">{t('editTitle')}</Dialog.Title>
@@ -139,7 +68,7 @@ export const UserEditButton = ({ user: target }: { user: UserDto }) => {
                     id={`edit-user-name-${target.id}`}
                     value={form.name}
                     maxLength={200}
-                    onChange={(e) => setForm((f) => (f ? { ...f, name: e.target.value } : f))}
+                    onChange={(e) => edit.update({ name: e.target.value })}
                   />
                 </div>
 
@@ -149,10 +78,7 @@ export const UserEditButton = ({ user: target }: { user: UserDto }) => {
                   {rolesState === 'failed' ? <p className="text-xs text-red-600">{t('rolesLoadFailed')}</p> : null}
                   {rolesState === 'ready'
                     ? roleOptions.map((role) => {
-                        // Your own admin role stays, so you can't lock yourself out.
-                        const ownAdminRole =
-                          isSelf && (role.id === 'company-admin' || role.id === 'super-admin') && target.roles.some((r) => r.id === role.id)
-                        const locked = !grantable.has(role.id) || ownAdminRole
+                        const locked = isLocked(role.id)
                         return (
                           <label
                             key={role.id}
@@ -165,23 +91,14 @@ export const UserEditButton = ({ user: target }: { user: UserDto }) => {
                               className="h-4 w-4 rounded border-slate-300 accent-brand"
                               disabled={locked}
                               checked={form.roleIds.includes(role.id)}
-                              onChange={(e) =>
-                                setForm((f) =>
-                                  f
-                                    ? {
-                                        ...f,
-                                        roleIds: e.target.checked ? [...f.roleIds, role.id] : f.roleIds.filter((id) => id !== role.id),
-                                      }
-                                    : f,
-                                )
-                              }
+                              onChange={() => edit.toggleRole(role.id)}
                             />
                             <span className="text-sm text-slate-900">{role.name}</span>
                           </label>
                         )
                       })
                     : null}
-                  {isSelf && target.roles.some((r) => r.id === 'company-admin' || r.id === 'super-admin') ? (
+                  {holdsOwnAdminRole ? (
                     <p className="text-xs text-slate-500">{t('ownAdminRoleHint')}</p>
                   ) : null}
                 </fieldset>
@@ -193,7 +110,7 @@ export const UserEditButton = ({ user: target }: { user: UserDto }) => {
                       className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-brand"
                       disabled={isSelf}
                       checked={form.active}
-                      onChange={(e) => setForm((f) => (f ? { ...f, active: e.target.checked } : f))}
+                      onChange={(e) => edit.update({ active: e.target.checked })}
                     />
                     <span>
                       {t('activeLabel')}

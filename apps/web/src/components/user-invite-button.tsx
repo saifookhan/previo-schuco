@@ -2,14 +2,11 @@
 
 import { Loader2, Plus, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useLoadingTransition } from '@/components/ui/loading-region'
-import { useRouter } from '@/i18n/navigation'
-import type { GrantableRolesResponse, UserDto } from '@schuco/contracts'
+import { useUserInvite } from '@/hooks/use-user-invite'
 
 /**
  * "Add user" button + modal for a company-admin's own company. Lands as
@@ -18,66 +15,7 @@ import type { GrantableRolesResponse, UserDto } from '@schuco/contracts'
  */
 export const UserInviteButton = () => {
   const t = useTranslations('settingsUsers')
-  const router = useRouter()
-  // Refreshes run in the table's loading region, so the list shows it is reloading (ADR 0014).
-  const { startTransition } = useLoadingTransition()
-  const [open, setOpen] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [availableRoles, setAvailableRoles] = useState<GrantableRolesResponse['roles']>([])
-  const [rolesState, setRolesState] = useState<'loading' | 'ready' | 'failed'>('loading')
-  const [error, setError] = useState<string | null>(null)
-  const [form, setForm] = useState<{ email: string; name: string; roleIds: string[] }>({ email: '', name: '', roleIds: ['user'] })
-
-  const openDialog = () => {
-    setForm({ email: '', name: '', roleIds: ['user'] })
-    setError(null)
-    setOpen(true)
-    // The role list comes from the server so custom roles a super-admin adds show up here.
-    setRolesState('loading')
-    void fetch('/api/roles', { cache: 'no-store' })
-      .then((response) => (response.ok ? (response.json() as Promise<GrantableRolesResponse>) : null))
-      .then((data) => {
-        setAvailableRoles(data?.roles ?? [])
-        setRolesState(data ? 'ready' : 'failed')
-        // Keep only default selections that exist for this caller.
-        if (data) {
-          const ids = new Set(data.roles.map((r) => r.id))
-          setForm((f) => ({ ...f, roleIds: f.roleIds.filter((id) => ids.has(id)) }))
-        }
-      })
-      .catch(() => setRolesState('failed'))
-  }
-
-  const create = async () => {
-    if (!form.email.trim()) {
-      setError(t('emailRequired'))
-      return
-    }
-    if (form.roleIds.length === 0) {
-      setError(t('rolesRequired'))
-      return
-    }
-    setSaving(true)
-    setError(null)
-    try {
-      const response = await fetch('/api/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: form.email, name: form.name || undefined, roleIds: form.roleIds }),
-      })
-      const data = (await response.json().catch(() => ({}))) as { user?: UserDto; error?: string }
-      if (!response.ok || !data.user) {
-        setError(data.error ? `${t('addUserFailed')}: ${data.error}` : t('addUserFailed'))
-        return
-      }
-      setOpen(false)
-      startTransition(() => router.refresh())
-    } catch {
-      setError(t('addUserFailedUnreachable'))
-    } finally {
-      setSaving(false)
-    }
-  }
+  const { form, saving, error, roles: availableRoles, rolesState, open: openDialog, close, update, toggle, create } = useUserInvite()
 
   return (
     <>
@@ -86,11 +24,8 @@ export const UserInviteButton = () => {
         {t('addUser')}
       </Button>
 
-      {open ? (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-6"
-          onClick={() => !saving && setOpen(false)}
-        >
+      {form ? (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-6" onClick={close}>
           <div
             className="max-h-full w-full max-w-md overflow-auto rounded-xl bg-white p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
@@ -102,7 +37,7 @@ export const UserInviteButton = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={close}
                 className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
                 aria-label={t('close')}
               >
@@ -120,7 +55,7 @@ export const UserInviteButton = () => {
                   id="invite-email"
                   type="email"
                   value={form.email}
-                  onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                  onChange={(e) => update({ email: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
@@ -128,7 +63,7 @@ export const UserInviteButton = () => {
                 <Input
                   id="invite-name"
                   value={form.name}
-                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                  onChange={(e) => update({ name: e.target.value })}
                 />
               </div>
               <fieldset className="space-y-2">
@@ -142,12 +77,7 @@ export const UserInviteButton = () => {
                       type="checkbox"
                       className="h-4 w-4 rounded border-slate-300 accent-brand"
                       checked={form.roleIds.includes(role.id)}
-                      onChange={(e) =>
-                        setForm((f) => ({
-                          ...f,
-                          roleIds: e.target.checked ? [...f.roleIds, role.id] : f.roleIds.filter((id) => id !== role.id),
-                        }))
-                      }
+                      onChange={() => toggle('roleIds', role.id)}
                     />
                     <span className="text-sm text-slate-900">{role.name}</span>
                   </label>
@@ -157,7 +87,7 @@ export const UserInviteButton = () => {
 
             {error ? <p className="mt-3 text-xs text-red-600">{error}</p> : null}
             <div className="mt-5 flex justify-end gap-2">
-              <Button type="button" variant="outline" disabled={saving} onClick={() => setOpen(false)}>
+              <Button type="button" variant="outline" disabled={saving} onClick={close}>
                 {t('cancel')}
               </Button>
               <Button type="button" disabled={saving || rolesState !== 'ready'} className="gap-2" onClick={() => void create()}>
