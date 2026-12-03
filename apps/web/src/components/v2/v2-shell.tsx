@@ -7,7 +7,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 
 import { Toaster } from '@/components/toaster'
 import { useAuth } from '@/hooks/use-auth'
-import { locales, type Locale } from '@/i18n/config'
+import { LOCALE_NAMES, locales, type Locale } from '@/i18n/config'
 import { useRouter } from '@/i18n/navigation'
 import { canAccess, PAGE_ACCESS, type GuardedPath } from '@/lib/auth/page-access'
 
@@ -29,8 +29,6 @@ const ADMIN_NAV = [
   { key: 'adminCompanies', href: '/v2/admin/companies', icon: Building },
   { key: 'adminAudit', href: '/v2/admin/audit-log', icon: History },
 ] as const
-
-const LOCALE_NAMES: Record<Locale, string> = { it: 'Italiano', en: 'English', de: 'Deutsch' }
 
 type Crumb = { label: string; href?: string }
 
@@ -110,7 +108,7 @@ const AccountMenu = ({ onClose }: { onClose: () => void }) => {
         </Link>
       ) : null}
       <div className="msep" />
-      <button type="button" role="menuitem" className="mi dg" style={{ width: '100%', border: 0, background: 'none', cursor: 'pointer' }} onClick={() => void signOut()}>
+      <button type="button" role="menuitem" className="mi dg" style={{ width: '100%', border: 0, background: 'none', cursor: 'pointer' }} onClick={() => void signOut('/v2/login')}>
         <SignOut size={16} />
         {t('signOut')}
       </button>

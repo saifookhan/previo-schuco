@@ -1,16 +1,19 @@
 import { Toaster } from '@/components/toaster'
+import { AuthProvider } from '@/hooks/use-auth'
 import { requirePageAccess } from '@/lib/auth/require-page-access'
 
 import { kanit } from '../font'
 
 /** Printable pages, outside the shell; same access rule as the quotes. */
 const V2PrintLayout = async ({ children }: { children: React.ReactNode }) => {
-  await requirePageAccess('/app/quotes')
+  await requirePageAccess('/app/quotes', '/v2/login')
   return (
-    <div className={`v2 r v2-print ${kanit.variable}`}>
-      {children}
-      <Toaster />
-    </div>
+    <AuthProvider>
+      <div className={`v2 r v2-print ${kanit.variable}`}>
+        {children}
+        <Toaster />
+      </div>
+    </AuthProvider>
   )
 }
 

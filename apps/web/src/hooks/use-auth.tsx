@@ -39,7 +39,8 @@ interface AuthContextValue {
   user: AuthUser | null
   loading: boolean
   refresh: () => Promise<void>
-  signOut: () => Promise<void>
+  /** Signs out and opens `loginPath` (the current design's sign-in unless told otherwise). */
+  signOut: (loginPath?: string) => Promise<void>
   hasRole: (...roles: RoleId[]) => boolean
   /** Whether the user's roles grant `permission` AND their company's capabilities unlock it. */
   can: (permission: Permission) => boolean
@@ -80,7 +81,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     void refresh()
   }, [refresh])
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (loginPath = '/login') => {
     signingOut.current = true
     setUser(null)
     try {
@@ -95,7 +96,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // the user) or a 503 (API down) is answered while the cookie is still there.
       const body = (await session.json().catch(() => ({}))) as { session?: unknown }
       if (session.status === 401 && !body.session) {
-        window.location.replace('/login')
+        window.location.replace(loginPath)
         return
       }
     } catch {
@@ -103,7 +104,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
     // Still signed in (or the request failed): sign out with a full page load
     // instead, whose response clears the cookie and redirects to /login.
-    window.location.replace('/api/auth/logout')
+    window.location.replace(`/api/auth/logout?to=${loginPath}`)
   }, [])
 
   const hasRole = useCallback(

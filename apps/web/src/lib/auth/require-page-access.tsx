@@ -15,12 +15,12 @@ export const getMe = cache(() => fetchFromApiResult<MeResponse>('/api/me'))
  * load its data. If /api/me itself fails, the page renders and shows its
  * own load error.
  */
-export const requirePageAccess = async (path: GuardedPath): Promise<void> => {
+export const requirePageAccess = async (path: GuardedPath, loginPath = '/login'): Promise<void> => {
   const result = await getMe()
   if (result.status === 'unauthenticated') {
     // A cookie is there (middleware let us in) but it isn't a usable session:
     // clear it on the way to /login, or /login would bounce straight back here.
-    redirect('/api/auth/logout')
+    redirect(`/api/auth/logout?to=${loginPath}`)
   }
   if (result.status === 'ok' && !canAccess(result.data.user, PAGE_ACCESS[path])) {
     redirect('/app/dashboard')
@@ -28,9 +28,9 @@ export const requirePageAccess = async (path: GuardedPath): Promise<void> => {
 }
 
 /** A section layout that only renders for users the section's PAGE_ACCESS rule lets in. */
-export const guardedLayout = (path: GuardedPath) => {
+export const guardedLayout = (path: GuardedPath, loginPath = '/login') => {
   const GuardedLayout = async ({ children }: { children: ReactNode }) => {
-    await requirePageAccess(path)
+    await requirePageAccess(path, loginPath)
     return children
   }
   return GuardedLayout

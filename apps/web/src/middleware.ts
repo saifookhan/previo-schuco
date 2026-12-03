@@ -49,6 +49,8 @@ const intlMiddleware = createMiddleware({
 })
 
 const protectedPrefixes = ['/app', '/admin', '/print', '/help', '/v2']
+/** The signed-out pages of the new design, under the otherwise protected /v2. */
+const v2PublicPaths = ['/v2/login', '/v2/forgot-password', '/v2/set-password']
 
 /**
  * Protect signed-in routes; delegate i18n to next-intl middleware.
@@ -58,16 +60,18 @@ export default async function middleware(request: NextRequest) {
   if (forbidden) return forbidden
 
   const { pathname } = request.nextUrl
-  const isProtected = protectedPrefixes.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  )
+  const isProtected =
+    !v2PublicPaths.includes(pathname) &&
+    protectedPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
 
   if (isProtected) {
     const session = request.cookies.get(sessionCookieName)
     if (!session?.value) {
       const loginUrl = request.nextUrl.clone()
-      loginUrl.pathname = '/login'
-      loginUrl.searchParams.set('next', pathname)
+      // The new design's pages sign in on the new design's page.
+      loginUrl.pathname = pathname === '/v2' || pathname.startsWith('/v2/') ? '/v2/login' : '/login'
+      loginUrl.search = ''
+      loginUrl.searchParams.set('next', `${pathname}${request.nextUrl.search}`)
       return NextResponse.redirect(loginUrl)
     }
     // Screenshots and the sample workbook live under /help too. Skip locale
@@ -75,11 +79,11 @@ export default async function middleware(request: NextRequest) {
     if (pathname.includes('.')) return NextResponse.next()
   }
 
-  if (pathname === '/login') {
+  if (pathname === '/login' || pathname === '/v2/login') {
     const session = request.cookies.get(sessionCookieName)
     if (session?.value) {
       const dashboardUrl = request.nextUrl.clone()
-      dashboardUrl.pathname = '/app/dashboard'
+      dashboardUrl.pathname = pathname === '/v2/login' ? '/v2/dashboard' : '/app/dashboard'
       dashboardUrl.search = ''
       return NextResponse.redirect(dashboardUrl)
     }

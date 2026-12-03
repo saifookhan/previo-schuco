@@ -1160,7 +1160,7 @@
     "confirmPasswordLabel": "Confirm password",
     "setPassword": "Set password",
     "saving": "Saving…",
-    "errorTooShort": "Password must be at least 10 characters",
+    "errorTooShort": "Password must be at least {count} characters",
     "errorMismatch": "Passwords don't match",
     "errorFailed": "This link is invalid or has expired",
     "errorUnreachable": "Could not reach the server"
@@ -2192,6 +2192,11 @@
         "deactivate": "Deactivate",
         "activeUsersHeader": "Active users"
       }
+    },
+    "auth": {
+      "signInSubtitle": "Quotes and product families for Schüco partners.",
+      "devTitle": "Dev seed login · local only, no password",
+      "passwordRule": "At least {count} characters"
     }
   }
 }

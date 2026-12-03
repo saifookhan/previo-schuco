@@ -1160,7 +1160,7 @@
     "confirmPasswordLabel": "Conferma password",
     "setPassword": "Imposta password",
     "saving": "Salvataggio…",
-    "errorTooShort": "La password deve avere almeno 10 caratteri",
+    "errorTooShort": "La password deve avere almeno {count} caratteri",
     "errorMismatch": "Le password non corrispondono",
     "errorFailed": "Questo link non è valido o è scaduto",
     "errorUnreachable": "Impossibile raggiungere il server"
@@ -2192,6 +2192,11 @@
         "deactivate": "Disattiva",
         "activeUsersHeader": "Utenti attivi"
       }
+    },
+    "auth": {
+      "signInSubtitle": "Preventivi e famiglie di prodotti per i partner Schüco.",
+      "devTitle": "Accesso utenti demo · solo in locale, senza password",
+      "passwordRule": "Almeno {count} caratteri"
     }
   }
 }

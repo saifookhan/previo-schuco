@@ -94,7 +94,15 @@ export const DEMO_USER_SEEDS: DemoUserSeed[] = [
   },
 ]
 
+/** What each seed company is (the capabilities in seed.ts), for lists that show a user's company. */
+export const DEMO_COMPANY_KIND: Record<DemoCompanyKey, 'platform' | 'supplier' | 'client'> = {
+  schuco: 'platform',
+  suppli: 'supplier',
+  technometal: 'client',
+  fabbrikka: 'client',
+}
+
 /** Active demo users for dev login dropdown. */
-export const ACTIVE_DEMO_USER_EMAILS = DEMO_USER_SEEDS.filter(
-  (user) => user.status === 'active',
-).map((user) => user.email)
+export const ACTIVE_DEMO_USER_SEEDS = DEMO_USER_SEEDS.filter((user) => user.status === 'active')
+
+export const ACTIVE_DEMO_USER_EMAILS = ACTIVE_DEMO_USER_SEEDS.map((user) => user.email)

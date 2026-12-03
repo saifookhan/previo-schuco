@@ -3,13 +3,13 @@
 import { ACTIVE_DEMO_USER_EMAILS } from '@/lib/demo-users'
 import { Building2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useSignIn } from '@/hooks/use-sign-in'
 import { Link } from '@/i18n/navigation'
 
 const DEV_USERS = ACTIVE_DEMO_USER_EMAILS
@@ -17,59 +17,12 @@ const DEV_USERS = ACTIVE_DEMO_USER_EMAILS
 /** Email+password login, with an optional dev-login shortcut for seeded demo users below it. */
 export const LoginForm = ({ devLoginEnabled }: { devLoginEnabled: boolean }) => {
   const t = useTranslations('login')
-  const router = useRouter()
   const devMode = devLoginEnabled
+  const { loading, error, devEmail: devSigningIn, signIn, devSignIn } = useSignIn('/app/dashboard')
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
   const [devEmail, setDevEmail] = useState('admin@schuco-demo.it')
-  const [devLoading, setDevLoading] = useState(false)
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      })
-      if (!response.ok) {
-        const data = (await response.json().catch(() => ({}))) as { error?: string }
-        setError(data.error ?? t('errorLoginFailed'))
-        return
-      }
-      router.push('/app/dashboard')
-      router.refresh()
-    } catch {
-      setError(t('errorUnreachable'))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleDevSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setDevLoading(true)
-    try {
-      const response = await fetch('/api/auth/dev-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: devEmail }),
-      })
-      if (!response.ok) {
-        throw new Error('Dev login failed')
-      }
-      router.push('/app/dashboard')
-      router.refresh()
-    } finally {
-      setDevLoading(false)
-    }
-  }
 
   return (
     <Card className="w-full max-w-md">
@@ -81,7 +34,13 @@ export const LoginForm = ({ devLoginEnabled }: { devLoginEnabled: boolean }) => 
         <p className="mt-1 text-sm text-slate-500">{t('subtitle')}</p>
       </CardHeader>
       <CardContent className="space-y-4">
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void signIn(email, password)
+          }}
+          className="space-y-4"
+        >
           <div className="space-y-2">
             <Label htmlFor="email">{t('emailLabel')}</Label>
             <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
@@ -110,7 +69,13 @@ export const LoginForm = ({ devLoginEnabled }: { devLoginEnabled: boolean }) => 
         {devMode ? (
           <div className="border-t border-slate-100 pt-4">
             <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400">{t('devSectionTitle')}</p>
-            <form onSubmit={handleDevSubmit} className="space-y-2">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                void devSignIn(devEmail)
+              }}
+              className="space-y-2"
+            >
               <Input
                 type="email"
                 value={devEmail}
@@ -122,8 +87,8 @@ export const LoginForm = ({ devLoginEnabled }: { devLoginEnabled: boolean }) => 
                   <option key={userEmail} value={userEmail} />
                 ))}
               </datalist>
-              <Button type="submit" variant="outline" className="w-full" disabled={devLoading}>
-                {devLoading ? t('signingIn') : t('devSignIn')}
+              <Button type="submit" variant="outline" className="w-full" disabled={devSigningIn !== null}>
+                {devSigningIn ? t('signingIn') : t('devSignIn')}
               </Button>
             </form>
           </div>

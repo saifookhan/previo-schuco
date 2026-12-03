@@ -1160,7 +1160,7 @@
     "confirmPasswordLabel": "Passwort bestätigen",
     "setPassword": "Passwort festlegen",
     "saving": "Wird gespeichert…",
-    "errorTooShort": "Das Passwort muss mindestens 10 Zeichen lang sein",
+    "errorTooShort": "Das Passwort muss mindestens {count} Zeichen lang sein",
     "errorMismatch": "Die Passwörter stimmen nicht überein",
     "errorFailed": "Dieser Link ist ungültig oder abgelaufen",
     "errorUnreachable": "Server nicht erreichbar"
@@ -2192,6 +2192,11 @@
         "deactivate": "Deaktivieren",
         "activeUsersHeader": "Aktive Benutzer"
       }
+    },
+    "auth": {
+      "signInSubtitle": "Angebote und Produktfamilien für Schüco-Partner.",
+      "devTitle": "Demo-Anmeldung · nur lokal, ohne Passwort",
+      "passwordRule": "Mindestens {count} Zeichen"
     }
   }
 }

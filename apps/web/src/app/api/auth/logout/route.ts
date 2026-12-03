@@ -12,6 +12,11 @@ export const POST = async (): Promise<NextResponse> => {
   return attachClearedSession(NextResponse.json({ ok: true }))
 }
 
-export const GET = async (): Promise<NextResponse> => {
-  return attachClearedSession(NextResponse.redirect(new URL('/login', authConfig.appUrl)))
+/** The sign-in pages a logout may end on: the current design's and the new one's. */
+const LOGIN_PATHS = ['/login', '/v2/login']
+
+export const GET = async (request: Request): Promise<NextResponse> => {
+  const to = new URL(request.url).searchParams.get('to')
+  const login = to && LOGIN_PATHS.includes(to) ? to : '/login'
+  return attachClearedSession(NextResponse.redirect(new URL(login, authConfig.appUrl)))
 }

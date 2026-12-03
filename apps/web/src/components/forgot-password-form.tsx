@@ -8,29 +8,14 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useForgotPassword } from '@/hooks/use-sign-in'
 import { Link } from '@/i18n/navigation'
 
 /** Requests a password-reset email. Always shows the same "check your email" confirmation — never reveals whether the address exists. */
 export const ForgotPasswordForm = () => {
   const t = useTranslations('forgotPassword')
   const [email, setEmail] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [sent, setSent] = useState(false)
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    try {
-      await fetch('/api/auth/request-password-reset', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      })
-    } finally {
-      setLoading(false)
-      setSent(true)
-    }
-  }
+  const { loading, sent, send } = useForgotPassword()
 
   return (
     <Card className="w-full max-w-md">
@@ -45,7 +30,13 @@ export const ForgotPasswordForm = () => {
         {sent ? (
           <p className="text-center text-sm text-slate-600">{t('checkEmail')}</p>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              void send(email)
+            }}
+            className="space-y-4"
+          >
             <div className="space-y-2">
               <Label htmlFor="email">{t('emailLabel')}</Label>
               <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />

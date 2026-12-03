@@ -8,7 +8,9 @@ import { getMe } from '@/lib/auth/require-page-access'
  */
 const V2AdminLayout = async ({ children }: { children: React.ReactNode }) => {
   const me = await getMe()
-  if (me.status !== 'ok') redirect('/login?next=/v2/admin/dashboard')
+  // An unusable session is cleared on the way (middleware would send /v2/login straight back while the cookie is there).
+  if (me.status === 'unauthenticated') redirect('/api/auth/logout?to=/v2/login')
+  if (me.status !== 'ok') redirect('/v2/dashboard')
   if (me.data.user.role.id !== 'super-admin') redirect('/v2/dashboard')
   return children
 }
