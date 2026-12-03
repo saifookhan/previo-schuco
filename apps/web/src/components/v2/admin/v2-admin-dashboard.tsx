@@ -8,7 +8,8 @@ import { Link } from '@/i18n/navigation'
 import type { AdminUserDto } from '@schuco/contracts'
 
 import { displayName as nameOf, initials, USER_STATUS_TONE } from '../format'
-import { useV2Crumbs } from '../v2-shell'
+
+import { AdminHeader } from './admin-header'
 
 const RECENT = 5
 
@@ -70,10 +71,8 @@ const PendingApprovals = ({ pending }: { pending: AdminUserDto[] }) => {
 
 const Dashboard = ({ users, loadFailed }: { users: AdminUserDto[]; loadFailed: boolean }) => {
   const t = useTranslations('adminDashboard')
-  const tv = useTranslations('v2.shell')
   const ts = useTranslations('settingsUsers.statusValue')
   const format = useFormatter()
-  useV2Crumbs([{ label: tv('admin') }, { label: tv('nav.adminDashboard') }])
 
   const active = users.filter((user) => user.status === 'active').length
   const stats = [
@@ -89,12 +88,7 @@ const Dashboard = ({ users, loadFailed }: { users: AdminUserDto[]; loadFailed: b
 
   return (
     <div className="page">
-      <div className="row" style={{ alignItems: 'flex-end' }}>
-        <div className="col sp">
-          <h1 className="h1">{t('title')}</h1>
-          <p className="sub">{t('subtitle')}</p>
-        </div>
-      </div>
+      <AdminHeader nav="adminDashboard" title={t('title')} subtitle={t('subtitle')} />
       {loadFailed ? (
         <div className="al er">
           <div className="t">{t('errorLoading')}</div>

@@ -1246,7 +1246,8 @@
       "quote": "Angebot",
       "role": "Rolle",
       "role_permissions": "Rollenberechtigungen"
-    }
+    },
+    "companiesFailed": "Die Unternehmen konnten nicht geladen werden, daher fehlt der Unternehmensfilter. Alle Einträge sind trotzdem da."
   },
   "recordHistory": {
     "title": "Verlauf",

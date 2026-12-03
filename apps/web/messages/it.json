@@ -1246,7 +1246,8 @@
       "quote": "Preventivo",
       "role": "Ruolo",
       "role_permissions": "Permessi dei ruoli"
-    }
+    },
+    "companiesFailed": "Non è stato possibile caricare le aziende, quindi manca il filtro Azienda. Le voci sono comunque tutte qui."
   },
   "recordHistory": {
     "title": "Cronologia",

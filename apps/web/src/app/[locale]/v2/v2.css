@@ -100,6 +100,10 @@
 .lst{display:flex;flex-direction:column}
 .v2 .lr{display:flex;align-items:center;gap:16px;min-height:64px;border-top:1px solid var(--l1);padding:0 8px;font-size:14px}
 .v2 .lr.hd{min-height:36px;border-top:0;font-size:13px;color:var(--fg2)}
+.v2 .lr .c-type{width:130px;flex:none;text-align:right}
+.v2 .lr .c-co{width:140px;flex:none}
+/* Phones: the type badge takes its own width and the company column (platform audit log) steps aside. */
+@media (max-width:720px){.v2 .lr .c-type{width:auto}.v2 .lr .c-co{display:none}}
 .v2 .lr.hov{background:var(--f1);border-radius:10px;border-color:transparent}
 .v2 .lr.hov+.lr{border-color:transparent}
 .v2 .th{width:40px;height:40px;border-radius:10px;background:var(--f1);display:flex;align-items:center;justify-content:center;color:var(--fg2);flex:none;box-shadow:inset 0 0 0 1px var(--l1)}

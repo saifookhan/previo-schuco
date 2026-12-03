@@ -1246,7 +1246,8 @@
       "quote": "Quote",
       "role": "Role",
       "role_permissions": "Role permissions"
-    }
+    },
+    "companiesFailed": "Companies couldn't be loaded, so the Company filter is missing. The entries are still all here."
   },
   "recordHistory": {
     "title": "History",

@@ -16,7 +16,8 @@ import { V2Portal } from '../portal'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
 import { filterLabel, RadioMenu } from '../radio-menu'
 import { ToggleRow } from '../toggle-row'
-import { useV2Crumbs } from '../v2-shell'
+
+import { AdminHeader } from './admin-header'
 
 type Capability = (typeof CAPABILITY_KEYS)[number]
 type Company = CompaniesListResponse['companies'][number]
@@ -176,8 +177,6 @@ const CompanyRow = ({ company, onEdit }: { company: Company; onEdit: () => void 
 const Page = ({ companies, loadFailed }: { companies: Company[]; loadFailed: boolean }) => {
   const t = useTranslations('adminCompanies')
   const tv = useTranslations('v2.admin.companies')
-  const ts = useTranslations('v2.shell')
-  useV2Crumbs([{ label: ts('admin'), href: '/v2/admin/dashboard' }, { label: ts('nav.adminCompanies') }])
   // One dialog for New and Edit: `editing` picks which company it changes (null: a new one).
   const [editing, setEditing] = useState<CompanyDto | null>(null)
   const form = useCompanyForm(editing)
@@ -193,11 +192,7 @@ const Page = ({ companies, loadFailed }: { companies: Company[]; loadFailed: boo
 
   return (
     <div className="page">
-      <div className="row" style={{ alignItems: 'flex-end' }}>
-        <div className="col sp">
-          <h1 className="h1">{t('title')}</h1>
-        </div>
-      </div>
+      <AdminHeader nav="adminCompanies" title={t('title')} />
       <div className="tabs" role="tablist">
         <span className="tab on" role="tab" aria-selected>
           <span>

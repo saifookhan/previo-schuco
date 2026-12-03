@@ -22,12 +22,12 @@ const MAIN_NAV = [
   { key: 'partners', href: '/app/partners', access: '/app/partners', icon: Handshake },
 ] as const satisfies readonly { key: string; href: string; access: GuardedPath; icon: unknown }[]
 
-/** The admin portal's sidebar (super-admin); pages not built in the design yet open the current admin pages. */
+/** The admin portal's sidebar (super-admin). */
 const ADMIN_NAV = [
   { key: 'adminDashboard', href: '/v2/admin/dashboard', icon: Home },
   { key: 'adminUsers', href: '/v2/admin/users', icon: Users },
   { key: 'adminCompanies', href: '/v2/admin/companies', icon: Building },
-  { key: 'adminAudit', href: '/admin/audit-log', icon: History },
+  { key: 'adminAudit', href: '/v2/admin/audit-log', icon: History },
 ] as const
 
 const LOCALE_NAMES: Record<Locale, string> = { it: 'Italiano', en: 'English', de: 'Deutsch' }

@@ -16,7 +16,8 @@ import { SearchInput } from '../search-input'
 import { V2Portal } from '../portal'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
 import { filterLabel, RadioMenu } from '../radio-menu'
-import { useV2Crumbs } from '../v2-shell'
+
+import { AdminHeader } from './admin-header'
 
 type AdminUsersTab = 'all' | 'pending'
 
@@ -252,7 +253,6 @@ const Page = ({
   const tab: AdminUsersTab = searchParams.get('tab') === 'pending' ? 'pending' : 'all'
   // Only the address changes: the list is already loaded, so no server round trip.
   const setTab = (key: AdminUsersTab) => window.history.replaceState(null, '', key === 'pending' ? '?tab=pending' : window.location.pathname)
-  useV2Crumbs([{ label: tv('admin'), href: '/v2/admin/dashboard' }, { label: tv('nav.adminUsers') }])
   // Invites waiting for a super-admin are in the same list (the API's /pending is this status, across companies).
   const pending = useMemo(() => users.filter((user) => user.status === 'pending_approval'), [users])
   const tabButton = (key: AdminUsersTab, label: string, count: number) => (
@@ -272,11 +272,7 @@ const Page = ({
 
   return (
     <div className="page">
-      <div className="row" style={{ alignItems: 'flex-end' }}>
-        <div className="col sp">
-          <h1 className="h1">{tv('nav.adminUsers')}</h1>
-        </div>
-      </div>
+      <AdminHeader nav="adminUsers" title={tv('nav.adminUsers')} />
       <div className="tabs" role="tablist">
         {tabButton('all', ta('all'), users.length)}
         {tabButton('pending', ta('pending'), pending.length)}
