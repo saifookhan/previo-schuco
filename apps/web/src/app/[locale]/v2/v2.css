@@ -284,6 +284,8 @@
 .v2 .g4 .stat:nth-child(n+3){box-shadow:0 -1px 0 var(--l1)}
 .v2 .g4 .stat:nth-child(4){box-shadow:-1px 0 0 var(--l1),0 -1px 0 var(--l1)}
 .v2 .g2{grid-template-columns:minmax(0,1fr)}
+.v2 .sec{grid-template-columns:minmax(0,1fr);gap:16px}
+.v2 .lr .c-type{display:none}
 /* Padding and negative margin leave room inside the scroller for a row's open menu. */
 .v2 .lst.wide{overflow-x:auto;padding-bottom:260px;margin-bottom:-260px}
 .v2 .lst.wide>.lr:not(.s){min-width:720px}
