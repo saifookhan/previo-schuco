@@ -218,6 +218,8 @@
 .v2 .g4{display:grid;grid-template-columns:repeat(4,1fr)}
 .v2 .g4 .stat+.stat{box-shadow:-1px 0 0 var(--l1)}
 .v2 .g2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+.v2 .ovw{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:32px}
+.v2 .cls{display:grid;grid-template-columns:1fr 1fr 340px;gap:16px;align-items:start}
 .v2 .stat{display:flex;flex-direction:column;gap:6px;padding:20px 22px}
 .v2 .stat .v{font-size:30px;font-weight:300;letter-spacing:-.02em}
 .v2 .dot{width:8px;height:8px;border-radius:3px;display:inline-block;flex:none}
@@ -283,7 +285,8 @@
 .v2 .g4 .stat:nth-child(even){box-shadow:-1px 0 0 var(--l1)}
 .v2 .g4 .stat:nth-child(n+3){box-shadow:0 -1px 0 var(--l1)}
 .v2 .g4 .stat:nth-child(4){box-shadow:-1px 0 0 var(--l1),0 -1px 0 var(--l1)}
-.v2 .g2{grid-template-columns:minmax(0,1fr)}
+.v2 .qt{display:block;overflow-x:auto}
+.v2 .g2,.v2 .ovw,.v2 .cls{grid-template-columns:minmax(0,1fr)}
 .v2 .sec{grid-template-columns:minmax(0,1fr);gap:16px}
 .v2 .lr .c-type{display:none}
 /* Padding and negative margin leave room inside the scroller for a row's open menu. */

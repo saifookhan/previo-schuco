@@ -153,7 +153,7 @@ export const V2FamilyCard = ({ family, onChange, onDelete, onDuplicate, onMove, 
           ) : (
             <span className="ttl ell">{family.name || t('unnamedFamily')}</span>
           )}
-          <span className="row xs m" style={{ gap: 8 }}>
+          <span className="row xs m" style={{ gap: 8, flexWrap: 'wrap' }}>
             {meta}
             {family.isAlternative ? (
               <span className="bd" style={{ height: 20, fontSize: 11 }}>

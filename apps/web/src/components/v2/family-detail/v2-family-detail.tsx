@@ -363,7 +363,7 @@ export const V2FamilyDetail = ({
         </div>
         <LoadingRegion>
           {shown === 'overview' ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 280px', gap: 32 }}>
+            <div className="ovw">
               <Overview detail={detail} images={images} price={price} />
               <FamilySide detail={detail} today={today} />
             </div>

@@ -208,7 +208,7 @@ export const V2Closing = ({ document, onChange }: { document: QuoteDocument; onC
           onDelete={() => onChange(closing.filter((b) => b.id !== block.id))}
         />
       ))}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 340px', gap: 16, alignItems: 'start' }}>
+      <div className="cls">
         <div className="soft" style={{ padding: '16px 18px' }}>
           <div className="row">
             <span className="xs m">{t('payments')}</span>
