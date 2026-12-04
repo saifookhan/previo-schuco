@@ -4,6 +4,7 @@ import {
   type QuoteDocument,
   type QuoteFamily,
   type QuoteLine,
+  preferredVariant,
 } from '@schuco/contracts'
 import { describe, expect, it } from 'vitest'
 
@@ -12,8 +13,6 @@ import {
   collapseDashboardQuotes,
   dashboardScopeForRoles,
   pickBookVariant,
-  pickFinalVariant,
-  pickOpenVariant,
   type BuildDashboardInput,
   type DashboardFamilySource,
   type DashboardQuoteGroup,
@@ -155,13 +154,15 @@ describe('which variant counts', () => {
     variants,
   })
 
-  it('leaves a quote out of the book until one variant is marked final', () => {
+  it('counts the most recent variant until one is marked preferred', () => {
     const cells = [variant(1, 1, { totalPrice: '100.00' }), variant(2, 3, { totalPrice: '250.00', status: 'invoiced' })]
-    expect(pickFinalVariant(cells)).toBeNull()
-    expect(collapseDashboardQuotes([group(cells)]).counted).toEqual([])
+    expect(preferredVariant(cells)).toMatchObject({ version: 2, alternative: 3, totalPrice: '250.00' })
+    expect(collapseDashboardQuotes([group(cells)]).counted).toHaveLength(1)
+    expect(collapseDashboardQuotes([group(cells)]).counted[0]).toMatchObject({ totalPrice: '250.00' })
+    expect(preferredVariant([])).toBeNull()
   })
 
-  it('counts an accepted variant even when it is not marked final', () => {
+  it('counts an accepted variant even when it is not marked preferred', () => {
     const cells = [
       variant(1, 1, { isFinal: true, status: 'draft', totalPrice: '100.00' }),
       variant(2, 1, { status: 'accepted', totalPrice: '800.00' }),
@@ -174,7 +175,7 @@ describe('which variant counts', () => {
     expect(build({ quotes: collapsed.counted }).recentQuotes.map((row) => row.id)).toEqual([id(1)])
   })
 
-  it('counts only the final variant, even when a later alternative is worth more', () => {
+  it('counts only the preferred variant, even when a later alternative is worth more', () => {
     const collapsed = collapseDashboardQuotes([
       group([
         variant(1, 2, { isFinal: true, status: 'accepted', totalPrice: '80.00' }),
@@ -193,20 +194,26 @@ describe('which variant counts', () => {
     })
   })
 
-  it('takes the latest VxAy as the open quote, unless a favorite is marked', () => {
+  it('takes the preferred variant as the open quote: the latest VxAy, unless one is marked', () => {
     const plain = [variant(1, 1), variant(1, 3), variant(2, 1), variant(2, 2, { totalPrice: '22.00', status: 'invoiced' })]
-    expect(pickOpenVariant(plain)).toMatchObject({ version: 2, alternative: 2, totalPrice: '22.00' })
+    expect(collapseDashboardQuotes([group(plain)]).open[0]).toMatchObject({ latestVersion: 2, alternative: 2, totalPrice: '22.00' })
 
+    // A favorite is only a bookmark; the marked preferred variant is the one counted.
     const marked = [
-      variant(2, 4, { status: 'draft', totalPrice: '999.00' }),
-      variant(1, 1, { isFavorite: true, status: 'draft', totalPrice: '40.00' }),
+      variant(2, 4, { status: 'draft', totalPrice: '999.00', isFavorite: true }),
+      variant(1, 1, { isFinal: true, status: 'draft', totalPrice: '40.00' }),
     ]
-    expect(pickOpenVariant(marked)).toMatchObject({ version: 1, alternative: 1, isFavorite: true, totalPrice: '40.00' })
-
     const collapsed = collapseDashboardQuotes([group(marked)])
     expect(collapsed.open).toHaveLength(1)
-    expect(collapsed.open[0]).toMatchObject({ totalPrice: '40.00', isFavorite: true })
+    expect(collapsed.open[0]).toMatchObject({ totalPrice: '40.00', isFinal: true })
     expect(build({ quotes: [], openQuotes: collapsed.open }).kpis.openQuotes).toEqual({ count: 1, total: '40.00' })
+  })
+
+  it('does not count an accepted quote as open too, even when a newer draft exists', () => {
+    const cells = [variant(1, 1, { status: 'accepted', totalPrice: '500.00' }), variant(2, 1, { status: 'draft', totalPrice: '300.00' })]
+    const collapsed = collapseDashboardQuotes([group(cells)])
+    expect(collapsed.counted[0]).toMatchObject({ status: 'accepted', totalPrice: '500.00' })
+    expect(collapsed.open).toEqual([])
   })
 })
 

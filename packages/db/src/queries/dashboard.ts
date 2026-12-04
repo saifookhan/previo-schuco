@@ -42,7 +42,7 @@ export interface DashboardFamilyHealthRow {
 
 /**
  * Every variant (VxAy) of every quote of `companyId`. The dashboard keeps one
- * per quote — the final/favorite, or otherwise the highest version and alternative —
+ * per quote — the accepted one, or the preferred (marked, else the highest version and alternative) —
  * so this returns the whole grid and the caller picks. Explicit company filter,
  * same reason as `listQuotes`.
  */

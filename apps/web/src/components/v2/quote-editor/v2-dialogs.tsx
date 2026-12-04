@@ -5,6 +5,7 @@ import {
   priceValidityToday,
   quoteStatusSchema,
   quoteVariantCode,
+  preferredVariant,
   type BusinessUnit,
   type QuoteHeader,
   type QuotePrintSettings,
@@ -413,6 +414,7 @@ export const VariantsDialog = ({
   const versions = [...new Set(variants.map((v) => v.version))].sort((a, b) => a - b)
   const alternatives = [...new Set(variants.map((v) => v.alternative))].sort((a, b) => a - b)
   const at = (v: number, a: number) => variants.find((x) => x.version === v && x.alternative === a)
+  const preferredId = preferredVariant(variants)?.id
   const label = (a: number) => variants.find((x) => x.alternative === a && x.label)?.label
   const selectedVariant = at(selected.version, selected.alternative)
   const cellBox = { borderRadius: 14, height: 96 } as const
@@ -492,7 +494,7 @@ export const VariantsDialog = ({
                     </b>
                     {variant.label ? <span className="xs m ell">{variant.label}</span> : null}
                     <span className="sp" />
-                    {variant.isFinal ? (
+                    {variant.id === preferredId ? (
                       <span className="bd dk" style={{ height: 20, fontSize: 11 }}>
                         {t('final')}
                       </span>

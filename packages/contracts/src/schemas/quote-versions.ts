@@ -16,13 +16,29 @@ export const isEditableQuoteStatus = (status: QuoteStatus): boolean => status ==
 /** `V1A2` — version and alternative, the code shown on the quote. */
 export const quoteVariantCode = (version: number, alternative: number): string => `V${version}A${alternative}`
 
+/** The latest of some variants: the highest version, then the highest alternative. Null for none. */
+export const highestVariant = <T extends { version: number; alternative: number }>(variants: readonly T[]): T | null => {
+  if (variants.length === 0) return null
+  return variants.reduce((best, variant) => {
+    if (variant.version !== best.version) return variant.version > best.version ? variant : best
+    return variant.alternative > best.alternative ? variant : best
+  })
+}
+
+/**
+ * The quote's preferred variant: the one marked (there is only ever one), else the most recent.
+ * Marking is stored as `isFinal`; the dashboard counts the preferred variant of each quote.
+ */
+export const preferredVariant = <T extends { version: number; alternative: number; isFinal: boolean }>(variants: readonly T[]): T | null =>
+  highestVariant(variants.filter((variant) => variant.isFinal)) ?? highestVariant(variants)
+
 /** One version+alternative in the switcher and on the quotes list. */
 export const quoteVariantRefSchema = z.object({
   id: z.string().uuid(),
   version: z.number().int(),
   alternative: z.number().int(),
   label: z.string().nullable(),
-  /** The quote's chosen offer, the one the dashboard uses. */
+  /** Marked as the quote's preferred variant (only one is). With none marked, the most recent is preferred. */
   isFinal: z.boolean(),
   /** A variant the company wants to come back to. Independent of `isFinal`, and not limited to one. */
   isFavorite: z.boolean(),

@@ -4,9 +4,11 @@ import {
   DASHBOARD_STALE_DRAFT_DAYS,
   DASHBOARD_TEST_QUOTE_PREFIX,
   DASHBOARD_TIMEZONE,
+  highestVariant,
   isDashboardTestQuote,
   lineTotal,
   lineTotalM2,
+  preferredVariant,
   priceValidityToday,
   quoteDocumentSchema,
   type DashboardPeriod,
@@ -51,9 +53,9 @@ export interface DashboardSourceQuote {
   latestVersion: number
   /** Alternative number of that variant (the y in VxAy). */
   alternative: number
-  /** True when this variant is the quote's chosen final offer. */
+  /** True when this variant is the quote's preferred one: marked, or the most recent when none is. */
   isFinal: boolean
-  /** True when this variant is marked favorite. Favorites pick the open quote. */
+  /** True when this variant is marked favorite (a bookmark: it does not change what is counted). */
   isFavorite: boolean
   createdAt: Date
   updatedAt: Date
@@ -88,46 +90,20 @@ export interface DashboardQuoteGroup {
   variants: DashboardVariant[]
 }
 
-const highestVariant = <T extends { version: number; alternative: number }>(variants: readonly T[]): T | null => {
-  if (variants.length === 0) return null
-  return variants.reduce((best, variant) => {
-    if (variant.version !== best.version) return variant.version > best.version ? variant : best
-    return variant.alternative > best.alternative ? variant : best
-  })
-}
-
-/** The one variant the dashboard counts: the quote marked final. Null when none is marked. */
-export const pickFinalVariant = <T extends { version: number; alternative: number; isFinal: boolean }>(
-  variants: readonly T[],
-): T | null => highestVariant(variants.filter((variant) => variant.isFinal))
-
 /**
  * The variant that stands for the quote in the book (funnel, accepted, recent).
- * An accepted variant wins, even when it was never marked final — accepting is the
- * decision, and hiding it behind the final flag is what dropped won quotes off the
- * dashboard. Among several accepted cells, the highest version then alternative.
- * With no acceptance, the variant marked final. With neither, the quote is left out.
+ * An accepted variant wins, even when it was never marked preferred — accepting is the
+ * decision, and hiding it behind the flag is what dropped won quotes off the dashboard.
+ * Among several accepted cells, the highest version then alternative. Otherwise the quote's
+ * preferred variant: the one marked, else the most recent.
  */
 export const pickBookVariant = <T extends { version: number; alternative: number; isFinal: boolean; status: string }>(
   variants: readonly T[],
-): T | null => {
-  const accepted = highestVariant(variants.filter((variant) => variant.status === 'accepted'))
-  return accepted ?? pickFinalVariant(variants)
-}
+): T | null => highestVariant(variants.filter((variant) => variant.status === 'accepted')) ?? preferredVariant(variants)
 
-/**
- * The open quote: a favorite when one is marked (the highest version, then the
- * highest alternative among favorites). Otherwise the latest cell, highest version
- * then highest alternative.
- */
-export const pickOpenVariant = <T extends { version: number; alternative: number; isFavorite: boolean }>(
-  variants: readonly T[],
-): T | null => {
-  const favorites = variants.filter((variant) => variant.isFavorite)
-  return highestVariant(favorites.length > 0 ? favorites : variants)
-}
-
-const sourceFrom = (group: DashboardQuoteGroup, variant: DashboardVariant): DashboardSourceQuote => ({
+const sourceFrom = (group: DashboardQuoteGroup, variant: DashboardVariant): DashboardSourceQuote => {
+  const preferred = preferredVariant(group.variants)
+  return {
   id: group.id,
   reference: group.reference,
   status: variant.status,
@@ -136,7 +112,8 @@ const sourceFrom = (group: DashboardQuoteGroup, variant: DashboardVariant): Dash
   totalPrice: variant.totalPrice,
   latestVersion: variant.version,
   alternative: variant.alternative,
-  isFinal: variant.isFinal,
+  // Whether it is the quote's preferred variant (marked, or the most recent when none is), not only the raw mark.
+  isFinal: preferred?.version === variant.version && preferred.alternative === variant.alternative,
   isFavorite: variant.isFavorite,
   createdAt: group.createdAt,
   updatedAt: variant.updatedAt,
@@ -144,13 +121,13 @@ const sourceFrom = (group: DashboardQuoteGroup, variant: DashboardVariant): Dash
   createdByUserId: group.createdByUserId,
   createdByName: group.createdByName,
   document: variant.document,
-})
+  }
+}
 
 /**
  * The book (pipeline, funnel, accepted, recent) is the accepted variant when there is one,
- * otherwise the variant marked final. A quote with neither is left out.
- * Open quotes are a separate pick: favorite if marked, otherwise the latest VxAy, and only while
- * that variant is still draft or invoiced.
+ * otherwise the preferred variant (marked, else the most recent). A quote is also open while
+ * that same variant is still draft or invoiced, so an accepted quote is never open as well.
  */
 export const collapseDashboardQuotes = (
   groups: readonly DashboardQuoteGroup[],
@@ -160,8 +137,7 @@ export const collapseDashboardQuotes = (
   for (const group of groups) {
     const book = pickBookVariant(group.variants)
     if (book) counted.push(sourceFrom(group, book))
-    const opened = pickOpenVariant(group.variants)
-    if (opened && (opened.status === 'draft' || opened.status === 'invoiced')) open.push(sourceFrom(group, opened))
+    if (book && (book.status === 'draft' || book.status === 'invoiced')) open.push(sourceFrom(group, book))
   }
   return { counted, open }
 }
@@ -191,10 +167,10 @@ export interface BuildDashboardInput {
   actorUserId: string
   /** Ignored unless `scope` is `company`. */
   salespersonId: string | null
-  /** Quotes that have a final variant. Every figure except open quotes uses these. */
+  /** One variant per quote: the accepted one, else the preferred one. Every figure except open quotes uses these. */
   quotes: DashboardSourceQuote[]
   /**
-   * Open quotes: favorite if marked, otherwise the latest VxAy, while that variant is draft or invoiced.
+   * Open quotes: the same variant, while it is draft or invoiced.
    * When omitted, open quotes are the counted quotes that are still draft or invoiced.
    */
   openQuotes?: DashboardSourceQuote[]

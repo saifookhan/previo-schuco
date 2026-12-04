@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 
-import type { QuoteStatus, QuoteVariantRef } from '@schuco/contracts'
+import { preferredVariant, type QuoteStatus, type QuoteVariantRef } from '@schuco/contracts'
 
 import { Archive, Check, Pencil, Pause, Send, X } from './icons'
 
@@ -26,7 +26,5 @@ export const StatusBadge = ({ status, trailing, style }: { status: QuoteStatus; 
   )
 }
 
-/** The variant a quote shows on the list: the final one, else the latest (highest version, then alternative). */
-export const shownVariant = (variants: QuoteVariantRef[]): QuoteVariantRef | undefined =>
-  variants.find((variant) => variant.isFinal) ??
-  [...variants].sort((a, b) => b.version - a.version || b.alternative - a.alternative)[0]
+/** The variant a quote shows on the list: its preferred one (marked, else the most recent). */
+export const shownVariant = (variants: QuoteVariantRef[]): QuoteVariantRef | undefined => preferredVariant(variants) ?? undefined

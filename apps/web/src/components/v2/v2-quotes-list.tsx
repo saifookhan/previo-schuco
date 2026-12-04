@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { useRouter } from '@/i18n/navigation'
 import { showToast } from '@/lib/toast'
 import {
+  preferredVariant,
   quoteStatusSchema,
   quoteVariantCode,
   type CreateSalesQuoteRequest,
@@ -143,6 +144,14 @@ const VariantGrid = ({ quote, onChanged }: { quote: QuoteSummary; onChanged: () 
     if (await post(`/api/sales-quotes/${quote.id}/versions/${variant.id}/favorite`, { favorite: !variant.isFavorite })) onChanged()
     else showToast(t('actionFailed'), 'error')
   }
+  // Only one variant is preferred: the one marked, else the most recent. The dashboard counts it.
+  const preferredId = preferredVariant(quote.variants)?.id
+  const makePreferred = async (variant: QuoteVariantRef) => {
+    setBusy(true)
+    if (await post(`/api/sales-quotes/${quote.id}/versions/${variant.id}/final`, {})) onChanged()
+    else showToast(t('actionFailed'), 'error')
+    setBusy(false)
+  }
   const copyDown = async (from: QuoteVariantRef) => {
     setBusy(true)
     if (await post(`/api/sales-quotes/${quote.id}/versions/${from.id}/promote`, {})) onChanged()
@@ -188,18 +197,41 @@ const VariantGrid = ({ quote, onChanged }: { quote: QuoteSummary; onChanged: () 
                 )
               }
               return (
-                <div key={alternative} className="v2-cell" style={{ boxShadow: variant.isFinal ? 'var(--sh2)' : 'var(--sh1)', borderRadius: 12, padding: '10px 12px', background: 'var(--bg)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div key={alternative} className="v2-cell" style={{ boxShadow: variant.id === preferredId ? 'var(--sh2)' : 'var(--sh1)', borderRadius: 12, padding: '10px 12px', background: 'var(--bg)', display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <div className="row" style={{ gap: 6 }}>
                     <b className="num" style={{ fontWeight: 500 }}>
                       {quoteVariantCode(variant.version, variant.alternative)}
                     </b>
                     {variant.label ? <span className="xs m ell">{variant.label}</span> : null}
                     <span className="sp" />
-                    {variant.isFinal ? (
+                    {variant.id === preferredId && variant.isFinal ? (
                       <span className="bd dk" style={{ height: 18, fontSize: 10, padding: '0 7px' }}>
                         {t('final')}
                       </span>
-                    ) : null}
+                    ) : variant.id === preferredId ? (
+                      // Preferred only because it is the most recent: a click keeps it, so a newer version does not take over.
+                      <button
+                        type="button"
+                        className="bd dk"
+                        disabled={busy}
+                        title={t('pinPreferred')}
+                        style={{ height: 18, fontSize: 10, padding: '0 7px', border: 0, cursor: 'pointer' }}
+                        onClick={() => void makePreferred(variant)}
+                      >
+                        {t('final')}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="chtog"
+                        disabled={busy}
+                        title={t('makePreferredTitle', { code: quoteVariantCode(variant.version, variant.alternative) })}
+                        style={{ color: 'var(--ac)', fontSize: 11 }}
+                        onClick={() => void makePreferred(variant)}
+                      >
+                        {t('makePreferred')}
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="btn g xs i"
@@ -208,7 +240,7 @@ const VariantGrid = ({ quote, onChanged }: { quote: QuoteSummary; onChanged: () 
                       style={{ color: variant.isFavorite ? 'var(--ac)' : 'var(--fg3)', width: 20, height: 20 }}
                       onClick={() => void toggleFavorite(variant)}
                     >
-                      <Star size={14} />
+                      <Star size={14} fill={variant.isFavorite ? 'currentColor' : 'none'} />
                     </button>
                   </div>
                   <div className="row" style={{ gap: 8 }}>
@@ -458,7 +490,7 @@ export const V2QuotesList = ({ quotes, loadFailed }: { quotes: QuoteSummary[]; l
                 <span style={{ width: 128 }}>{shown ? <StatusBadge status={shown.status} /> : null}</span>
                 <span className="row" style={{ gap: 0, width: 56 }}>
                   <span className="btn g xs i" aria-hidden="true" style={{ color: quote.variants.some((v) => v.isFavorite) ? 'var(--ac)' : 'var(--fg3)', cursor: 'default' }}>
-                    <Star size={16} />
+                    <Star size={16} fill={quote.variants.some((v) => v.isFavorite) ? 'currentColor' : 'none'} />
                   </span>
                   <RowMenu quote={quote} onChanged={refresh} />
                 </span>

@@ -53,11 +53,11 @@ export const dashboardQuoteRefSchema = z.object({
   customerName: z.string(),
   projectLocation: z.string().nullable(),
   totalPrice: z.string(),
-  /** The counted variant: final if one is marked, otherwise the highest version. */
+  /** The counted variant: the accepted one, else the preferred (marked, or the most recent). */
   latestVersion: z.number().int(),
   /** Alternative of that variant. The code is V{latestVersion}A{alternative}. */
   alternative: z.number().int(),
-  /** True when this variant is the quote's chosen final offer. */
+  /** True when this variant is the quote's preferred one: marked, or the most recent when none is. */
   isFinal: z.boolean(),
   /** True when this variant is marked favorite. */
   isFavorite: z.boolean(),
