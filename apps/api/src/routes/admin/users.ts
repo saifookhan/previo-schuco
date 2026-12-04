@@ -1,4 +1,4 @@
-import { adminUsersListResponseSchema, inviteUserResponseSchema } from '@schuco/contracts'
+import { adminUsersListResponseSchema, inviteUserResponseSchema, updateUserRequestSchema } from '@schuco/contracts'
 import { getUserProfileById } from '@schuco/db'
 import type { Context } from 'hono'
 import { Hono } from 'hono'
@@ -9,13 +9,16 @@ import {
   AccessEmailSendError,
   NotPendingApprovalError,
   RoleNotGrantableError,
+  UnknownRoleError,
   UserNotFoundError,
+  UserUpdateRejectedError,
   approveInvite,
   exportAllUsers,
   listAllUsers,
   listPendingApprovalUsers,
   rejectInvite,
   sendAccessEmail,
+  updateCompanyUser,
   type ApprovalActor,
 } from '../../services/users-service'
 import { download } from '../../lib/exports/download'
@@ -107,6 +110,30 @@ adminUsers.post('/:id/reject', rejectNonUuidParams, requireAuth, requireRoles(['
     if (error instanceof NotPendingApprovalError) {
       return c.json({ error: error.message }, 404)
     }
+    throw error
+  }
+})
+
+/** Edits any user on the platform (name, roles, active/inactive) with the same rules as a company admin's edit of their own users. */
+adminUsers.patch('/:id', rejectNonUuidParams, requireAuth, requireRoles(['super-admin']), async (c) => {
+  const parsedBody = updateUserRequestSchema.safeParse(await c.req.json().catch(() => null))
+  if (!parsedBody.success) {
+    return c.json({ error: parsedBody.error.issues[0]?.message ?? 'Invalid request body', details: parsedBody.error.issues }, 400)
+  }
+  try {
+    const target = await withTenantDb(ctxFrom(c), (tx) => getUserProfileById(tx, c.req.param('id') ?? ''))
+    if (!target) return c.json({ error: 'User not found' }, 404)
+    const profile = await updateCompanyUser(
+      { effectiveCompanyId: target.company.id, isSuperAdmin: true },
+      { ...actorFrom(c), callerRoleIds: c.get('user').roles.map((role) => role.id) },
+      target.id,
+      parsedBody.data,
+    )
+    return c.json({ user: profileToUserDto(profile) })
+  } catch (error) {
+    if (error instanceof UserNotFoundError) return c.json({ error: error.message }, 404)
+    if (error instanceof UnknownRoleError || error instanceof UserUpdateRejectedError) return c.json({ error: error.message }, 400)
+    if (error instanceof RoleNotGrantableError) return c.json({ error: error.message }, 403)
     throw error
   }
 })

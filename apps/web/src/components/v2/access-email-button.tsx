@@ -1,13 +1,9 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
-
 import type { UserDto } from '@schuco/contracts'
 
 import { showToast } from '@/lib/toast'
-
-import { Key, Send } from './icons'
 
 type UserStatus = UserDto['status']
 
@@ -15,17 +11,16 @@ type UserStatus = UserDto['status']
 export const canSendAccessEmail = (status: UserStatus) => status === 'active' || status === 'invited' || status === 'invite_failed'
 
 /**
- * "Resend invite" / "Reset password" on a user's row: emails them a link to set their own password. The admin never
- * sees or chooses it. `endpoint` is the company-admin route (/api/users/:id/…) or the super-admin's (/api/admin/users/:id/…).
+ * "Resend invite" / "Send password reset email" as a row-menu item: emails the user a link to set their own password.
+ * The admin never sees or chooses it. `endpoint` is the company-admin route (/api/users/:id/…) or the super-admin's
+ * (/api/admin/users/:id/…).
  */
-export const AccessEmailButton = ({ endpoint, email, status }: { endpoint: string; email: string; status: UserStatus }) => {
+export const AccessEmailItem = ({ endpoint, email, status, close }: { endpoint: string; email: string; status: UserStatus; close: () => void }) => {
   const t = useTranslations('v2.accessEmail')
-  const [sending, setSending] = useState(false)
   const reset = status === 'active'
-  const label = reset ? t('reset') : t('resend')
 
   const send = async () => {
-    setSending(true)
+    close()
     try {
       const response = await fetch(endpoint, { method: 'POST' })
       const data = (await response.json().catch(() => ({}))) as { error?: string }
@@ -36,14 +31,15 @@ export const AccessEmailButton = ({ endpoint, email, status }: { endpoint: strin
       showToast(t(reset ? 'resetSent' : 'resendSent', { email }))
     } catch {
       showToast(t('unreachable'), 'error')
-    } finally {
-      setSending(false)
     }
   }
 
   return (
-    <button type="button" className="btn g xs i" disabled={sending} aria-label={`${label}: ${email}`} title={label} onClick={() => void send()}>
-      {reset ? <Key size={14} /> : <Send size={14} />}
+    <button type="button" role="menuitem" className="mi" style={ITEM_STYLE} onClick={() => void send()}>
+      {reset ? t('reset') : t('resend')}
     </button>
   )
 }
+
+/** The look of a button used as a menu item. */
+export const ITEM_STYLE: React.CSSProperties = { width: 240, border: 0, background: 'none', font: 'inherit', textAlign: 'left', cursor: 'pointer' }

@@ -8,16 +8,18 @@ import { LoadingRegion, LoadingRegionProvider } from '@/components/ui/loading-re
 import { useAdminUserInvite, type AdminInviteForm, type AdminInviteOption as Option } from '@/hooks/use-admin-user-invite'
 import { useAdminUsersFilter } from '@/hooks/use-admin-users-filter'
 import { usePendingApprovals } from '@/hooks/use-pending-approvals'
+import { useUserEdit } from '@/hooks/use-user-edit'
 import type { AdminUserDto } from '@schuco/contracts'
 
 import { ExportButton } from '../export-button'
-import { AccessEmailButton, canSendAccessEmail } from '../access-email-button'
 import { displayName, initials, USER_STATUS_TONE, USER_STATUSES } from '../format'
 import { Plus } from '../icons'
 import { SearchInput } from '../search-input'
 import { V2Portal } from '../portal'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
 import { filterLabel, RadioMenu } from '../radio-menu'
+
+import { UserEditDialog, UserRowMenu } from '../settings/user-edit-dialog'
 
 import { AdminHeader } from './admin-header'
 
@@ -150,6 +152,39 @@ const PendingList = ({ pending }: { pending: AdminUserDto[] }) => {
   )
 }
 
+/** One user of the platform list, with its Edit dialog (name, roles, active). */
+const DirectoryRow = ({ user }: { user: AdminUserDto }) => {
+  const ts = useTranslations('settingsUsers.statusValue')
+  const edit = useUserEdit(user, `/api/admin/users/${user.id}`)
+  return (
+    <div className="lr">
+      <span className="av g" style={{ width: 40, height: 40 }} aria-hidden>
+        {initials(displayName(user))}
+      </span>
+      <span className="col sp" style={{ minWidth: 0 }}>
+        <span className="ttl ell">{displayName(user)}</span>
+        <span className="s m ell">{user.email}</span>
+      </span>
+      <span className="s ell" style={{ width: 180 }}>
+        {user.company.name}
+      </span>
+      <span className="s ell" style={{ width: 160 }}>
+        {rolesOf(user)}
+      </span>
+      <span style={{ width: 130 }}>
+        <span className={`bd ${USER_STATUS_TONE[user.status]}`}>
+          <i />
+          {ts(user.status)}
+        </span>
+      </span>
+      <span style={{ width: 28 }}>
+        <UserRowMenu user={user} edit={edit} accessEndpoint={`/api/admin/users/${user.id}/access-email`} />
+      </span>
+      <UserEditDialog user={user} edit={edit} />
+    </div>
+  )
+}
+
 /** Every user on the platform, narrowed by text, company, role and status (in the browser: the list is already loaded). */
 const Directory = ({ users }: { users: AdminUserDto[] }) => {
   const t = useTranslations('adminUsers')
@@ -189,30 +224,7 @@ const Directory = ({ users }: { users: AdminUserDto[] }) => {
         </div>
         {filtered.length === 0 ? <div className="lr s m">{filtering ? t('noUsersMatch') : t('noUsersFound')}</div> : null}
         {filtered.map((user) => (
-          <div key={user.id} className="lr">
-            <span className="av g" style={{ width: 40, height: 40 }} aria-hidden>
-              {initials(displayName(user))}
-            </span>
-            <span className="col sp" style={{ minWidth: 0 }}>
-              <span className="ttl ell">{displayName(user)}</span>
-              <span className="s m ell">{user.email}</span>
-            </span>
-            <span className="s ell" style={{ width: 180 }}>
-              {user.company.name}
-            </span>
-            <span className="s ell" style={{ width: 160 }}>
-              {rolesOf(user)}
-            </span>
-            <span style={{ width: 130 }}>
-              <span className={`bd ${USER_STATUS_TONE[user.status]}`}>
-                <i />
-                {ts(user.status)}
-              </span>
-            </span>
-            <span style={{ width: 28 }}>
-              {canSendAccessEmail(user.status) ? <AccessEmailButton endpoint={`/api/admin/users/${user.id}/access-email`} email={user.email} status={user.status} /> : null}
-            </span>
-          </div>
+          <DirectoryRow key={user.id} user={user} />
         ))}
       </div>
     </>

@@ -9,38 +9,15 @@ import { useUserInvite } from '@/hooks/use-user-invite'
 import type { BusinessUnit, CompanyProfileResponse, UserDto } from '@schuco/contracts'
 
 import { displayName, initials, USER_STATUS_TONE, USER_STATUSES } from '../format'
-import { AccessEmailButton, canSendAccessEmail } from '../access-email-button'
 import { ExportButton } from '../export-button'
-import { Info, Pencil } from '../icons'
+import { Info } from '../icons'
 import { SearchInput } from '../search-input'
 import { V2Portal } from '../portal'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
 import { filterLabel, RadioMenu } from '../radio-menu'
-import { ToggleRow } from '../toggle-row'
 import { SettingsHeader } from './settings-header'
+import { Chips, UserEditDialog, UserRowMenu } from './user-edit-dialog'
 
-
-/** Toggle chips for a multiple choice (roles, business units), as the design's invite dialog shows them. */
-const Chips = ({ items, picked, locked, onToggle }: { items: { id: string; name: string }[]; picked: string[]; locked?: (id: string) => boolean; onToggle: (id: string) => void }) => (
-  <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-    {items.map((item) => {
-      const on = picked.includes(item.id)
-      return (
-        <button
-          key={item.id}
-          type="button"
-          className={`fb${on ? ' on' : ''}`}
-          aria-pressed={on}
-          disabled={locked?.(item.id)}
-          style={{ height: 32, cursor: locked?.(item.id) ? 'not-allowed' : 'pointer', opacity: locked?.(item.id) ? 0.6 : 1 }}
-          onClick={() => onToggle(item.id)}
-        >
-          {item.name}
-        </button>
-      )
-    })}
-  </div>
-)
 
 /** The design's "Invite user": name, email, roles and business units; Schüco approves before the email goes out. */
 const InviteButton = () => {
@@ -129,7 +106,6 @@ const UserRow = ({ user }: { user: UserDto }) => {
   const t = useTranslations('v2.settings.users')
   const tu = useTranslations('settingsUsers')
   const edit = useUserEdit(user)
-  const { form, saving, error, rolesState, roleOptions, isLocked, isSelf, canToggleStatus, holdsOwnAdminRole } = edit
   const label = displayName(user)
   const extraRoles = user.roles.length - 1
 
@@ -153,75 +129,9 @@ const UserRow = ({ user }: { user: UserDto }) => {
         </span>
       </span>
       <span style={{ width: 28 }}>
-        {edit.canEdit && canSendAccessEmail(user.status) ? <AccessEmailButton endpoint={`/api/users/${user.id}/access-email`} email={user.email} status={user.status} /> : null}
+        <UserRowMenu user={user} edit={edit} accessEndpoint={`/api/users/${user.id}/access-email`} />
       </span>
-      <span style={{ width: 28 }}>
-        {edit.canEdit ? (
-          <button type="button" className="btn g xs i" aria-label={tu('editUser', { email: user.email })} title={tu('edit')} onClick={edit.start}>
-            <Pencil size={14} />
-          </button>
-        ) : null}
-      </span>
-
-      {form ? (
-        // At the v2 root: outside the row (its hover and font) and the list's loading region.
-        <V2Portal>
-          <V2Dialog
-            title={tu('editTitle')}
-            subtitle={user.email}
-            width={520}
-            onClose={edit.close}
-            footer={
-              <>
-                <button type="button" className="btn o" disabled={saving} onClick={edit.close}>
-                  {tu('cancel')}
-                </button>
-                <button type="submit" form={`v2-edit-${user.id}`} className="btn p" disabled={saving || rolesState !== 'ready' || form.roleIds.length === 0}>
-                  {saving ? tu('saving') : tu('save')}
-                </button>
-              </>
-            }
-          >
-            <form
-              id={`v2-edit-${user.id}`}
-              className="col"
-              style={{ gap: 16 }}
-              onSubmit={(event) => {
-                event.preventDefault()
-                void edit.save()
-              }}
-            >
-              <div className="fld">
-                <label htmlFor={`v2-edit-name-${user.id}`}>{t('fullName')}</label>
-                <input id={`v2-edit-name-${user.id}`} className="inp" maxLength={200} value={form.name} onChange={(event) => edit.update({ name: event.target.value })} />
-              </div>
-              <div className="col" style={{ gap: 8 }} role="group" aria-labelledby={`v2-edit-roles-${user.id}`}>
-                <span id={`v2-edit-roles-${user.id}`} className="lbl">
-                  {tu('role')}
-                </span>
-                {rolesState === 'loading' ? <span className="xs m">{tu('rolesLoading')}</span> : null}
-                {rolesState === 'failed' ? <span className="xs" style={{ color: 'var(--er)' }}>{tu('rolesLoadFailed')}</span> : null}
-                {rolesState === 'ready' ? <Chips items={roleOptions} picked={form.roleIds} locked={isLocked} onToggle={edit.toggleRole} /> : null}
-                {holdsOwnAdminRole ? <span className="xs m">{tu('ownAdminRoleHint')}</span> : null}
-              </div>
-              {canToggleStatus ? (
-                isSelf ? (
-                  <span className="xs m">{tu('activeSelfHint')}</span>
-                ) : (
-                  <ToggleRow on={form.active} label={tu('activeLabel')} hint={tu('activeHint')} onChange={(active) => edit.update({ active })} />
-                )
-              ) : (
-                <span className="xs m">{tu('statusPendingHint')}</span>
-              )}
-              {error ? (
-                <div className="al er">
-                  <div className="t">{error}</div>
-                </div>
-              ) : null}
-            </form>
-          </V2Dialog>
-        </V2Portal>
-      ) : null}
+      <UserEditDialog user={user} edit={edit} />
     </div>
   )
 }
@@ -317,7 +227,6 @@ export const V2Users = ({ users, loadFailed }: { users: UserDto[]; loadFailed: b
               <span className="sp">{tu('name')}</span>
               <span style={{ width: 160 }}>{tu('role')}</span>
               <span style={{ width: 210 }}>{tu('status')}</span>
-              <span style={{ width: 28 }} />
               <span style={{ width: 28 }} />
             </div>
             {shown.map((user) => (

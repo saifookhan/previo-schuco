@@ -15,11 +15,11 @@ export type UserEditForm = { name: string; roleIds: string[]; active: boolean }
 const ADMIN_ROLES = ['company-admin', 'super-admin']
 
 /**
- * Editing a user of the caller's company: name, roles, active/inactive. Email is the sign-in identity, so it isn't
+ * Editing a user (of the caller's company by default; the super-admin's list passes its own `endpoint`): name, roles, active/inactive. Email is the sign-in identity, so it isn't
  * editable. The API enforces the same rules (no self-deactivation, keep your own admin role); roles the caller can't
  * grant stay as they are and are shown locked. `canEdit` is false for a super-admin edited by anyone else.
  */
-export const useUserEdit = (target: UserDto) => {
+export const useUserEdit = (target: UserDto, endpoint = `/api/users/${target.id}`) => {
   const t = useTranslations('settingsUsers')
   const router = useRouter()
   // Refreshes run in the list's loading region, so it shows it is reloading (ADR 0014).
@@ -62,7 +62,7 @@ export const useUserEdit = (target: UserDto) => {
     setSaving(true)
     setError(null)
     try {
-      const response = await fetch(`/api/users/${target.id}`, {
+      const response = await fetch(endpoint, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
