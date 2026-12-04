@@ -230,7 +230,9 @@
     "activeHint": "Inactive users cannot sign in; they are signed out right away.",
     "activeSelfHint": "You cannot deactivate your own account.",
     "statusPendingHint": "Active/inactive can be changed once the user has accepted the invite.",
-    "ownAdminRoleHint": "You cannot remove your own admin role."
+    "ownAdminRoleHint": "You cannot remove your own admin role.",
+    "phone": "Phone",
+    "phoneHint": "Printed on quotes where this user is the sales contact."
   },
   "settingsRoles": {
     "title": "Roles",
@@ -1052,7 +1054,8 @@
     "expiredNoReplacement": "“{name}” (v{version}) is no longer valid and has no newer version: upload a new price list to save and print.",
     "uploadNewVersion": "Upload a new version",
     "expiredReplaceable": "Expired price list for {names}: a newer version exists.",
-    "switchToNewer": "Update prices"
+    "switchToNewer": "Update prices",
+    "referenceFailed": "Could not save the quote number"
   },
   "quotePrint": {
     "title": "Quote preview",
@@ -1760,7 +1763,8 @@
         "salesContact": "Sales contact",
         "loggedInUser": "Me (signed-in user)",
         "businessUnit": "Branch",
-        "notes": "Internal notes"
+        "notes": "Internal notes",
+        "reference": "Quote number"
       },
       "height": "Height mm",
       "width": "Width mm",
@@ -2154,7 +2158,9 @@
         "allStatuses": "All statuses",
         "noMatches": "No user matches these filters.",
         "businessUnitsFailed": "Could not load the business units.",
-        "export": "Export"
+        "export": "Export",
+        "phone": "Phone",
+        "phoneHint": "Printed on quotes where this user is the sales contact."
       },
       "company": {
         "capabilities": "Capabilities",

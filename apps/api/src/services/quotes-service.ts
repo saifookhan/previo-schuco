@@ -32,6 +32,7 @@ import {
   setQuoteArchivedAt,
   setQuoteVersionFavorite,
   setQuoteVersionFinal,
+  setQuoteReference,
   setQuoteVersionLabel,
   setQuoteVersionStatus,
   updateQuoteSummary,
@@ -73,6 +74,7 @@ import {
   type QuoteVariantRef,
   type SalesQuoteDetailResponse,
   type SaveQuoteRequest,
+  type SetQuoteReferenceRequest,
   type SetQuoteVariantLabelRequest,
 } from '@schuco/contracts'
 
@@ -1230,6 +1232,28 @@ export const setQuoteVariantFinal = async (
     })
     const fresh = await getQuoteRow(tx, quoteId)
     return (await loadDetail(tx, ctx.effectiveCompanyId, fresh!, version.version, version.alternative))!
+  })
+
+/** Changes the quote's own number; it shows on every variant and on the printed pages. */
+export const setQuoteReferenceById = async (
+  ctx: TenantContext,
+  actor: QuoteActor,
+  quoteId: string,
+  input: SetQuoteReferenceRequest,
+): Promise<{ reference: string }> =>
+  withTenantDb(ctx, async (tx) => {
+    const quote = await getQuoteRow(tx, quoteId)
+    if (!quote) throw new QuoteValidationError('Quote not found')
+    if (quote.reference !== input.reference) {
+      await setQuoteReference(tx, quote.id, input.reference)
+      await recordAuditEvent(tx, auditActor(actor), ctx.effectiveCompanyId, {
+        action: 'quote.reference',
+        resourceType: 'quote',
+        resourceId: quoteId,
+        metadata: { reference: input.reference, previousReference: quote.reference },
+      })
+    }
+    return { reference: input.reference }
   })
 
 /** Sets the name shown next to the variant code. Does not change the document. */

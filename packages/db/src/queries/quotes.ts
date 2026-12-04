@@ -265,6 +265,11 @@ export const setQuoteVersionLabel = async (db: DbLike, versionId: string, label:
   await db.update(quoteVersions).set({ label, updatedAt: new Date() }).where(eq(quoteVersions.id, versionId))
 }
 
+/** Changes the quote's own number. */
+export const setQuoteReference = async (db: DbLike, quoteId: string, reference: string): Promise<void> => {
+  await db.update(quotes).set({ reference, updatedAt: new Date() }).where(eq(quotes.id, quoteId))
+}
+
 /** Marks or clears a favorite on one variant. Other variants of the quote are left as they are. */
 export const setQuoteVersionFavorite = async (db: DbLike, versionId: string, favorite: boolean): Promise<void> => {
   await db.update(quoteVersions).set({ isFavorite: favorite }).where(eq(quoteVersions.id, versionId))

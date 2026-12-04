@@ -50,6 +50,7 @@ export interface UserListRow {
   cognitoSub: string | null
   email: string
   name: string | null
+  phone: string | null
   status: UserStatus
   /** Primary (highest-ranked) role. */
   role: {
@@ -73,6 +74,8 @@ export interface UserProfile {
   cognitoSub: string | null
   email: string
   name: string | null
+  /** The phone printed on quotes where the user is the sales contact. */
+  phone: string | null
   status: UserStatus
   /** Primary (highest-ranked) role. */
   role: RoleRef
@@ -103,6 +106,7 @@ const getUserProfileByWhere = async (
       cognitoSub: users.cognitoSub,
       email: users.email,
       name: users.name,
+      phone: users.phone,
       status: users.status,
       roleId: roles.id,
       roleName: roles.name,
@@ -150,6 +154,7 @@ const getUserProfileByWhere = async (
     cognitoSub: row.cognitoSub,
     email: row.email,
     name: row.name,
+    phone: row.phone,
     status: row.status,
     role: primaryRole,
     roles: sortRolesByRank([primaryRole, ...extraRoleRows.filter((r) => r.id !== primaryRole.id)]),
@@ -331,11 +336,11 @@ export const setUserRoles = async (db: DbLike, userId: string, roleIds: string[]
 export const updateUserDetails = async (
   db: DbLike,
   userId: string,
-  input: { name: string | null; status?: UserStatus },
+  input: { name: string | null; phone?: string | null; status?: UserStatus },
 ): Promise<void> => {
   await db
     .update(users)
-    .set({ name: input.name, ...(input.status ? { status: input.status } : {}), updatedAt: new Date() })
+    .set({ name: input.name, ...(input.phone !== undefined ? { phone: input.phone } : {}), ...(input.status ? { status: input.status } : {}), updatedAt: new Date() })
     .where(eq(users.id, userId))
 }
 
@@ -517,6 +522,7 @@ export const listUsers = async (db: DbLike, companyId?: string, status?: UserSta
       cognitoSub: users.cognitoSub,
       email: users.email,
       name: users.name,
+      phone: users.phone,
       status: users.status,
       roleId: roles.id,
       roleName: roles.name,
@@ -580,6 +586,7 @@ export const listUsers = async (db: DbLike, companyId?: string, status?: UserSta
     cognitoSub: row.cognitoSub,
     email: row.email,
     name: row.name,
+    phone: row.phone,
     status: row.status,
     role: {
       id: row.roleId,

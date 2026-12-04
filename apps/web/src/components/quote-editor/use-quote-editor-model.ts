@@ -512,6 +512,22 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
     applyDetail((await response.json()) as SalesQuoteDetailResponse)
   }
 
+  /** Changes the quote's own number. The document and its unsaved edits are left as they are. */
+  const setReference = async (reference: string): Promise<boolean> => {
+    const response = await fetch(`/api/sales-quotes/${quote.id}/reference`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reference }),
+    })
+    if (!response.ok) {
+      showToast(await errorMessage(response, t('referenceFailed')), 'error')
+      return false
+    }
+    const saved = (await response.json()) as { reference: string }
+    setDetail((current) => ({ ...current, quote: { ...current.quote, reference: saved.reference } }))
+    return true
+  }
+
   const openDuplicate = () => {
     if (dirty && !window.confirm(t('discardChanges'))) return
     setDuplicateReference(`${quote.reference} copy`)
@@ -682,6 +698,7 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
     toggleFavorite,
     markFinal,
     setLabel,
+    setReference,
     openDuplicate,
     createDuplicate,
     viewRevision,

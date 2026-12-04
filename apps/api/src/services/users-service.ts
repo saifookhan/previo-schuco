@@ -231,6 +231,8 @@ export class UserUpdateRejectedError extends Error {}
 
 export interface UpdateUserInput {
   name: string | null
+  /** Left out keeps the phone. */
+  phone?: string | null
   roleIds: string[]
   /** Only switches between active and inactive. */
   status?: 'active' | 'inactive'
@@ -305,12 +307,13 @@ export const updateCompanyUser = async (
     }
 
     const nameChanged = input.name !== before.name
-    if (!nameChanged && !statusChanged && changedRoleIds.length === 0) {
+    const phoneChanged = input.phone !== undefined && input.phone !== before.phone
+    if (!nameChanged && !phoneChanged && !statusChanged && changedRoleIds.length === 0) {
       return before
     }
 
-    if (nameChanged || statusChanged) {
-      await updateUserDetails(tx, userId, { name: input.name, status: statusChanged ? input.status : undefined })
+    if (nameChanged || phoneChanged || statusChanged) {
+      await updateUserDetails(tx, userId, { name: input.name, phone: input.phone, status: statusChanged ? input.status : undefined })
     }
     if (changedRoleIds.length > 0) {
       await setUserRoles(tx, userId, input.roleIds)
@@ -331,6 +334,7 @@ export const updateCompanyUser = async (
         metadata: {
           email: before.email,
           ...(nameChanged ? { name: input.name, previousName: before.name } : {}),
+          ...(phoneChanged ? { phone: input.phone, previousPhone: before.phone } : {}),
           ...(changedRoleIds.length > 0 ? { roleIds: input.roleIds, previousRoleIds } : {}),
           ...(statusChanged ? { status: input.status, previousStatus: before.status } : {}),
         },

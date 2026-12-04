@@ -9,6 +9,7 @@ export const toUserDto = (row: UserListRow): UserDto => ({
   id: row.id,
   email: row.email,
   name: row.name,
+  phone: row.phone,
   status: row.status,
   role: {
     id: row.role.id as RoleId,
@@ -28,6 +29,7 @@ export const profileToUserDto = (profile: UserProfile): UserDto => ({
   id: profile.id,
   email: profile.email,
   name: profile.name,
+  phone: profile.phone,
   status: profile.status,
   role: {
     id: profile.role.id as RoleId,

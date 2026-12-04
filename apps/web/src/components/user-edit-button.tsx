@@ -72,6 +72,18 @@ export const UserEditButton = ({ user: target }: { user: UserDto }) => {
                   />
                 </div>
 
+                <div className="space-y-1.5">
+                  <Label htmlFor={`edit-user-phone-${target.id}`}>{t('phone')}</Label>
+                  <Input
+                    id={`edit-user-phone-${target.id}`}
+                    type="tel"
+                    value={form.phone}
+                    maxLength={50}
+                    onChange={(e) => edit.update({ phone: e.target.value })}
+                  />
+                  <p className="text-xs text-slate-500">{t('phoneHint')}</p>
+                </div>
+
                 <fieldset className="space-y-2">
                   <legend className="text-sm font-medium text-slate-700">{t('role')}</legend>
                   {rolesState === 'loading' ? <p className="text-xs text-slate-400">{t('rolesLoading')}</p> : null}

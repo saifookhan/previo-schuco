@@ -11,6 +11,7 @@ import {
   setArchivedRequestSchema,
   setFavoriteRequestSchema,
   setQuoteStatusRequestSchema,
+  setQuoteReferenceRequestSchema,
   setQuoteVariantLabelRequestSchema,
 } from '@schuco/contracts'
 
@@ -35,6 +36,7 @@ import {
   setQuoteArchived,
   setQuoteVariantFavorite,
   setQuoteVariantFinal,
+  setQuoteReferenceById,
   setQuoteVariantLabelById,
   setQuoteVersionStatusById,
   type QuoteActor,
@@ -228,6 +230,17 @@ salesQuotes.post('/:id/versions/:versionId/alternatives', rejectNonUuidParams, r
 })
 
 /** Renames the variant. Does not change its document. */
+/** Changes the quote's own number. */
+salesQuotes.patch('/:id/reference', rejectNonUuidParams, requireAuth, requirePermission('quote.edit'), async (c) => {
+  const parsed = setQuoteReferenceRequestSchema.safeParse(await c.req.json().catch(() => null))
+  if (!parsed.success) return c.json({ error: 'Invalid request', issues: parsed.error.issues }, 400)
+  try {
+    return c.json(await setQuoteReferenceById(ctxFrom(c), actorFrom(c), c.req.param('id')!, parsed.data))
+  } catch (error) {
+    return quoteErrorResponse(c, error)
+  }
+})
+
 salesQuotes.patch('/:id/versions/:versionId/label', rejectNonUuidParams, requireAuth, requirePermission('quote.edit'), async (c) => {
   const parsed = setQuoteVariantLabelRequestSchema.safeParse(await c.req.json().catch(() => null))
   if (!parsed.success) return c.json({ error: 'Invalid request', issues: parsed.error.issues }, 400)

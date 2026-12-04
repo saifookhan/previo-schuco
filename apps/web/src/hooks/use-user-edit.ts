@@ -10,7 +10,7 @@ import { useRouter } from '@/i18n/navigation'
 import { showToast } from '@/lib/toast'
 import type { UserDto } from '@schuco/contracts'
 
-export type UserEditForm = { name: string; roleIds: string[]; active: boolean }
+export type UserEditForm = { name: string; phone: string; roleIds: string[]; active: boolean }
 
 const ADMIN_ROLES = ['company-admin', 'super-admin']
 
@@ -37,7 +37,7 @@ export const useUserEdit = (target: UserDto, endpoint = `/api/users/${target.id}
   const holdsOwnAdminRole = isSelf && target.roles.some((role) => ADMIN_ROLES.includes(role.id))
 
   const start = () => {
-    setForm({ name: target.name ?? '', roleIds: target.roles.map((role) => role.id), active: target.status !== 'inactive' })
+    setForm({ name: target.name ?? '', phone: target.phone ?? '', roleIds: target.roles.map((role) => role.id), active: target.status !== 'inactive' })
     setError(null)
     void roles.load()
   }
@@ -67,6 +67,7 @@ export const useUserEdit = (target: UserDto, endpoint = `/api/users/${target.id}
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: form.name,
+          phone: form.phone,
           roleIds: form.roleIds,
           ...(canToggleStatus ? { status: form.active ? 'active' : 'inactive' } : {}),
         }),

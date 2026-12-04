@@ -250,6 +250,7 @@ export {
   setQuoteArchivedAt,
   setQuoteVersionFavorite,
   setQuoteVersionFinal,
+  setQuoteReference,
   setQuoteVersionLabel,
   quoteExists,
   setQuoteVersionStatus,

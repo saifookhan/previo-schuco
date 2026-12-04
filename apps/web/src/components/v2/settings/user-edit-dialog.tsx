@@ -73,6 +73,11 @@ export const UserEditDialog = ({ user, edit }: { user: UserDto; edit: ReturnType
                 <label htmlFor={`v2-edit-name-${user.id}`}>{t('fullName')}</label>
                 <input id={`v2-edit-name-${user.id}`} className="inp" maxLength={200} value={form.name} onChange={(event) => edit.update({ name: event.target.value })} />
               </div>
+              <div className="fld">
+                <label htmlFor={`v2-edit-phone-${user.id}`}>{t('phone')}</label>
+                <input id={`v2-edit-phone-${user.id}`} type="tel" className="inp" maxLength={50} value={form.phone} onChange={(event) => edit.update({ phone: event.target.value })} />
+                <span className="xs m">{t('phoneHint')}</span>
+              </div>
               <div className="col" style={{ gap: 8 }} role="group" aria-labelledby={`v2-edit-roles-${user.id}`}>
                 <span id={`v2-edit-roles-${user.id}`} className="lbl">
                   {tu('role')}

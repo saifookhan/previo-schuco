@@ -47,6 +47,7 @@ import {
   duplicateQuoteVariant,
   getQuote,
   getQuotePrintData,
+  setQuoteReferenceById,
   getQuoteRevisionDetail,
   getQuoteRevisions,
   listMyQuotes,
@@ -254,6 +255,15 @@ describe('createQuote', () => {
       await removeTextTemplate(ctx(), closingText.id)
       await removeActivityTemplate(ctx(), activity.id)
     }
+  })
+
+  it("changes the quote's own number and records it, without touching the versions", async () => {
+    const detail = await newQuote('TEST-Q-SVC-REF-OLD')
+    expect(await setQuoteReferenceById(ctx(), actor, detail.quote.id, { reference: 'TEST-Q-SVC-REF-NEW' })).toEqual({ reference: 'TEST-Q-SVC-REF-NEW' })
+    const after = (await getQuote(ctx(), detail.quote.id))!
+    expect(after.quote.reference).toBe('TEST-Q-SVC-REF-NEW')
+    expect(after.version.revision).toBe(detail.version.revision)
+    await expect(setQuoteReferenceById(ctx(), actor, '00000000-0000-4000-8000-000000000000', { reference: 'X' })).rejects.toThrow('Quote not found')
   })
 
   it('is refused for a company that is not a supplier (RLS)', async () => {

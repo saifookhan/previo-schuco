@@ -249,52 +249,6 @@ const UnitsCard = ({ settings }: { settings: CompanySettingsModel }) => {
   )
 }
 
-// ── Sales contacts ("Vostro referente": name, email and phone) ───────────────
-
-const ContactsCard = ({ settings }: { settings: CompanySettingsModel }) => {
-  const { data } = settings
-  const t = useTranslations('settingsCompany')
-  const [phones, setPhones] = useState<Record<string, string>>(() => Object.fromEntries(data.salesContacts.map((c) => [c.id, c.phone ?? ''])))
-  const [saving, setSaving] = useState<string | null>(null)
-  const save = async (userId: string) => {
-    setSaving(userId)
-    await settings.savePhone(userId, phones[userId] ?? '')
-    setSaving(null)
-  }
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('salesContacts')}</CardTitle>
-        <p className="text-sm text-slate-500">{t('salesContactsHint')}</p>
-      </CardHeader>
-      <CardContent className="divide-y divide-slate-100 p-0">
-        {data.salesContacts.map((contact) => {
-          const changed = (phones[contact.id] ?? '') !== (contact.phone ?? '')
-          return (
-            <div key={contact.id} className="flex flex-wrap items-center gap-3 px-6 py-3">
-              <div className="min-w-[180px] flex-1">
-                <p className="text-sm font-medium text-slate-800">{contact.name || contact.email}</p>
-                <p className="text-xs text-slate-500">{contact.email}</p>
-              </div>
-              <Input
-                className="w-48"
-                value={phones[contact.id] ?? ''}
-                placeholder={t('fieldPhone')}
-                aria-label={t('phoneOf', { name: contact.name || contact.email })}
-                onChange={(event) => setPhones((p) => ({ ...p, [contact.id]: event.target.value }))}
-              />
-              <Button variant="outline" disabled={!changed || saving === contact.id} onClick={() => void save(contact.id)} className="gap-2">
-                {saving === contact.id ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                {t('save')}
-              </Button>
-            </div>
-          )
-        })}
-      </CardContent>
-    </Card>
-  )
-}
-
 // ── Saved texts (to start a quote's text modules from) ───────────────────────
 
 const TemplatesCard = ({ settings }: { settings: CompanySettingsModel }) => {
@@ -389,7 +343,6 @@ export const CompanySettings = ({ initialProfile, initialTemplates }: { initialP
     <div className="max-w-3xl space-y-6">
       <ProfileCard initial={data.profile} settings={settings} />
       <UnitsCard settings={settings} />
-      <ContactsCard key={data.salesContacts.map((c) => `${c.id}:${c.phone ?? ''}`).join(',')} settings={settings} />
       <TemplatesCard settings={settings} />
     </div>
   )

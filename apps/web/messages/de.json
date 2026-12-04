@@ -230,7 +230,9 @@
     "activeHint": "Inaktive Benutzer können sich nicht anmelden und werden sofort abgemeldet.",
     "activeSelfHint": "Sie können Ihr eigenes Konto nicht deaktivieren.",
     "statusPendingHint": "Aktiv/inaktiv lässt sich ändern, sobald der Benutzer die Einladung angenommen hat.",
-    "ownAdminRoleHint": "Sie können Ihre eigene Admin-Rolle nicht entfernen."
+    "ownAdminRoleHint": "Sie können Ihre eigene Admin-Rolle nicht entfernen.",
+    "phone": "Telefon",
+    "phoneHint": "Wird auf Angeboten gedruckt, bei denen dieser Benutzer Ansprechpartner ist."
   },
   "settingsRoles": {
     "title": "Rollen",
@@ -1052,7 +1054,8 @@
     "expiredNoReplacement": "„{name}“ (v{version}) ist nicht mehr gültig und hat keine neuere Version: laden Sie eine neue Preisliste hoch, um zu speichern und zu drucken.",
     "uploadNewVersion": "Neue Version hochladen",
     "expiredReplaceable": "Abgelaufene Preisliste für {names}: es gibt eine neuere Version.",
-    "switchToNewer": "Preise aktualisieren"
+    "switchToNewer": "Preise aktualisieren",
+    "referenceFailed": "Die Angebotsnummer konnte nicht gespeichert werden"
   },
   "quotePrint": {
     "title": "Angebotsvorschau",
@@ -1760,7 +1763,8 @@
         "salesContact": "Ansprechpartner Vertrieb",
         "loggedInUser": "Ich (angemeldeter Benutzer)",
         "businessUnit": "Niederlassung",
-        "notes": "Interne Notizen"
+        "notes": "Interne Notizen",
+        "reference": "Angebotsnummer"
       },
       "height": "Höhe mm",
       "width": "Breite mm",
@@ -2154,7 +2158,9 @@
         "allStatuses": "Alle Status",
         "noMatches": "Kein Benutzer entspricht diesen Filtern.",
         "businessUnitsFailed": "Die Geschäftsbereiche konnten nicht geladen werden.",
-        "export": "Exportieren"
+        "export": "Exportieren",
+        "phone": "Telefon",
+        "phoneHint": "Wird auf Angeboten gedruckt, bei denen dieser Benutzer Ansprechpartner ist."
       },
       "company": {
         "capabilities": "Funktionen",

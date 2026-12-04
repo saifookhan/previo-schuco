@@ -148,6 +148,10 @@ export const createQuoteAlternativeRequestSchema = z.object({
 })
 export type CreateQuoteAlternativeRequest = z.infer<typeof createQuoteAlternativeRequestSchema>
 
+/** PATCH /api/sales-quotes/:id/reference — the quote's own number, changed by hand. */
+export const setQuoteReferenceRequestSchema = z.object({ reference: z.string().trim().min(1).max(100) })
+export type SetQuoteReferenceRequest = z.infer<typeof setQuoteReferenceRequestSchema>
+
 /** PATCH /api/sales-quotes/:id/versions/:versionId/label */
 export const setQuoteVariantLabelRequestSchema = z.object({
   label: z

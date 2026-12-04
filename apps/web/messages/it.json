@@ -230,7 +230,9 @@
     "activeHint": "Gli utenti non attivi non possono accedere; vengono disconnessi subito.",
     "activeSelfHint": "Non puoi disattivare il tuo account.",
     "statusPendingHint": "Attivo/non attivo si può cambiare dopo che l’utente ha accettato l’invito.",
-    "ownAdminRoleHint": "Non puoi rimuovere il tuo ruolo di amministratore."
+    "ownAdminRoleHint": "Non puoi rimuovere il tuo ruolo di amministratore.",
+    "phone": "Telefono",
+    "phoneHint": "Stampato sui preventivi in cui questo utente è il referente."
   },
   "settingsRoles": {
     "title": "Ruoli",
@@ -1052,7 +1054,8 @@
     "expiredNoReplacement": "«{name}» (v{version}) non è più valida e non c'è una versione più recente: carica un nuovo listino per poter salvare e stampare.",
     "uploadNewVersion": "Carica nuova versione",
     "expiredReplaceable": "Listino scaduto per {names}: esiste una versione più recente.",
-    "switchToNewer": "Aggiorna prezzi"
+    "switchToNewer": "Aggiorna prezzi",
+    "referenceFailed": "Impossibile salvare il numero del preventivo"
   },
   "quotePrint": {
     "title": "Anteprima Preventivo",
@@ -1760,7 +1763,8 @@
         "salesContact": "Referente commerciale",
         "loggedInUser": "Io (utente collegato)",
         "businessUnit": "Filiale",
-        "notes": "Note interne"
+        "notes": "Note interne",
+        "reference": "Numero preventivo"
       },
       "height": "Altezza mm",
       "width": "Larghezza mm",
@@ -2154,7 +2158,9 @@
         "allStatuses": "Tutti gli stati",
         "noMatches": "Nessun utente corrisponde a questi filtri.",
         "businessUnitsFailed": "Impossibile caricare le unità operative.",
-        "export": "Esporta"
+        "export": "Esporta",
+        "phone": "Telefono",
+        "phoneHint": "Stampato sui preventivi in cui questo utente è il referente."
       },
       "company": {
         "capabilities": "Funzionalità",

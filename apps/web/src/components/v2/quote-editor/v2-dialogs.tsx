@@ -536,24 +536,31 @@ export const VariantsDialog = ({
 
 /** Customer, site, date, contact and branch of the quote (the meta line under the title opens it). */
 export const HeaderDialog = ({
+  reference,
   header,
   printSettings,
   salesContacts,
   businessUnits,
   readOnly,
+  onSaveReference,
   onSave,
   onClose,
 }: {
+  /** The quote's own number, saved on its own (it belongs to the quote, not to a version). */
+  reference: string
   header: QuoteHeader
   printSettings: QuotePrintSettings
   salesContacts: SalesContact[]
   businessUnits: BusinessUnit[]
   readOnly: boolean
+  onSaveReference: (reference: string) => Promise<boolean>
   onSave: (header: QuoteHeader, printSettings: QuotePrintSettings) => void
   onClose: () => void
 }) => {
   const t = useTranslations('v2.editor')
   const [draft, setDraft] = useState(header)
+  const [number, setNumber] = useState(reference)
+  const [saving, setSaving] = useState(false)
   const [print, setPrint] = useState(printSettings)
   const contact = salesContacts.find((c) => c.id === print.salesContactUserId)
   const units = contact ? businessUnits.filter((unit) => contact.businessUnitIds.includes(unit.id)) : businessUnits
@@ -598,8 +605,17 @@ export const HeaderDialog = ({
             <button
               type="button"
               className="btn p"
-              disabled={!draft.customerName.trim()}
-              onClick={() => onSave({ ...draft, customerName: draft.customerName.trim() }, print)}
+              disabled={saving || !draft.customerName.trim() || !number.trim()}
+              onClick={() => {
+                const next = number.trim()
+                const apply = () => onSave({ ...draft, customerName: draft.customerName.trim() }, print)
+                if (next === reference) return apply()
+                setSaving(true)
+                void onSaveReference(next).then((saved) => {
+                  setSaving(false)
+                  if (saved) apply()
+                })
+              }}
             >
               {t('apply')}
             </button>
@@ -607,6 +623,10 @@ export const HeaderDialog = ({
         </>
       }
     >
+      <div className="fld">
+        <label htmlFor="v2-header-reference">{t('header.reference')} *</label>
+        <input id="v2-header-reference" className="inp" disabled={readOnly} maxLength={100} value={number} onChange={(event) => setNumber(event.target.value)} />
+      </div>
       {text('customerName', true)}
       <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
         <div className="sp">{text('customerAddress')}</div>

@@ -325,6 +325,8 @@ export const V2QuoteEditor = ({ initialDetail, families, profile, initialTemplat
       ) : null}
       {headerOpen ? (
         <HeaderDialog
+          reference={quote.reference}
+          onSaveReference={model.setReference}
           header={shown.header}
           printSettings={shown.printSettings}
           salesContacts={profile?.salesContacts ?? []}

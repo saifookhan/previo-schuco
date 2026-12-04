@@ -177,4 +177,11 @@ describe('updateCompanyUser', () => {
     expect(same).toMatchObject({ name: null, status: 'active' })
     expect(await countEntries()).toBe(before)
   })
+
+  it("sets and clears a user's phone, and leaves it alone when it is left out", async () => {
+    const roleIds = ['user']
+    expect((await updateCompanyUser(ctx(), adminActor(), salesA, { name: null, roleIds, phone: '+39 02 111' })).phone).toBe('+39 02 111')
+    expect((await updateCompanyUser(ctx(), adminActor(), salesA, { name: 'Sara', roleIds })).phone).toBe('+39 02 111')
+    expect((await updateCompanyUser(ctx(), adminActor(), salesA, { name: 'Sara', roleIds, phone: null })).phone).toBeNull()
+  })
 })

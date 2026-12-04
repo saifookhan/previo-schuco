@@ -9,6 +9,8 @@ export const userDtoSchema = z.object({
   id: z.string().uuid(),
   email: z.string().email(),
   name: z.string().nullable(),
+  /** The phone printed on quotes where the user is the sales contact. */
+  phone: z.string().nullable(),
   status: z.enum(['pending_approval', 'invited', 'invite_failed', 'active', 'inactive']),
   /** Primary (highest-ranked) role. */
   role: z.object({
@@ -93,6 +95,13 @@ export const updateUserRequestSchema = z.object({
     .array(roleIdSchema)
     .min(1)
     .transform((ids) => [...new Set(ids)]),
+  /** Blank clears the phone; left out keeps it. */
+  phone: z
+    .string()
+    .trim()
+    .max(50)
+    .transform((phone) => phone || null)
+    .optional(),
   status: z.enum(['active', 'inactive']).optional(),
 })
 
