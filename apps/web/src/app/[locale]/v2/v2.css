@@ -262,7 +262,13 @@
 .v2 input.cell.v2-manual{color:var(--ac);box-shadow:inset 0 0 0 1.5px var(--ac),0 0 0 3px var(--acs)}
 /* Print preview (/v2/print/...): the window scrolls, and each A4 sheet prints as one page. Sheet text is the board's 11px scaled to real A4. */
 .v2.v2-print{height:auto;min-height:100vh;overflow:visible}
-.v2 .v2-sheets{display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px 0}
+.v2 .v2-sheets{display:flex;flex-direction:column;align-items:safe center;gap:28px;padding:28px 0;zoom:var(--sheet-zoom,1)}
+.v2 .v2-sheet-viewer{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:rgba(17,22,20,.88)}
+.v2 .v2-sheet-viewer .vb{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;color:#fff;flex:none}
+.v2 .v2-sheet-viewer .vb .btn{color:#fff}
+.v2 .v2-sheet-viewer .vb .btn:hover{background:rgba(255,255,255,.14)}
+.v2 .v2-sheet-viewer .vb .btn.p{background:#fff;color:#111614}
+.v2 .v2-sheet-viewer iframe{flex:1;min-height:0;width:100%;border:0;background:transparent}
 .v2 .v2-sheet{width:210mm;height:297mm;background:#fff;box-shadow:var(--sh2);border-radius:4px;display:flex;flex-direction:column;overflow:hidden}
 .v2 .v2-sheet-text{font-size:14.08px;line-height:1.5;color:#111614}
 .v2 .v2-print-rich p{margin:0 0 .4em}
@@ -308,7 +314,7 @@
   @page{size:A4;margin:0}
   .v2.v2-print{background:#fff}
   .v2 .v2-print-bar{display:none!important}
-  .v2 .v2-sheets{padding:0;gap:0}
+  .v2 .v2-sheets{padding:0;gap:0;zoom:1}
   .v2 .v2-sheet{box-shadow:none;border-radius:0;break-after:page}
   .v2 .v2-sheet:last-child{break-after:auto}
 }

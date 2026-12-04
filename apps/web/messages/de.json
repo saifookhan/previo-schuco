@@ -1898,7 +1898,10 @@
       "netTotal": "Netto gesamt",
       "vat": "MwSt. {rate}",
       "total": "Gesamt",
-      "payments": "Zahlungen"
+      "payments": "Zahlungen",
+      "zoomOut": "Verkleinern",
+      "zoomIn": "Vergrößern",
+      "openInNewTab": "In neuem Tab öffnen"
     },
     "dashboard": {
       "title": "Dashboard",

@@ -16,7 +16,7 @@ import {
   type SalesContact,
 } from '@schuco/contracts'
 import { useTranslations } from 'next-intl'
-import { Fragment, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { familyImageSrc, imagesFor, usePrintPages, useQuotePrintDocument, type ContentItem } from '@/components/quote-print/use-quote-print'
 
@@ -446,6 +446,9 @@ export const V2QuotePrint = ({
   const t = useTranslations('quotePrint')
   const tv = useTranslations('v2.print')
   const euro = useEuro()
+  // Inside the editor's preview window, which has the close and print buttons.
+  const [embedded, setEmbedded] = useState(false)
+  useEffect(() => setEmbedded(window.self !== window.top), [])
   const { shown, savedSettings, failed, saving, familyImages, imageChoices, discountRequired, changeSettings, toggleImage } = useQuotePrintDocument(data, unsaved)
   const items = useMemo(() => (shown ? buildItems({ document: shown, familyImages, t, tv, euro }) : []), [shown, familyImages, t, tv, euro])
   const { pages, measureRef } = usePrintPages(items, CONTENT_H)
@@ -472,10 +475,12 @@ export const V2QuotePrint = ({
 
   return (
     <>
-      <div className="row v2-print-bar" style={{ height: 64, padding: '0 20px', gap: 12, background: 'var(--bg)', boxShadow: '0 1px 0 var(--l1)', position: 'sticky', top: 0, zIndex: 4 }}>
-        <button type="button" className="btn g i" aria-label={t('close')} onClick={() => window.close()}>
-          <X size={18} />
-        </button>
+      <div className="row v2-print-bar" style={{ height: embedded ? 52 : 64, padding: '0 20px', gap: 12, background: 'var(--bg)', boxShadow: '0 1px 0 var(--l1)', position: 'sticky', top: 0, zIndex: 4 }}>
+        {embedded ? null : (
+          <button type="button" className="btn g i" aria-label={t('close')} onClick={() => window.close()}>
+            <X size={18} />
+          </button>
+        )}
         <span className="h3">{tv('title')}</span>
         {pages ? <span className="s m">{t('pages', { count: total })}</span> : null}
         <span className="sp" />
@@ -490,10 +495,12 @@ export const V2QuotePrint = ({
           onChange={(change) => void changeSettings(change)}
           onToggleImage={toggleImage}
         />
-        <button type="button" className="btn p" onClick={() => window.print()}>
-          <Printer size={16} />
-          {t('print')}
-        </button>
+        {embedded ? null : (
+          <button type="button" className="btn p" onClick={() => window.print()}>
+            <Printer size={16} />
+            {t('print')}
+          </button>
+        )}
       </div>
 
       <div

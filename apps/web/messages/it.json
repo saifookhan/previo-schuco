@@ -1898,7 +1898,10 @@
       "netTotal": "Totale netto",
       "vat": "IVA {rate}",
       "total": "Totale",
-      "payments": "Pagamenti"
+      "payments": "Pagamenti",
+      "zoomOut": "Riduci",
+      "zoomIn": "Ingrandisci",
+      "openInNewTab": "Apri in una nuova scheda"
     },
     "dashboard": {
       "title": "Dashboard",

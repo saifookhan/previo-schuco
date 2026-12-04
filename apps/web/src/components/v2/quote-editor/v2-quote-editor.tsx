@@ -17,6 +17,8 @@ import { StatusBadge } from '../status-badge'
 import { useDismiss } from '../use-dismiss'
 import { useV2Crumbs } from '../v2-shell'
 import { V2Closing, TextModuleCard } from './v2-closing'
+import { V2Portal } from '../portal'
+import { V2PreviewViewer } from './v2-preview-viewer'
 import { AddFamilyDialog, HeaderDialog, SaveDialog, StatusMenu, VariantsDialog } from './v2-dialogs'
 import { V2FamilyCard } from './v2-family-card'
 import { V2HistoryPanel } from './v2-history'
@@ -43,7 +45,8 @@ export const V2QuoteEditor = ({ initialDetail, families, profile, initialTemplat
   const t = useTranslations('v2.editor')
   const format = useFormatter()
   const sensors = useDragSensors()
-  const model = useQuoteEditorModel({ initialDetail, initialTemplates, quotePath: (id) => `/v2/quotes/${id}`, printPath: (id) => `/v2/print/quotes/${id}` })
+  const [previewSrc, setPreviewSrc] = useState<string | null>(null)
+  const model = useQuoteEditorModel({ initialDetail, initialTemplates, quotePath: (id) => `/v2/quotes/${id}`, printPath: (id) => `/v2/print/quotes/${id}`, onPreview: setPreviewSrc })
   const { quote, version, detail, shown, readOnly, canEdit, dirty, viewing, actionBusy } = model
   const [statusOpen, setStatusOpen] = useState(false)
   const [headerOpen, setHeaderOpen] = useState(false)
@@ -374,6 +377,14 @@ export const V2QuoteEditor = ({ initialDetail, families, profile, initialTemplat
           }}
           onClose={() => model.setMatrixOpen(false)}
         />
+      ) : null}
+      {previewSrc ? (
+        <V2Portal>
+          <V2PreviewViewer src={previewSrc} title={`${quote.reference} · V${version.version}A${version.alternative}`} onClose={() => {
+              setPreviewSrc(null)
+              void model.reloadAfterPreview()
+            }} />
+        </V2Portal>
       ) : null}
     </QuoteEditorProvider>
   )

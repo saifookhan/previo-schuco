@@ -46,13 +46,15 @@ interface QuoteEditorModelOptions {
   quotePath: (quoteId: string) => string
   /** Where the print preview opens: the current app's or the design's. */
   printPath: (quoteId: string) => string
+  /** Shows the preview inside the page (given its URL) instead of opening it in a new tab. */
+  onPreview?: (url: string) => void
 }
 
 /**
  * Everything the quote builder does, without its markup: the edited document, live catalog prices,
  * expired families, saving, statuses, variants and history. Shared by the current editor and the v2 design.
  */
-export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath, printPath }: QuoteEditorModelOptions) => {
+export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath, printPath, onPreview }: QuoteEditorModelOptions) => {
   const t = useTranslations('quoteEditor')
   const router = useRouter()
   const { user, can } = useAuth()
@@ -554,6 +556,22 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
     setHistoryOpen(false)
   }
 
+  /**
+   * After the preview window closes: its print settings are saved on the server as they change, so a clean editor
+   * takes the saved version (and its revision) again. A dirty one keeps the user's edits; their save then reports the conflict.
+   */
+  const reloadAfterPreview = async () => {
+    if (dirty) return
+    try {
+      const response = await fetch(`/api/sales-quotes/${quote.id}?version=${version.version}&alternative=${version.alternative}`, { cache: 'no-store' })
+      if (!response.ok) return
+      const next = (await response.json()) as SalesQuoteDetailResponse
+      if (next.version.revision !== version.revision) applyDetail(next)
+    } catch {
+      // The editor keeps what it has; the next save reports a conflict if the settings changed.
+    }
+  }
+
   const openPreview = () => {
     const url = `${printPath(quote.id)}?version=${version.version}&alternative=${version.alternative}`
     if (dirty) {
@@ -561,11 +579,14 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
         window.sessionStorage.setItem(previewStorageKey(quote.id), JSON.stringify(document))
       } catch {
         showToast(t('previewUnsavedFailed'), 'error')
+        return
       }
-      window.open(`${url}&unsaved=1`, '_blank')
+      if (onPreview) onPreview(`${url}&unsaved=1`)
+      else window.open(`${url}&unsaved=1`, '_blank')
       return
     }
-    window.open(url, '_blank')
+    if (onPreview) onPreview(url)
+    else window.open(url, '_blank')
   }
 
   const discountRequired = shown.families.some((family) => family.lines.some((line) => line.discountPct !== 0))
@@ -664,6 +685,7 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
     createDuplicate,
     viewRevision,
     openPreview,
+    reloadAfterPreview,
     discountRequired,
     imageChoices,
     togglePrintImage,

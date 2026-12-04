@@ -1898,7 +1898,10 @@
       "netTotal": "Net total",
       "vat": "VAT {rate}",
       "total": "Total",
-      "payments": "Payments"
+      "payments": "Payments",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "openInNewTab": "Open in new tab"
     },
     "dashboard": {
       "title": "Dashboard",
