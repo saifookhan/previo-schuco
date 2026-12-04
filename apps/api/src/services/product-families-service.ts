@@ -90,7 +90,9 @@ import {
   type RecordHistoryQuery,
 } from '@schuco/contracts'
 
-import { buildFamiliesListWorkbook, buildFamilyWorkbook } from '../lib/exports/families-workbook'
+import { buildFamilyWorkbook } from '../lib/exports/families-workbook'
+import { safeFileName } from '../lib/exports/workbook'
+import { buildZip } from '../lib/exports/zip'
 import { isUuid } from '../lib/uuid'
 import { extractEmbeddedImages } from '../lib/excel-import/extract-embedded-images'
 import { MAX_PRODUCT_FAMILY_IMAGES, MANAGED_IMAGE_SLOT_COUNT, planImageSlots } from '../lib/excel-import/image-slots'
@@ -1150,14 +1152,24 @@ export const isFamilyInCompanyLibrary = (ctx: TenantContext, familyId: string): 
   withTenantDb(ctx, (tx) => isProductFamilyInLibrary(tx, ctx.effectiveCompanyId, familyId))
 
 /**
- * The families list as a workbook: the ones in `ids` (archived ones too, as the list may show them), or all the
- * caller sees when `ids` is empty.
+ * The families as a zip with one full workbook per family (see `buildFamilyWorkbook`): the ones in `ids` (archived
+ * ones too, as the list may show them), or all the caller sees when `ids` is empty. Null when there are none.
  */
-export const exportFamiliesList = async (ctx: TenantContext, options: { includeOutOfLibrary: boolean }, ids: string[]): Promise<Buffer> => {
+export const exportFamiliesList = async (ctx: TenantContext, options: { includeOutOfLibrary: boolean }, ids: string[]): Promise<Buffer | null> => {
   const wanted = new Set(ids)
-  const families = (await listProductFamilies(ctx, { ...options, includeArchived: ids.length > 0, includeCounts: true })).filter((family) => wanted.size === 0 || wanted.has(family.id))
-  return buildFamiliesListWorkbook(families)
+  const families = (await listProductFamilies(ctx, { ...options, includeArchived: ids.length > 0 })).filter((family) => wanted.size === 0 || wanted.has(family.id))
+  if (families.length === 0) return null
+
+  const files: { name: string; data: Buffer }[] = []
+  // A few at a time: each family loads all its lines, options and price tables.
+  for (let start = 0; start < families.length; start += EXPORT_CONCURRENCY) {
+    const batch = await Promise.all(families.slice(start, start + EXPORT_CONCURRENCY).map((family) => exportFamily(ctx, family.id)))
+    for (const exported of batch) if (exported) files.push({ name: `${safeFileName(exported.name, 'family')}.xlsx`, data: exported.data })
+  }
+  return buildZip(files)
 }
+
+const EXPORT_CONCURRENCY = 4
 
 /** One family with everything it holds, as a workbook; null when it doesn't exist or isn't visible. */
 export const exportFamily = async (ctx: TenantContext, familyId: string): Promise<{ name: string; data: Buffer } | null> => {

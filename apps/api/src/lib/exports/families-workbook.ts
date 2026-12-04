@@ -1,40 +1,8 @@
-import type { ProductFamilyDetail, ProductFamilyListItem } from '@schuco/db'
+import type { ProductFamilyDetail } from '@schuco/db'
 
 import { buildWorkbook, type Cell, type SheetSpec } from './workbook'
 
-const date = (value: Date | string | null | undefined): string => (value ? new Date(value).toISOString().slice(0, 10) : '')
 const yesNo = (value: boolean): string => (value ? 'Yes' : 'No')
-
-/** The families list as a workbook: one row per family, with what the list shows. */
-export const buildFamiliesListWorkbook = (families: ProductFamilyListItem[]): Buffer =>
-  buildWorkbook([
-    {
-      name: 'Product families',
-      columns: [
-        'Name', 'Technical name', 'Category', 'Brand', 'Version', 'Owner', 'Published', 'Ready for invoicing', 'With price list',
-        'Price valid from', 'Price valid to', 'In library', 'Favorite', 'Product lines', 'Shared with', 'Archived', 'Updated',
-      ],
-      rows: families.map((family) => [
-        family.name,
-        family.technicalName ?? '',
-        family.category ?? '',
-        family.brand ?? '',
-        family.version,
-        family.ownerCompanyName ?? '',
-        yesNo(family.isPublished),
-        yesNo(family.readyForInvoicing),
-        yesNo(family.hasPriceList),
-        family.priceValidFrom ?? '',
-        family.priceValidTo ?? '',
-        yesNo(family.inLibrary),
-        yesNo(family.isFavorite),
-        family.productLineCount ?? '',
-        family.shareCount ?? '',
-        family.archivedAt ? date(family.archivedAt) : '',
-        date(family.updatedAt),
-      ]),
-    },
-  ])
 
 /**
  * One family with everything it holds, as the sheets of its Excel import: "Product Family" (Label/Value rows),

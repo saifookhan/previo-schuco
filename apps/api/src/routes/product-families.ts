@@ -295,13 +295,14 @@ productFamilies.post('/', requireAuth, requirePermission('catalog.edit'), async 
 })
 
 /**
- * The families list as an Excel file: all the caller sees (GET), or the ones named in the body's `ids` (POST, what
- * the list's filters show; a long list doesn't fit in a URL). Registered before `/:id`.
+ * The families as a zip of Excel files, one per family with everything in it: all the caller sees (GET), or the
+ * ones named in the body's `ids` (POST, what the list's filters show; a long list doesn't fit in a URL).
+ * Registered before `/:id`.
  */
 const exportFamilies = async (c: Context<{ Variables: AuthVariables }>, ids: string[]) => {
   const ctx = { effectiveCompanyId: c.get('effectiveCompanyId'), isSuperAdmin: c.get('isSuperAdmin') }
   const data = await exportFamiliesList(ctx, { includeOutOfLibrary: await hasPermission(c, LIBRARY_PERMISSION) }, ids)
-  return download(data, 'product-families', 'xlsx')
+  return data ? download(data, 'product-families', 'zip') : c.json({ error: 'There are no product families to export' }, 404)
 }
 productFamilies.get('/export', requireAuth, requirePermission('catalog.view'), (c) => exportFamilies(c, []))
 productFamilies.post('/export', requireAuth, requirePermission('catalog.view'), async (c) => {
