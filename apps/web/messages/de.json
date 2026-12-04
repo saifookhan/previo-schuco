@@ -1789,7 +1789,7 @@
       "markAlternative": "Als Alternative markieren",
       "markFamilyAlternative": "Familie als Alternative markieren",
       "markup": "Aufschlag",
-      "markupHint": "Zusätzlicher Aufschlag auf den Preis: 100 = keiner, 110 = +10 %. Der Rabatt gilt danach.",
+      "markupHint": "Aufschlag auf den Preis: 100 = keiner, 110 = +10 %. Der Rabatt gilt danach.",
       "more": "Mehr",
       "moveDown": "Nach unten",
       "moveUp": "Nach oben",
@@ -1865,7 +1865,12 @@
       "markedUpHint": "€/Stk mit dem zusätzlichen Aufschlag, vor dem Rabatt.",
       "rename": "In diesem Angebot umbenennen",
       "resetName": "Zurück zum Katalognamen",
-      "addLines": "{count, plural, one {# Position} other {# Positionen}} hinzufügen"
+      "addLines": "{count, plural, one {# Position} other {# Positionen}} hinzufügen",
+      "hours": "Montage h",
+      "area": "m²",
+      "areaHint": "Gesamtfläche: Menge × Breite × Höhe.",
+      "vatHeader": "MwSt",
+      "hoursHint": "Montagestunden pro Stück."
     },
     "print": {
       "title": "Angebotsvorschau",

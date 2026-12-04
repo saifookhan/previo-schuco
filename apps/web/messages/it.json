@@ -1789,7 +1789,7 @@
       "markAlternative": "Segna come alternativa",
       "markFamilyAlternative": "Segna la famiglia come alternativa",
       "markup": "Ricarico",
-      "markupHint": "Ricarico extra sul prezzo: 100 = nessuno, 110 = +10%. Lo sconto si applica dopo.",
+      "markupHint": "Ricarico sul prezzo: 100 = nessuno, 110 = +10%. Lo sconto si applica dopo.",
       "more": "Altro",
       "moveDown": "Sposta giù",
       "moveUp": "Sposta su",
@@ -1865,7 +1865,12 @@
       "markedUpHint": "€/pz con il ricarico extra, prima dello sconto.",
       "rename": "Rinomina in questo preventivo",
       "resetName": "Torna al nome del catalogo",
-      "addLines": "Aggiungi {count, plural, one {# riga} other {# righe}}"
+      "addLines": "Aggiungi {count, plural, one {# riga} other {# righe}}",
+      "hours": "Ore posa",
+      "area": "m²",
+      "areaHint": "Superficie totale: quantità × larghezza × altezza.",
+      "vatHeader": "IVA",
+      "hoursHint": "Ore di posa per pezzo."
     },
     "print": {
       "title": "Anteprima preventivo",

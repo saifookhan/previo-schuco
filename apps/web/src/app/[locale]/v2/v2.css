@@ -250,6 +250,11 @@
 .v2 input.cell:focus{box-shadow:inset 0 0 0 1.5px var(--ac),0 0 0 3px var(--acs)}
 .v2 input.cell:disabled,.v2 input.inp:disabled{background:transparent;box-shadow:none;cursor:default}
 .v2 .qt td input.cell{height:30px}
+/* Room for a row's open menu inside the scroller (padding and negative margin), and a table that scrolls rather than spills when the card is narrow. */
+.v2 .qtw{overflow-x:auto;padding-bottom:360px;margin-bottom:-360px}
+.v2 .qtw .qt{min-width:1040px}
+.v2 .qt th,.v2 .qt td{padding-left:6px;padding-right:6px}
+.v2 .qt td select.cell{border:0;font:inherit;color:inherit;outline:0;cursor:pointer;height:30px}
 .v2 .mi:disabled{opacity:.45;cursor:not-allowed}
 .v2 .v2-drawer{position:fixed;top:8px;right:8px;bottom:8px;z-index:40;background:var(--canvas);border-radius:16px;box-shadow:var(--sh3)}
 /* The rich-text editor keeps its own (Tailwind) look inside a text module card. */
@@ -285,8 +290,6 @@
 .v2 .g4 .stat:nth-child(even){box-shadow:-1px 0 0 var(--l1)}
 .v2 .g4 .stat:nth-child(n+3){box-shadow:0 -1px 0 var(--l1)}
 .v2 .g4 .stat:nth-child(4){box-shadow:-1px 0 0 var(--l1),0 -1px 0 var(--l1)}
-.v2 .qtw{overflow-x:auto;padding-bottom:260px;margin-bottom:-260px}
-.v2 .qtw .qt{min-width:820px}
 .v2 .fh{flex-wrap:wrap}
 .v2 .fh>.col.sp{flex:1 1 140px}
 .v2 .g2,.v2 .ovw,.v2 .cls{grid-template-columns:minmax(0,1fr)}

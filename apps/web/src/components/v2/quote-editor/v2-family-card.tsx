@@ -202,6 +202,9 @@ export const V2FamilyCard = ({ family, onChange, onDelete, onDuplicate, onMove, 
                 <th>{t('line')}</th>
                 <th className="ct">{t('qty')}</th>
                 <th>{t('size')}</th>
+                <th className="rt" title={t('areaHint')}>
+                  {t('area')}
+                </th>
                 <th className="rt">{t('unitPrice')}</th>
                 <th className="rt" title={t('markupHint')}>
                   {t('markup')}
@@ -211,6 +214,10 @@ export const V2FamilyCard = ({ family, onChange, onDelete, onDuplicate, onMove, 
                 </th>
                 <th className="rt">{t('discount')}</th>
                 <th className="rt">{t('total')}</th>
+                <th className="rt">{t('vatHeader')}</th>
+                <th className="rt" title={t('hoursHint')}>
+                  {t('hours')}
+                </th>
                 <th />
               </tr>
             </thead>

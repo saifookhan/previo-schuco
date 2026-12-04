@@ -1,7 +1,7 @@
 'use client'
 
-import { lineMarkedUpUnitPrice, lineTotal, type QuoteLine } from '@schuco/contracts'
-import { useTranslations } from 'next-intl'
+import { lineMarkedUpUnitPrice, lineTotal, lineTotalM2, vatRateSchema, type QuoteLine, type VatRate } from '@schuco/contracts'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react'
 
 import { catalogPricingKey, lineCharacteristics } from '@/components/quote-editor/catalog'
@@ -569,6 +569,8 @@ interface V2LineRowProps {
 export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragHandleProps, setNodeRef, style }: V2LineRowProps) => {
   const t = useTranslations('v2.editor')
   const euro = useEuro()
+  const format = useFormatter()
+  const area = lineTotalM2(line)
   const { readOnly, priceErrors, pricing, breakdowns, requestBreakdown } = useQuoteEditor()
   const [expanded, setExpanded] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -646,7 +648,7 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
         </td>
         <td style={{ position: 'relative', paddingTop: 8, paddingBottom: 8 }}>
           {fromCatalog ? (
-            <div className="row" style={{ gap: 6, maxWidth: 340 }}>
+            <div className="row" style={{ gap: 6, maxWidth: 260 }}>
               <span className="ell">{line.name}</span>
               {line.isAlternative ? (
                 <span className="bd" style={{ height: 20, fontSize: 11, flex: 'none' }}>
@@ -671,7 +673,7 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
             />
           )}
           {canExpand ? (
-            <div className="xs m ell" style={{ maxWidth: 340 }}>
+            <div className="xs m ell" style={{ maxWidth: 260 }}>
               <button type="button" className="chtog" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
                 {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                 {expanded ? t('hideCharacteristics') : t('characteristics')}
@@ -712,6 +714,7 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
           </span>
           <NumberCell value={line.heightMm} format={formatPlain} parse={parseSize} label={t('height')} disabled={disabled} onCommit={(heightMm) => update({ heightMm })} />
         </td>
+        <td className="rt num s m">{area === null ? '—' : format.number(area, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
         <td className="rt num">
           <div className="col" style={{ alignItems: 'flex-end', gap: 2 }}>
             <span className="row" style={{ gap: 4, color: line.priceMode === 'manual' && fromCatalog ? 'var(--ac)' : undefined }}>
@@ -758,6 +761,36 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
         <td className="rt num" style={{ fontWeight: 400 }}>
           {euro(lineTotal(line))}
         </td>
+        <td className="rt">
+          <select
+            className="cell num"
+            style={{ width: 64 }}
+            value={line.vatRate}
+            disabled={disabled}
+            aria-label={t('vatHeader')}
+            onChange={(event) => update({ vatRate: event.target.value as VatRate })}
+          >
+            {vatRateSchema.options.map((rate) => (
+              <option key={rate} value={rate}>
+                {rate}
+              </option>
+            ))}
+          </select>
+        </td>
+        <td className="rt num">
+          <NumberCell
+            value={line.installationHours}
+            format={formatPlain}
+            parse={(text) => {
+              const hours = parseDecimal(text)
+              return Number.isFinite(hours) ? Math.min(100_000, Math.max(0, hours)) : null
+            }}
+            label={t('hours')}
+            disabled={disabled}
+            width={56}
+            onCommit={(installationHours) => update({ installationHours })}
+          />
+        </td>
         <td style={{ width: 36, padding: '0 6px 0 0' }}>
           {readOnly ? null : <RowMenu line={line} fromCatalog={fromCatalog} onChange={update} onDuplicate={onDuplicate} onDelete={onDelete} />}
         </td>
@@ -766,7 +799,7 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
         <tr className="ex-panel">
           <td />
           <td />
-          <td colSpan={9} style={{ padding: '0 10px 16px' }}>
+          <td colSpan={12} style={{ padding: '0 10px 16px' }}>
             <div className="col" style={{ gap: 4 }}>
               {breakdown ? (
                 <div className="row" style={{ gap: 12, flexWrap: 'wrap', minHeight: 36 }}>
