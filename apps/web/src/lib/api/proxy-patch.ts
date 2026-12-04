@@ -42,3 +42,24 @@ export const proxyEmpty = async (apiPath: string, method: 'GET' | 'POST' | 'DELE
   const data = await response.json().catch(() => ({ error: 'Invalid response from API' }))
   return NextResponse.json(data, { status: response.status })
 }
+
+/** Forwards a file download (Excel, zip) to the core API and streams it back with its name and type. */
+export const proxyDownload = async (apiPath: string): Promise<NextResponse> => {
+  const headers = await buildAuthHeaders()
+  if (!headers) {
+    return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+  }
+
+  const response = await fetch(`${authConfig.apiUrl}${apiPath}`, { headers, cache: 'no-store' })
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({ error: 'Invalid response from API' }))
+    return NextResponse.json(data, { status: response.status })
+  }
+  return new NextResponse(response.body, {
+    headers: {
+      'Content-Type': response.headers.get('Content-Type') ?? 'application/octet-stream',
+      'Content-Disposition': response.headers.get('Content-Disposition') ?? 'attachment',
+      'Cache-Control': 'no-store',
+    },
+  })
+}

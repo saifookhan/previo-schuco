@@ -27,6 +27,7 @@ import {
   getQuotePrintData,
   getQuoteRevisionDetail,
   getQuoteRevisions,
+  exportAllQuotes,
   listMyQuotes,
   priceQuoteLines,
   promoteQuoteVariant,
@@ -38,6 +39,7 @@ import {
   setQuoteVersionStatusById,
   type QuoteActor,
 } from '../services/quotes-service'
+import { download } from '../lib/exports/download'
 import { rejectNonUuidParams } from '../lib/uuid'
 import type { AuthVariables } from '../middleware/auth'
 import { requireAuth, requirePermission, requireRoles } from '../middleware/auth'
@@ -126,6 +128,12 @@ salesQuotes.post('/price-lines', requireAuth, requirePermission('quote.edit'), a
     return c.json({ error: 'Invalid request', issues: parsed.error.issues }, 400)
   }
   return c.json({ lines: await priceQuoteLines(ctxFrom(c), parsed.data) })
+})
+
+/** Every quote of the company as a zip: one Excel file per quote with all its variants and lines. */
+salesQuotes.get('/export', requireAuth, requirePermission('quote.view'), async (c) => {
+  const zip = await exportAllQuotes(ctxFrom(c))
+  return zip ? download(zip, 'quotes', 'zip') : c.json({ error: 'There are no quotes to export' }, 404)
 })
 
 /** A quote with one variant (`?version=N&alternative=M`, default the latest version's A1). */

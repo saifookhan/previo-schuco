@@ -19,7 +19,9 @@ import {
 
 import type { RolePermissionMatrix } from '@schuco/contracts'
 
+import { buildUsersWorkbook } from '../lib/exports/users-workbook'
 import { logger } from '../lib/logger'
+import { toAdminUserDto, toUserDto } from '../lib/user-dto'
 import { canGrantByPermissions, canGrantRoles } from '../lib/role-hierarchy'
 import { withTenantDb, type TenantContext } from '../lib/tenant-db'
 import { issueInviteToken, issuePasswordResetToken } from './auth-service'
@@ -493,3 +495,9 @@ export const sendAccessEmail = async (ctx: TenantContext, actor: InviteActor, us
   }
   return 'invite'
 }
+
+/** The users of the caller's company (or the company a super-admin acts as) as a workbook. */
+export const exportCompanyUsers = async (ctx: TenantContext): Promise<Buffer> => buildUsersWorkbook((await listUsersForCompany(ctx)).map(toUserDto))
+
+/** Every user on the platform as a workbook (the super-admin route). */
+export const exportAllUsers = async (ctx: TenantContext): Promise<Buffer> => buildUsersWorkbook((await listAllUsers(ctx)).map(toAdminUserDto))

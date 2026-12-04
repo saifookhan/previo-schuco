@@ -18,6 +18,7 @@ import {
   type SalesQuoteDetailResponse,
 } from '@schuco/contracts'
 
+import { ExportButton } from './export-button'
 import { Check, ChevronDown, ChevronRight, Copy, File, Layers, More, Plus, Search, Sliders, Sort, Star, X } from './icons'
 import { useEuro } from './format'
 import { shownVariant, StatusBadge } from './status-badge'
@@ -344,6 +345,8 @@ export const V2QuotesList = ({ quotes, loadFailed }: { quotes: QuoteSummary[]; l
         <div className="col sp">
           <h1 className="h1">{t('title')}</h1>
         </div>
+        {/* Not offered with nothing listed: the file would be empty, and the download link would save the error. */}
+        {quotes.length > 0 ? <ExportButton href="/api/sales-quotes/export" label={t('exportAll')} /> : null}
       </div>
 
       <div className="tabs" role="tablist">

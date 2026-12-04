@@ -73,6 +73,9 @@ import {
   type SetQuoteVariantLabelRequest,
 } from '@schuco/contracts'
 
+import { buildQuoteWorkbook } from '../lib/exports/quote-workbook'
+import { safeFileName } from '../lib/exports/workbook'
+import { buildZip } from '../lib/exports/zip'
 import { diffQuoteDocuments } from '../lib/quote-diff'
 import { sanitizeRichText } from '../lib/sanitize-rich-text'
 import { withTenantDb, type TenantContext } from '../lib/tenant-db'
@@ -581,6 +584,31 @@ export const getQuote = (
     if (!quote) return null
     const version = versionNumber ?? quote.latestVersion
     return loadDetail(tx, ctx.effectiveCompanyId, quote, version, await alternativeOnVersion(tx, quote.id, version, alternativeNumber))
+  })
+
+/**
+ * Every quote of the company, archived ones too, as a zip with one workbook per quote: header, all variants, all
+ * lines and the closing (see `buildQuoteWorkbook`). Null when there are no quotes.
+ */
+const EXPORT_CONCURRENCY = 4
+
+export const exportAllQuotes = (ctx: TenantContext): Promise<Buffer | null> =>
+  listMyQuotes(ctx, { includeArchived: true }).then(async (quotes) => {
+    if (quotes.length === 0) return null
+    const files: { name: string; data: Buffer }[] = []
+    // A few quotes at a time: each variant is its own read, and one after another would take minutes for a big company.
+    for (let start = 0; start < quotes.length; start += EXPORT_CONCURRENCY) {
+      files.push(
+        ...(await Promise.all(
+          quotes.slice(start, start + EXPORT_CONCURRENCY).map(async (quote) => {
+            const details = await Promise.all(quote.variants.map((variant) => getQuote(ctx, quote.id, variant.version, variant.alternative)))
+            const versions: QuoteVersion[] = details.flatMap((detail) => (detail ? [detail.version] : []))
+            return { name: `${safeFileName(quote.reference, 'quote')}.xlsx`, data: buildQuoteWorkbook(quote, versions) }
+          }),
+        )),
+      )
+    }
+    return buildZip(files)
   })
 
 // ── Creating ──────────────────────────────────────────────────────────────────

@@ -48,6 +48,8 @@ import {
   canManageProductFamily,
   getProductFamilyHistory,
   importProductFamilyFromExcel,
+  exportFamiliesList,
+  exportFamily,
   listProductFamilies,
   removeProductFamilyImage,
   uploadProductFamilyImage,
@@ -72,6 +74,7 @@ import {
   ProductFamilyValidationError,
   isProductFamilyEditable,
 } from '../lib/product-family-edit'
+import { download } from '../lib/exports/download'
 import { isUuid, rejectNonUuidParams } from '../lib/uuid'
 import type { AuthVariables } from '../middleware/auth'
 import { hasPermission, requireAuth, requirePermission, requireRoles } from '../middleware/auth'
@@ -289,6 +292,29 @@ productFamilies.post('/', requireAuth, requirePermission('catalog.edit'), async 
   } catch (error) {
     return editErrorResponse(c, error)
   }
+})
+
+/**
+ * The families list as an Excel file: all the caller sees (GET), or the ones named in the body's `ids` (POST, what
+ * the list's filters show; a long list doesn't fit in a URL). Registered before `/:id`.
+ */
+const exportFamilies = async (c: Context<{ Variables: AuthVariables }>, ids: string[]) => {
+  const ctx = { effectiveCompanyId: c.get('effectiveCompanyId'), isSuperAdmin: c.get('isSuperAdmin') }
+  const data = await exportFamiliesList(ctx, { includeOutOfLibrary: await hasPermission(c, LIBRARY_PERMISSION) }, ids)
+  return download(data, 'product-families', 'xlsx')
+}
+productFamilies.get('/export', requireAuth, requirePermission('catalog.view'), (c) => exportFamilies(c, []))
+productFamilies.post('/export', requireAuth, requirePermission('catalog.view'), async (c) => {
+  const body = (await c.req.json().catch(() => null)) as { ids?: unknown } | null
+  const ids = Array.isArray(body?.ids) ? body.ids.filter((id): id is string => typeof id === 'string' && isUuid(id)) : []
+  if (ids.length === 0) return c.json({ error: 'ids must list at least one family' }, 400)
+  return exportFamilies(c, ids)
+})
+
+/** One family with its lines, characteristics, relations and price tables as an Excel file. */
+productFamilies.get('/:id/export', rejectNonUuidParams, requireAuth, requirePermission('catalog.view'), async (c) => {
+  const exported = await exportFamily({ effectiveCompanyId: c.get('effectiveCompanyId'), isSuperAdmin: c.get('isSuperAdmin') }, c.req.param('id') ?? '')
+  return exported ? download(exported.data, exported.name, 'xlsx') : c.json({ error: 'Not found' }, 404)
 })
 
 /** Full detail (lines, characteristics, matrices, relations, images) for one family. */

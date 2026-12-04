@@ -42,6 +42,23 @@ const adminApiForbidden = async (request: NextRequest): Promise<NextResponse | n
   return null
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Whether the cookie can be a current session: its `sub` is a user id. Cookies from the removed demo login carry an
+ * email there and the API refuses them, so they are dropped here instead of leaving the user stuck on errors.
+ * Only reads the claim; the API verifies the signature.
+ */
+const hasUserIdSession = (token: string | undefined): boolean => {
+  if (!token) return false
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]?.replace(/-/g, '+').replace(/_/g, '/') ?? '')) as { sub?: unknown }
+    return typeof payload.sub === 'string' && UUID_RE.test(payload.sub)
+  } catch {
+    return false
+  }
+}
+
 const intlMiddleware = createMiddleware({
   locales,
   defaultLocale,
@@ -60,19 +77,28 @@ export default async function middleware(request: NextRequest) {
   if (forbidden) return forbidden
 
   const { pathname } = request.nextUrl
+  const staleCookie = request.cookies.has(sessionCookieName) && !hasUserIdSession(request.cookies.get(sessionCookieName)?.value)
+  if (staleCookie && (pathname === '/login' || pathname === '/v2/login')) {
+    // Stay on the sign-in page, with the old cookie cleared.
+    const response = intlMiddleware(request)
+    response.cookies.delete(sessionCookieName)
+    return response
+  }
   const isProtected =
     !v2PublicPaths.includes(pathname) &&
     protectedPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
 
   if (isProtected) {
     const session = request.cookies.get(sessionCookieName)
-    if (!session?.value) {
+    if (!session?.value || staleCookie) {
       const loginUrl = request.nextUrl.clone()
       // The new design's pages sign in on the new design's page.
       loginUrl.pathname = pathname === '/v2' || pathname.startsWith('/v2/') ? '/v2/login' : '/login'
       loginUrl.search = ''
       loginUrl.searchParams.set('next', `${pathname}${request.nextUrl.search}`)
-      return NextResponse.redirect(loginUrl)
+      const redirect = NextResponse.redirect(loginUrl)
+      if (staleCookie) redirect.cookies.delete(sessionCookieName)
+      return redirect
     }
     // Screenshots and the sample workbook live under /help too. Skip locale
     // handling so next-intl does not rewrite a static file.

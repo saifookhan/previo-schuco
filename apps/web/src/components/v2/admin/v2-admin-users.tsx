@@ -10,6 +10,7 @@ import { useAdminUsersFilter } from '@/hooks/use-admin-users-filter'
 import { usePendingApprovals } from '@/hooks/use-pending-approvals'
 import type { AdminUserDto } from '@schuco/contracts'
 
+import { ExportButton } from '../export-button'
 import { AccessEmailButton, canSendAccessEmail } from '../access-email-button'
 import { displayName, initials, USER_STATUS_TONE, USER_STATUSES } from '../format'
 import { Plus } from '../icons'
@@ -263,6 +264,7 @@ const Page = ({
         {tabButton('all', ta('all'), users.length)}
         {tabButton('pending', ta('pending'), pending.length)}
         <span className="sp" />
+        <ExportButton href="/api/admin/users/export" label={ta('export')} />
         <AddUserButton companies={companies} roles={roles} optionsFailed={optionsFailed} />
       </div>
       {loadFailed ? (

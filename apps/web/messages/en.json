@@ -1690,7 +1690,8 @@
       "emptyList": "No quotes yet",
       "makePreferred": "Make preferred",
       "makePreferredTitle": "Count {code} on the dashboard",
-      "pinPreferred": "The most recent variant is preferred by default. Click to keep this one preferred."
+      "pinPreferred": "The most recent variant is preferred by default. Click to keep this one preferred.",
+      "exportAll": "Export all quotes"
     },
     "editor": {
       "quotes": "Quotes",
@@ -1986,7 +1987,8 @@
       "archiveConfirmTitle": "Archive this product family?",
       "restoreConfirmTitle": "Restore this product family?",
       "restoreConfirm": "\"{name}\" shows in the catalog again.",
-      "fileFamily": "Family in the file: “{name}”"
+      "fileFamily": "Family in the file: “{name}”",
+      "export": "Export"
     },
     "family": {
       "errorLoading": "Could not load this product family",
@@ -2116,7 +2118,8 @@
         "technicalName": "Technical name",
         "info": "The copy is a new family you own. It starts at its own v1, in draft, and isn’t shared with anyone until you publish and share it. It stays linked to this family, so you can compare the two under Versions.",
         "readyHint": "Offer the copy for new quote positions once it is published."
-      }
+      },
+      "export": "Export"
     },
     "settings": {
       "title": "Settings",
@@ -2140,7 +2143,8 @@
         "allRoles": "All roles",
         "allStatuses": "All statuses",
         "noMatches": "No user matches these filters.",
-        "businessUnitsFailed": "Could not load the business units."
+        "businessUnitsFailed": "Could not load the business units.",
+        "export": "Export"
       },
       "company": {
         "capabilities": "Capabilities",
@@ -2186,7 +2190,8 @@
       },
       "users": {
         "all": "All users",
-        "pending": "Pending approval"
+        "pending": "Pending approval",
+        "export": "Export"
       },
       "companies": {
         "all": "All companies",

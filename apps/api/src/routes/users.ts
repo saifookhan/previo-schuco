@@ -17,11 +17,13 @@ import {
   AccessEmailSendError,
   UserNotFoundError,
   UserUpdateRejectedError,
+  exportCompanyUsers,
   inviteUser,
   listUsersForCompany,
   sendAccessEmail,
   updateCompanyUser,
 } from '../services/users-service'
+import { download } from '../lib/exports/download'
 import { isUuid } from '../lib/uuid'
 import type { AuthVariables } from '../middleware/auth'
 import { requireAuth, requirePermission, requireRoles } from '../middleware/auth'
@@ -154,6 +156,11 @@ users.patch('/:id', requireAuth, requireRoles(['company-admin', 'super-admin']),
   }
   return c.json(parsed.data)
 })
+
+/** The company's users as an Excel file. */
+users.get('/export', requireAuth, requireRoles(['company-admin', 'super-admin']), requirePermission('users.manage'), async (c) =>
+  download(await exportCompanyUsers({ effectiveCompanyId: c.get('effectiveCompanyId'), isSuperAdmin: c.get('isSuperAdmin') }), 'users', 'xlsx'),
+)
 
 /**
  * Sends a user of the caller's company the invite email again (account not set up yet) or a

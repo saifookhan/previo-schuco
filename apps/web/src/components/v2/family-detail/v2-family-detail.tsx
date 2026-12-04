@@ -15,6 +15,7 @@ import type { ProductFamilyDetail, ProductFamilyImage } from '@/types/product-fa
 import type { FamilyVersionsResponse } from '@schuco/contracts'
 
 import { V2ImportButton } from '../family-import-dialog'
+import { ExportButton } from '../export-button'
 import { Image as ImageIcon, More } from '../icons'
 import { MenuButton } from '../menu-button'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
@@ -334,6 +335,7 @@ export const V2FamilyDetail = ({
             </span>
           </div>
           <div className="row" style={{ gap: 8 }}>
+            <ExportButton href={`/api/product-families/${family.id}/export`} label={t('export')} />
             <V2ShareButton familyId={family.id} familyName={family.name} isPublished={family.isPublished} />
             {canManage ? (
               <V2ImportButton

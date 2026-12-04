@@ -20,6 +20,7 @@ import {
   type ProductFamilyFilters,
 } from '@schuco/contracts'
 
+import { ExportIdsButton } from './export-button'
 import { V2ImportButton } from './family-import-dialog'
 import { Box, ChevronDown, Link as LinkIcon, More, Plus, Search, Sliders, Sort, Star, X } from './icons'
 import { MenuButton } from './menu-button'
@@ -393,6 +394,7 @@ export const V2FamiliesList = ({
             </PendingLink>
           ))}
           <span className="sp" />
+          {families.length > 0 ? <ExportIdsButton action="/api/product-families/export" ids={families.map((family) => family.id)} label={t('export')} /> : null}
           <ProductFamilyCreateButton
             trigger={(open) => (
               <button type="button" className="btn o" onClick={open}>

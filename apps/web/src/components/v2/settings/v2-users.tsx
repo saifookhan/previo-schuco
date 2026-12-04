@@ -10,6 +10,7 @@ import type { BusinessUnit, CompanyProfileResponse, UserDto } from '@schuco/cont
 
 import { displayName, initials, USER_STATUS_TONE, USER_STATUSES } from '../format'
 import { AccessEmailButton, canSendAccessEmail } from '../access-email-button'
+import { ExportButton } from '../export-button'
 import { Info, Pencil } from '../icons'
 import { SearchInput } from '../search-input'
 import { V2Portal } from '../portal'
@@ -275,7 +276,12 @@ export const V2Users = ({ users, loadFailed }: { users: UserDto[]; loadFailed: b
   return (
     <LoadingRegionProvider>
       <div className="page">
-        <SettingsHeader tab="users" action={<InviteButton />} />
+        <SettingsHeader tab="users" action={
+            <>
+              <ExportButton href="/api/users/export" label={t('export')} />
+              <InviteButton />
+            </>
+          } />
         <div className="row" style={{ gap: 10 }}>
           <SearchInput value={query} onChange={setQuery} placeholder={t('search')} width={320} small />
           <RadioMenu<string | null>

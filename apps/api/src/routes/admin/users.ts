@@ -11,12 +11,14 @@ import {
   RoleNotGrantableError,
   UserNotFoundError,
   approveInvite,
+  exportAllUsers,
   listAllUsers,
   listPendingApprovalUsers,
   rejectInvite,
   sendAccessEmail,
   type ApprovalActor,
 } from '../../services/users-service'
+import { download } from '../../lib/exports/download'
 import { withTenantDb } from '../../lib/tenant-db'
 import { rejectNonUuidParams } from '../../lib/uuid'
 import type { AuthVariables } from '../../middleware/auth'
@@ -52,6 +54,9 @@ adminUsers.get('/', requireAuth, requireRoles(['super-admin']), async (c) => {
 
   return c.json(parsed.data)
 })
+
+/** Every user on the platform as an Excel file. */
+adminUsers.get('/export', requireAuth, requireRoles(['super-admin']), async (c) => download(await exportAllUsers(ctxFrom(c)), 'all-users', 'xlsx'))
 
 /** Users awaiting approval (Stage 3) — company-admin-requested invites, across every company. */
 adminUsers.get('/pending', requireAuth, requireRoles(['super-admin']), async (c) => {

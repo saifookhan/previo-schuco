@@ -1690,7 +1690,8 @@
       "emptyList": "Noch keine Angebote",
       "makePreferred": "Als bevorzugt festlegen",
       "makePreferredTitle": "{code} im Dashboard zählen",
-      "pinPreferred": "Standardmäßig ist die neueste Variante bevorzugt. Klicken, damit diese bevorzugt bleibt."
+      "pinPreferred": "Standardmäßig ist die neueste Variante bevorzugt. Klicken, damit diese bevorzugt bleibt.",
+      "exportAll": "Alle Angebote exportieren"
     },
     "editor": {
       "quotes": "Angebote",
@@ -1986,7 +1987,8 @@
       "archiveConfirmTitle": "Diese Produktfamilie archivieren?",
       "restoreConfirmTitle": "Diese Produktfamilie wiederherstellen?",
       "restoreConfirm": "„{name}“ erscheint wieder im Katalog.",
-      "fileFamily": "Familie in der Datei: „{name}“"
+      "fileFamily": "Familie in der Datei: „{name}“",
+      "export": "Exportieren"
     },
     "family": {
       "errorLoading": "Diese Produktfamilie konnte nicht geladen werden",
@@ -2116,7 +2118,8 @@
         "technicalName": "Technischer Name",
         "info": "Die Kopie ist eine neue Familie in deinem Besitz. Sie beginnt mit ihrer eigenen v1 als Entwurf und wird mit niemandem geteilt, bis du sie veröffentlichst und teilst. Sie bleibt mit dieser Familie verknüpft, sodass du beide unter Versionen vergleichen kannst.",
         "readyHint": "Die Kopie nach dem Veröffentlichen für neue Angebotspositionen anbieten."
-      }
+      },
+      "export": "Exportieren"
     },
     "settings": {
       "title": "Einstellungen",
@@ -2140,7 +2143,8 @@
         "allRoles": "Alle Rollen",
         "allStatuses": "Alle Status",
         "noMatches": "Kein Benutzer entspricht diesen Filtern.",
-        "businessUnitsFailed": "Die Geschäftsbereiche konnten nicht geladen werden."
+        "businessUnitsFailed": "Die Geschäftsbereiche konnten nicht geladen werden.",
+        "export": "Exportieren"
       },
       "company": {
         "capabilities": "Funktionen",
@@ -2186,7 +2190,8 @@
       },
       "users": {
         "all": "Alle Benutzer",
-        "pending": "Freigabe ausstehend"
+        "pending": "Freigabe ausstehend",
+        "export": "Exportieren"
       },
       "companies": {
         "all": "Alle Unternehmen",

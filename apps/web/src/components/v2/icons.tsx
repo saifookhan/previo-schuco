@@ -51,6 +51,7 @@ export const Globe = icon(<><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 
 export const Expand = icon(<><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></>)
 export const Mic = icon(<><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></>)
 export const ArrowUp = icon(<><path d="M12 19V5M5 12l7-7 7 7"/></>)
+export const Download = icon(<><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></>)
 export const Upload = icon(<><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></>)
 export const Archive = icon(<><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></>)
 export const External = icon(<><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></>)

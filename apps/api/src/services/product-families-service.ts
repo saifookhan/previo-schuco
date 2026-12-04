@@ -90,6 +90,7 @@ import {
   type RecordHistoryQuery,
 } from '@schuco/contracts'
 
+import { buildFamiliesListWorkbook, buildFamilyWorkbook } from '../lib/exports/families-workbook'
 import { isUuid } from '../lib/uuid'
 import { extractEmbeddedImages } from '../lib/excel-import/extract-embedded-images'
 import { MAX_PRODUCT_FAMILY_IMAGES, MANAGED_IMAGE_SLOT_COUNT, planImageSlots } from '../lib/excel-import/image-slots'
@@ -1147,6 +1148,23 @@ export const setProductFamilyHasPriceListStatus = async (
 /** Whether the family is in the caller's company library ("In libreria"). */
 export const isFamilyInCompanyLibrary = (ctx: TenantContext, familyId: string): Promise<boolean> =>
   withTenantDb(ctx, (tx) => isProductFamilyInLibrary(tx, ctx.effectiveCompanyId, familyId))
+
+/**
+ * The families list as a workbook: the ones in `ids` (archived ones too, as the list may show them), or all the
+ * caller sees when `ids` is empty.
+ */
+export const exportFamiliesList = async (ctx: TenantContext, options: { includeOutOfLibrary: boolean }, ids: string[]): Promise<Buffer> => {
+  const wanted = new Set(ids)
+  const families = (await listProductFamilies(ctx, { ...options, includeArchived: ids.length > 0, includeCounts: true })).filter((family) => wanted.size === 0 || wanted.has(family.id))
+  return buildFamiliesListWorkbook(families)
+}
+
+/** One family with everything it holds, as a workbook; null when it doesn't exist or isn't visible. */
+export const exportFamily = async (ctx: TenantContext, familyId: string): Promise<{ name: string; data: Buffer } | null> => {
+  const detail = await getProductFamilyDetailWithLibrary(ctx, familyId)
+  return detail ? { name: `${detail.family.name} v${detail.family.version}`, data: buildFamilyWorkbook(detail) } : null
+}
+
 
 /** `getProductFamilyDetail` plus whether the family is in the caller's company library, in one transaction. */
 export const getProductFamilyDetailWithLibrary = (
