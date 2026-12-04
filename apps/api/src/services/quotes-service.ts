@@ -1,4 +1,6 @@
 import {
+  getDefaultQuoteText,
+  listQuoteActivityTemplates,
   getBusinessUnitLogo,
   getCompanyProfile,
   getIncomingShareItems,
@@ -16,6 +18,7 @@ import {
   listFamiliesHiddenFromLibrary,
   listFamiliesSharedWith,
   listFilledProductFamilyImages,
+  listProductFamilyCodes,
   listBusinessUnitsWithUsers,
   listProductFamilyVersionsOfChains,
   listQuoteRevisions,
@@ -659,7 +662,11 @@ const DEFAULT_CLOSING_POST_HTML = [
   '<ul><li><p>Informativa relativa al trattamento dei dati personali;</p></li><li><p>Condizioni generali di fornitura;</p></li><li><p>Dichiarazione di responsabilità per applicazione IVA agevolata (se pertinente);</p></li></ul>',
 ].join('')
 
-const defaultClosing = (): ClosingBlock[] => [
+/**
+ * A new quote's closing blocks. The company's own defaults from Settings → Texts replace the built-in ones: the
+ * default closing text takes the place of the conditions text, and its activities list the activities.
+ */
+const defaultClosing = (closingHtml: string | null, activities: { description: string; included: boolean }[]): ClosingBlock[] => [
   { id: 'c-text-1', type: 'text', html: DEFAULT_CLOSING_PRE_HTML },
   { id: 'c-families', type: 'familySummary' },
   { id: 'c-categories', type: 'categorySummary' },
@@ -672,9 +679,14 @@ const defaultClosing = (): ClosingBlock[] => [
   {
     id: 'c-activities',
     type: 'activities',
-    rows: DEFAULT_ACTIVITIES.map(([description, included], index) => ({ id: `att-${index + 1}`, description, included, enabled: true })),
+    rows: (activities.length > 0 ? activities : DEFAULT_ACTIVITIES.map(([description, included]) => ({ description, included }))).map(({ description, included }, index) => ({
+      id: `att-${index + 1}`,
+      description,
+      included,
+      enabled: true,
+    })),
   },
-  { id: 'c-text-2', type: 'text', html: DEFAULT_CLOSING_POST_HTML },
+  { id: 'c-text-2', type: 'text', html: closingHtml ?? DEFAULT_CLOSING_POST_HTML },
 ]
 
 /** Creates a draft quote whose first version has no families yet but Replit's default texts, payments and activities, the caller as its sales contact and their branch (their first) heading it. */
@@ -685,6 +697,12 @@ export const createQuote = async (
 ): Promise<SalesQuoteDetailResponse> =>
   withTenantDb(ctx, async (tx) => {
     const units = await listBusinessUnitsWithUsers(tx, ctx.effectiveCompanyId, { withLogos: false })
+    // The company's own opening and closing texts and activities (Settings → Texts), copied into this quote.
+    const [openingDefault, closingDefault, activities] = await Promise.all([
+      getDefaultQuoteText(tx, ctx.effectiveCompanyId, 'opening'),
+      getDefaultQuoteText(tx, ctx.effectiveCompanyId, 'closing'),
+      listQuoteActivityTemplates(tx, ctx.effectiveCompanyId),
+    ])
     const document: QuoteDocument = {
       header: {
         customerName: input.header.customerName,
@@ -695,9 +713,9 @@ export const createQuote = async (
         quoteDate: input.header.quoteDate ?? priceValidityToday(),
         notes: input.header.notes ?? '',
       },
-      intro: [{ id: 'm-1', html: DEFAULT_INTRO_HTML }],
+      intro: [{ id: 'm-1', html: openingDefault?.html ?? DEFAULT_INTRO_HTML }],
       families: [],
-      closing: defaultClosing(),
+      closing: defaultClosing(closingDefault?.html ?? null, activities),
       printSettings: {
         ...defaultQuotePrintSettings,
         salesContactUserId: actor.actorUserId,
@@ -1379,7 +1397,7 @@ export const getQuotePrintData = (
     const contacts = await listSalesContacts(tx, quote.supplierCompanyId)
     const settings = version.document.printSettings
     const familyIds = [...new Set(version.document.families.flatMap((family) => (family.productFamilyId ? [family.productFamilyId] : [])))]
-    const familyImages = await listFilledProductFamilyImages(tx, familyIds)
+    const [familyImages, familyCodes] = await Promise.all([listFilledProductFamilyImages(tx, familyIds), listProductFamilyCodes(tx, familyIds)])
     const unit = units.find((u) => u.id === settings.businessUnitId) ?? units[0] ?? null
     // Only the logo of the branch heading the pages.
     const logoDataUrl = unit ? await getBusinessUnitLogo(tx, quote.supplierCompanyId, unit.id) : null
@@ -1410,5 +1428,6 @@ export const getQuotePrintData = (
         : null,
       salesContact: contacts.find((contact) => contact.id === settings.salesContactUserId) ?? null,
       familyImages,
+      familyCodes,
     }
   })

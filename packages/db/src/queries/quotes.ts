@@ -1,7 +1,7 @@
-import { aliasedTable, and, asc, desc, eq, getTableColumns, ilike, inArray, isNull, or, sql, type SQL } from 'drizzle-orm'
+import { aliasedTable, and, asc, desc, eq, getTableColumns, ilike, inArray, isNull, ne, or, sql, type SQL } from 'drizzle-orm'
 
 import type { DbLike } from '../client'
-import { quoteRevisions, quoteTextTemplates, quoteVersions, quotes, users } from '../schema'
+import { quoteActivityTemplates, quoteRevisions, quoteTextTemplates, quoteVersions, quotes, users } from '../schema'
 
 export type QuoteRow = typeof quotes.$inferSelect
 export type QuoteStatusValue = QuoteRow['status']
@@ -329,26 +329,62 @@ export const getQuoteRevision = async (
 }
 
 export type QuoteTextTemplateRow = typeof quoteTextTemplates.$inferSelect
+export type QuoteTextKind = QuoteTextTemplateRow['kind']
 
-/** A company's saved texts, by name. Explicit company filter, as in `listQuotes`. */
-export const listQuoteTextTemplates = (db: DbLike, companyId: string): Promise<QuoteTextTemplateRow[]> =>
-  db.select().from(quoteTextTemplates).where(eq(quoteTextTemplates.companyId, companyId)).orderBy(asc(quoteTextTemplates.name))
+/** A company's saved texts (one kind, or all), by kind and name. Explicit company filter, as in `listQuotes`. */
+export const listQuoteTextTemplates = (db: DbLike, companyId: string, kind?: QuoteTextKind): Promise<QuoteTextTemplateRow[]> =>
+  db
+    .select()
+    .from(quoteTextTemplates)
+    .where(kind ? and(eq(quoteTextTemplates.companyId, companyId), eq(quoteTextTemplates.kind, kind)) : eq(quoteTextTemplates.companyId, companyId))
+    .orderBy(asc(quoteTextTemplates.kind), asc(quoteTextTemplates.name))
+
+/** The text new quotes start with for `kind`, if the company named one. */
+export const getDefaultQuoteText = async (db: DbLike, companyId: string, kind: QuoteTextKind): Promise<QuoteTextTemplateRow | null> => {
+  const [row] = await db
+    .select()
+    .from(quoteTextTemplates)
+    .where(and(eq(quoteTextTemplates.companyId, companyId), eq(quoteTextTemplates.kind, kind), eq(quoteTextTemplates.isDefault, true)))
+    .limit(1)
+  return row ?? null
+}
+
+/** Makes the company's other texts of `kind` non-default (call before setting a new default, in the same transaction). */
+const clearDefault = (db: DbLike, companyId: string, kind: QuoteTextKind, exceptId?: string) =>
+  db
+    .update(quoteTextTemplates)
+    .set({ isDefault: false })
+    .where(
+      and(
+        eq(quoteTextTemplates.companyId, companyId),
+        eq(quoteTextTemplates.kind, kind),
+        eq(quoteTextTemplates.isDefault, true),
+        exceptId ? ne(quoteTextTemplates.id, exceptId) : undefined,
+      ),
+    )
 
 export const insertQuoteTextTemplate = async (
   db: DbLike,
-  input: { companyId: string; name: string; html: string },
+  input: { companyId: string; name: string; html: string; kind: QuoteTextKind; isDefault: boolean },
 ): Promise<QuoteTextTemplateRow> => {
+  if (input.isDefault) await clearDefault(db, input.companyId, input.kind)
   const [row] = await db.insert(quoteTextTemplates).values(input).returning()
   return row
 }
 
-/** Updates one of the company's saved texts; null if it has no such text. */
+/** Updates one of the company's saved texts (its kind stays); null if it has no such text. */
 export const updateQuoteTextTemplate = async (
   db: DbLike,
   companyId: string,
   id: string,
-  input: { name: string; html: string },
+  input: { name: string; html: string; isDefault?: boolean },
 ): Promise<QuoteTextTemplateRow | null> => {
+  const [current] = await db
+    .select({ kind: quoteTextTemplates.kind })
+    .from(quoteTextTemplates)
+    .where(and(eq(quoteTextTemplates.id, id), eq(quoteTextTemplates.companyId, companyId)))
+  if (!current) return null
+  if (input.isDefault) await clearDefault(db, companyId, current.kind, id)
   const [row] = await db
     .update(quoteTextTemplates)
     .set({ ...input, updatedAt: new Date() })
@@ -363,5 +399,54 @@ export const deleteQuoteTextTemplate = async (db: DbLike, companyId: string, id:
     .delete(quoteTextTemplates)
     .where(and(eq(quoteTextTemplates.id, id), eq(quoteTextTemplates.companyId, companyId)))
     .returning({ id: quoteTextTemplates.id })
+  return rows.length > 0
+}
+
+// ── Activities (Settings → Texts) ─────────────────────────────────────────────
+
+export type QuoteActivityTemplateRow = typeof quoteActivityTemplates.$inferSelect
+
+/** A company's activities in their order. Explicit company filter, as in `listQuotes`. */
+export const listQuoteActivityTemplates = (db: DbLike, companyId: string): Promise<QuoteActivityTemplateRow[]> =>
+  db.select().from(quoteActivityTemplates).where(eq(quoteActivityTemplates.companyId, companyId)).orderBy(asc(quoteActivityTemplates.sortOrder), asc(quoteActivityTemplates.createdAt))
+
+export const insertQuoteActivityTemplate = async (
+  db: DbLike,
+  input: { companyId: string; description: string; included: boolean },
+): Promise<QuoteActivityTemplateRow> => {
+  const [last] = await db
+    .select({ sortOrder: quoteActivityTemplates.sortOrder })
+    .from(quoteActivityTemplates)
+    .where(eq(quoteActivityTemplates.companyId, input.companyId))
+    .orderBy(desc(quoteActivityTemplates.sortOrder))
+    .limit(1)
+  const [row] = await db
+    .insert(quoteActivityTemplates)
+    .values({ ...input, sortOrder: (last?.sortOrder ?? -1) + 1 })
+    .returning()
+  return row
+}
+
+/** Updates one of the company's activities; null if it has no such activity. */
+export const updateQuoteActivityTemplate = async (
+  db: DbLike,
+  companyId: string,
+  id: string,
+  input: { description: string; included: boolean },
+): Promise<QuoteActivityTemplateRow | null> => {
+  const [row] = await db
+    .update(quoteActivityTemplates)
+    .set({ ...input, updatedAt: new Date() })
+    .where(and(eq(quoteActivityTemplates.id, id), eq(quoteActivityTemplates.companyId, companyId)))
+    .returning()
+  return row ?? null
+}
+
+/** Deletes one of the company's activities; false if it has no such activity. */
+export const deleteQuoteActivityTemplate = async (db: DbLike, companyId: string, id: string): Promise<boolean> => {
+  const rows = await db
+    .delete(quoteActivityTemplates)
+    .where(and(eq(quoteActivityTemplates.id, id), eq(quoteActivityTemplates.companyId, companyId)))
+    .returning({ id: quoteActivityTemplates.id })
   return rows.length > 0
 }

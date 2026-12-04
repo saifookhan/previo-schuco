@@ -10,6 +10,7 @@ import {
   type BusinessUnit,
   type CompanyProfile,
   type QuoteDocument,
+  type QuoteFamily,
   type QuotePrintData,
   type QuotePrintFamilyImage,
   type QuotePrintSettings,
@@ -18,6 +19,7 @@ import {
 import { useTranslations } from 'next-intl'
 import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 
+import { familySpecifications } from '@/components/quote-editor/catalog'
 import { familyImageSrc, imagesFor, usePrintPages, useQuotePrintDocument, type ContentItem } from '@/components/quote-print/use-quote-print'
 
 import { useEuro } from '../format'
@@ -77,22 +79,43 @@ const FamilyImages = ({ images, size }: { images: QuotePrintFamilyImage[]; size:
     </div>
   )
 
+/** The family's options with the positions that have them ("Details & specifications"), as the editor shows them. */
+const FamilySpecifications = ({ family, code, brand, labels }: { family: QuoteFamily; code: string | null; brand: string | null; labels: { code: string; brand: string } }) => {
+  const rows = familySpecifications(family, { family: { technicalName: code, brand } }, labels)
+  if (rows.length === 0) return null
+  const cell: CSSProperties = { padding: `${px(5)} ${px(8)}`, borderLeft: `1px solid ${RULE}`, minWidth: 0, overflowWrap: 'anywhere' }
+  return (
+    <div style={{ marginTop: px(6), border: `1px solid ${RULE}`, borderRadius: px(4), overflow: 'hidden', fontSize: px(10) }}>
+      {rows.map((row, index) => (
+        <div key={`${row.kind}-${row.label}-${row.value}`} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 2fr', borderTop: index === 0 ? undefined : `1px solid ${RULE}` }}>
+          <span style={{ ...cell, borderLeft: 0 }}>{row.label}</span>
+          <span style={{ ...cell, color: MUTED }}>{row.positions}</span>
+          <span style={cell}>{row.value}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /** The printed quote as a flat list of blocks, laid out on the pages in order. */
 const buildItems = ({
   document,
   familyImages,
+  familyCodes,
   t,
   tv,
   euro,
 }: {
   document: QuoteDocument
   familyImages: QuotePrintFamilyImage[]
+  familyCodes: QuotePrintData['familyCodes']
   t: T
   tv: TV2
   euro: Euro
 }): ContentItem[] => {
   const settings = document.printSettings
   const excluded = new Set(settings.excludedImageIds ?? [])
+  const codes = new Map(familyCodes.map((entry) => [entry.productFamilyId, entry]))
   const header = document.header
   const items: ContentItem[] = []
   const block = (key: string, element: ReactNode) =>
@@ -132,6 +155,7 @@ const buildItems = ({
           <div style={{ fontSize: px(13), fontWeight: 500 }}>{[family.name, family.category].filter(Boolean).join(' — ')}</div>
           {family.isAlternative ? <div style={{ ...muted, fontStyle: 'italic' }}>{t('familyAlternative')}</div> : null}
           {settings.showFamilyDescription && family.description ? <div style={{ ...muted, whiteSpace: 'pre-line', marginTop: px(2) }}>{family.description}</div> : null}
+          <FamilySpecifications family={family} code={codes.get(family.productFamilyId ?? '')?.technicalName ?? null} brand={codes.get(family.productFamilyId ?? '')?.brand ?? null} labels={{ code: tv('specProductCode'), brand: tv('specBrand') }} />
           {settings.showImages ? <FamilyImages images={imagesFor(familyImages, family.productFamilyId, true, excluded)} size={150} /> : null}
           <div style={{ display: 'grid', gridTemplateColumns: cols, marginTop: px(6) }}>
             <span style={head}>{t('colDescription')}</span>
@@ -450,7 +474,7 @@ export const V2QuotePrint = ({
   const [embedded, setEmbedded] = useState(false)
   useEffect(() => setEmbedded(window.self !== window.top), [])
   const { shown, savedSettings, failed, saving, familyImages, imageChoices, discountRequired, changeSettings, toggleImage } = useQuotePrintDocument(data, unsaved)
-  const items = useMemo(() => (shown ? buildItems({ document: shown, familyImages, t, tv, euro }) : []), [shown, familyImages, t, tv, euro])
+  const items = useMemo(() => (shown ? buildItems({ document: shown, familyImages, familyCodes: data.familyCodes, t, tv, euro }) : []), [shown, familyImages, data.familyCodes, t, tv, euro])
   const { pages, measureRef } = usePrintPages(items, CONTENT_H)
 
   if (failed || !shown) {

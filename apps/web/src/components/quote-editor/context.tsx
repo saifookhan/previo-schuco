@@ -1,6 +1,6 @@
 'use client'
 
-import type { PricedLine, QuoteFamilyStatus, QuoteLine, TextTemplate } from '@schuco/contracts'
+import type { PricedLine, QuoteFamilyStatus, QuoteLine, TextKind, TextTemplate } from '@schuco/contracts'
 import { createContext, useContext } from 'react'
 
 import type { ProductFamilyDetail } from '@/types/product-family'
@@ -24,7 +24,7 @@ export interface QuoteEditorContextValue {
   /** Lines whose catalog price is being fetched. */
   pricing: Set<string>
   templates: TextTemplate[]
-  saveTemplate: (html: string) => void
+  saveTemplate: (html: string, kind?: TextKind) => void
   /** Each catalog line's price breakdown, once priced in this session. */
   breakdowns: LineBreakdowns
   /** Prices one catalog line just for its breakdown (the line itself doesn't change). */

@@ -10,14 +10,18 @@ import { getDb } from '../src/lib/db'
 import {
   CompanyProfileValidationError,
   createBusinessUnit,
+  createActivityTemplate,
   createTextTemplate,
   getCompanyProfile,
+  listActivityTemplates,
   listTextTemplates,
   removeBusinessUnit,
+  removeActivityTemplate,
   removeTextTemplate,
   setSalesContactPhone,
   updateBusinessUnit,
   updateCompanyProfile,
+  updateActivityTemplate,
   updateTextTemplate,
 } from '../src/services/company-profile-service'
 
@@ -121,14 +125,42 @@ describe('company profile', () => {
 
 describe('saved texts', () => {
   it('are kept per company, with their rich text sanitized', async () => {
-    const template = await createTextTemplate(ctx(), { name: 'Condizioni', html: '<p>Pagamento a 30 gg<script>x()</script></p>' })
+    const template = await createTextTemplate(ctx(), { name: 'Condizioni', html: '<p>Pagamento a 30 gg<script>x()</script></p>', kind: 'closing', isDefault: false })
     expect(template.html).toBe('<p>Pagamento a 30 gg</p>')
     expect((await listTextTemplates(ctx())).map((t) => t.name)).toEqual(['Condizioni'])
     expect(await listTextTemplates(otherCtx())).toEqual([])
 
-    expect(await updateTextTemplate(otherCtx(), template.id, { name: 'X', html: '' })).toBeNull()
+    expect(await updateTextTemplate(otherCtx(), template.id, { name: 'X', html: '', isDefault: false })).toBeNull()
     expect((await updateTextTemplate(ctx(), template.id, { name: 'Condizioni 2026', html: '<p>60 gg</p>' }))!.name).toBe('Condizioni 2026')
     expect(await removeTextTemplate(otherCtx(), template.id)).toBe(false)
     expect(await removeTextTemplate(ctx(), template.id)).toBe(true)
+  })
+})
+
+describe('default texts and activities', () => {
+  it('keeps one default per kind, and lists a kind on its own', async () => {
+    const first = await createTextTemplate(ctx(), { name: 'A', html: '<p>a</p>', kind: 'opening', isDefault: true })
+    const second = await createTextTemplate(ctx(), { name: 'B', html: '<p>b</p>', kind: 'opening', isDefault: true })
+    const closing = await createTextTemplate(ctx(), { name: 'C', html: '<p>c</p>', kind: 'closing', isDefault: true })
+    const opening = await listTextTemplates(ctx(), 'opening')
+    expect(opening.map((t) => [t.name, t.isDefault])).toEqual([
+      ['A', false],
+      ['B', true],
+    ])
+    // Another kind's default is left alone.
+    expect((await listTextTemplates(ctx(), 'closing')).find((t) => t.id === closing.id)!.isDefault).toBe(true)
+    for (const id of [first.id, second.id, closing.id]) await removeTextTemplate(ctx(), id)
+  })
+
+  it('keeps activities per company, in the order they were added', async () => {
+    const one = await createActivityTemplate(ctx(), { description: 'Posa in opera', included: true })
+    const two = await createActivityTemplate(ctx(), { description: 'Progettazione', included: false })
+    expect((await listActivityTemplates(ctx())).map((a) => a.description)).toEqual(['Posa in opera', 'Progettazione'])
+    expect(await listActivityTemplates(otherCtx())).toEqual([])
+    expect(await updateActivityTemplate(otherCtx(), one.id, { description: 'X', included: true })).toBeNull()
+    expect((await updateActivityTemplate(ctx(), two.id, { description: 'Progettazione esecutiva', included: false }))!.description).toBe('Progettazione esecutiva')
+    expect(await removeActivityTemplate(otherCtx(), one.id)).toBe(false)
+    expect(await removeActivityTemplate(ctx(), one.id)).toBe(true)
+    expect(await removeActivityTemplate(ctx(), two.id)).toBe(true)
   })
 })

@@ -1,19 +1,23 @@
 import type { Context } from 'hono'
 import { Hono } from 'hono'
 
-import { businessUnitInputSchema, companyProfileUpdateSchema, salesContactInputSchema, textTemplateInputSchema } from '@schuco/contracts'
+import { businessUnitInputSchema, companyProfileUpdateSchema, salesContactInputSchema, textKindSchema, textTemplateInputSchema, textTemplateUpdateSchema, activityTemplateInputSchema } from '@schuco/contracts'
 
 import {
   CompanyProfileValidationError,
   createBusinessUnit,
+  createActivityTemplate,
   createTextTemplate,
   getCompanyProfile,
+  listActivityTemplates,
   listTextTemplates,
   removeBusinessUnit,
+  removeActivityTemplate,
   removeTextTemplate,
   setSalesContactPhone,
   updateBusinessUnit,
   updateCompanyProfile,
+  updateActivityTemplate,
   updateTextTemplate,
   type ProfileActor,
 } from '../services/company-profile-service'
@@ -96,7 +100,10 @@ companyProfile.put('/sales-contacts/:userId', rejectNonUuidParams, requireAuth, 
 })
 
 companyProfile.get('/text-templates', requireAuth, requirePermission('quote.view'), async (c) => {
-  return c.json({ templates: await listTextTemplates(ctxFrom(c)) })
+  const raw = c.req.query('kind')
+  const kind = raw === undefined ? null : textKindSchema.safeParse(raw)
+  if (kind && !kind.success) return c.json({ error: 'Invalid kind' }, 400)
+  return c.json({ templates: await listTextTemplates(ctxFrom(c), kind?.data) })
 })
 
 companyProfile.post('/text-templates', requireAuth, requirePermission('quote.edit'), async (c) => {
@@ -106,7 +113,7 @@ companyProfile.post('/text-templates', requireAuth, requirePermission('quote.edi
 })
 
 companyProfile.put('/text-templates/:templateId', rejectNonUuidParams, requireAuth, requirePermission('quote.edit'), async (c) => {
-  const parsed = textTemplateInputSchema.safeParse(await c.req.json().catch(() => null))
+  const parsed = textTemplateUpdateSchema.safeParse(await c.req.json().catch(() => null))
   if (!parsed.success) return invalid(c, parsed.error.issues)
   const template = await updateTextTemplate(ctxFrom(c), c.req.param('templateId')!, parsed.data)
   return template ? c.json(template) : c.json({ error: 'Not found' }, 404)
@@ -114,4 +121,25 @@ companyProfile.put('/text-templates/:templateId', rejectNonUuidParams, requireAu
 
 companyProfile.delete('/text-templates/:templateId', rejectNonUuidParams, requireAuth, requirePermission('quote.edit'), async (c) => {
   return (await removeTextTemplate(ctxFrom(c), c.req.param('templateId')!)) ? c.json({ ok: true }) : c.json({ error: 'Not found' }, 404)
+})
+
+companyProfile.get('/activity-templates', requireAuth, requirePermission('quote.view'), async (c) => {
+  return c.json({ activities: await listActivityTemplates(ctxFrom(c)) })
+})
+
+companyProfile.post('/activity-templates', requireAuth, requirePermission('quote.edit'), async (c) => {
+  const parsed = activityTemplateInputSchema.safeParse(await c.req.json().catch(() => null))
+  if (!parsed.success) return invalid(c, parsed.error.issues)
+  return c.json(await createActivityTemplate(ctxFrom(c), parsed.data), 201)
+})
+
+companyProfile.put('/activity-templates/:activityId', rejectNonUuidParams, requireAuth, requirePermission('quote.edit'), async (c) => {
+  const parsed = activityTemplateInputSchema.safeParse(await c.req.json().catch(() => null))
+  if (!parsed.success) return invalid(c, parsed.error.issues)
+  const activity = await updateActivityTemplate(ctxFrom(c), c.req.param('activityId')!, parsed.data)
+  return activity ? c.json(activity) : c.json({ error: 'Not found' }, 404)
+})
+
+companyProfile.delete('/activity-templates/:activityId', rejectNonUuidParams, requireAuth, requirePermission('quote.edit'), async (c) => {
+  return (await removeActivityTemplate(ctxFrom(c), c.req.param('activityId')!)) ? c.json({ ok: true }) : c.json({ error: 'Not found' }, 404)
 })

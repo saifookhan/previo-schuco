@@ -482,7 +482,7 @@ const SortableBlock = ({
       )}
       <ModuleBox title={t(BLOCK_TITLE_KEYS[block.type])} preview={block.type === 'text' ? htmlPreview(block.html) : undefined} collapsed={collapsed} onToggle={onToggle}>
         {block.type === 'text' ? (
-          <RichTextModule html={block.html} onChange={(html) => onChange({ ...block, html })} onSaveAsTemplate={saveTemplate} readOnly={readOnly} />
+          <RichTextModule html={block.html} onChange={(html) => onChange({ ...block, html })} onSaveAsTemplate={(html) => saveTemplate(html, 'closing')} readOnly={readOnly} />
         ) : (
           <div className="p-3">
             {block.type === 'familySummary' ? <FamilySummary families={document.families} onReorder={onFamiliesReorder} /> : null}

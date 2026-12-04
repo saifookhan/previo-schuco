@@ -119,11 +119,37 @@ export const quoteTextTemplates = pgTable(
       .references(() => companies.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     html: text('html').notNull(),
+    /** Where the text is offered: a quote's opening (introduction) or its closing. */
+    kind: text('kind', { enum: ['opening', 'closing'] }).notNull().default('opening'),
+    /** The text new quotes start with; at most one per company and kind. */
+    isDefault: boolean('is_default').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => ({
-    // Listing a company's texts.
-    companyIdx: index('quote_text_templates_company_id_idx').on(table.companyId),
+    // Listing a company's texts of one kind, by name.
+    companyKindIdx: index('quote_text_templates_company_kind_idx').on(table.companyId, table.kind, table.name),
+    oneDefaultIdx: uniqueIndex('quote_text_templates_one_default_idx').on(table.companyId, table.kind).where(sql`${table.isDefault}`),
+  }),
+)
+
+/** An activity a company's quotes list as included or not ("Fornitura materiali"); new quotes start with these. */
+export const quoteActivityTemplates = pgTable(
+  'quote_activity_templates',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    companyId: uuid('company_id')
+      .notNull()
+      .references(() => companies.id, { onDelete: 'cascade' }),
+    description: text('description').notNull(),
+    /** Whether a new quote lists it as included ("Incluse") or not ("Non incluse"). */
+    included: boolean('included').notNull().default(true),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => ({
+    // A company's activities in their order.
+    companyIdx: index('quote_activity_templates_company_idx').on(table.companyId, table.sortOrder),
   }),
 )

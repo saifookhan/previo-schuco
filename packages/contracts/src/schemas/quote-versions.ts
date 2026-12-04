@@ -290,5 +290,7 @@ export const quotePrintDataSchema = z.object({
   salesContact: salesContactSchema.nullable(),
   /** Pictures of the catalog families on this quote. Empty slots are left out. `sortOrder` 0–2 print with the family; the rest at the end. */
   familyImages: z.array(quotePrintFamilyImageSchema),
+  /** Product code and brand of the catalog families on this quote, for the specifications table. */
+  familyCodes: z.array(z.object({ productFamilyId: z.string().uuid(), technicalName: z.string().nullable(), brand: z.string().nullable() })),
 })
 export type QuotePrintData = z.infer<typeof quotePrintDataSchema>

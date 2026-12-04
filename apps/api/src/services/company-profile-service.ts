@@ -1,19 +1,24 @@
 import {
   deleteBusinessUnit,
+  deleteQuoteActivityTemplate,
   deleteQuoteTextTemplate,
   getCompanyProfile as getCompanyProfileQuery,
   insertBusinessUnit,
+  insertQuoteActivityTemplate,
   insertQuoteTextTemplate,
   listBusinessUnitsWithUsers,
+  listQuoteActivityTemplates,
   listQuoteTextTemplates,
   listSalesContacts,
   setBusinessUnitUsers,
   updateBusinessUnit as updateBusinessUnitQuery,
   updateCompanyProfile as updateCompanyProfileQuery,
+  updateQuoteActivityTemplate,
   updateQuoteTextTemplate,
   updateUserPhone,
   type BusinessUnitRow,
   type DbLike,
+  type QuoteActivityTemplateRow,
   type QuoteTextTemplateRow,
 } from '@schuco/db'
 import type {
@@ -21,8 +26,12 @@ import type {
   BusinessUnitInput,
   CompanyProfileUpdate,
   CompanyProfileResponse,
+  ActivityTemplate,
+  ActivityTemplateInput,
+  TextKind,
   TextTemplate,
   TextTemplateInput,
+  TextTemplateUpdate,
 } from '@schuco/contracts'
 
 import { sanitizeRichText } from '../lib/sanitize-rich-text'
@@ -60,7 +69,16 @@ const toTextTemplate = (row: QuoteTextTemplateRow): TextTemplate => ({
   id: row.id,
   name: row.name,
   html: row.html,
+  kind: row.kind,
+  isDefault: row.isDefault,
   updatedAt: row.updatedAt.toISOString(),
+})
+
+const toActivityTemplate = (row: QuoteActivityTemplateRow): ActivityTemplate => ({
+  id: row.id,
+  description: row.description,
+  included: row.included,
+  sortOrder: row.sortOrder,
 })
 
 const loadProfile = async (tx: DbLike, companyId: string, withLogos = true): Promise<CompanyProfileResponse | null> => {
@@ -186,23 +204,48 @@ export const setSalesContactPhone = (
 
 // ── Saved texts ───────────────────────────────────────────────────────────────
 
-export const listTextTemplates = (ctx: TenantContext): Promise<TextTemplate[]> =>
-  withTenantDb(ctx, async (tx) => (await listQuoteTextTemplates(tx, ctx.effectiveCompanyId)).map(toTextTemplate))
+export const listTextTemplates = (ctx: TenantContext, kind?: TextKind): Promise<TextTemplate[]> =>
+  withTenantDb(ctx, async (tx) => (await listQuoteTextTemplates(tx, ctx.effectiveCompanyId, kind)).map(toTextTemplate))
 
 export const createTextTemplate = (ctx: TenantContext, input: TextTemplateInput): Promise<TextTemplate> =>
   withTenantDb(ctx, async (tx) =>
     toTextTemplate(
-      await insertQuoteTextTemplate(tx, { companyId: ctx.effectiveCompanyId, name: input.name, html: sanitizeRichText(input.html) }),
+      await insertQuoteTextTemplate(tx, {
+        companyId: ctx.effectiveCompanyId,
+        name: input.name,
+        html: sanitizeRichText(input.html),
+        kind: input.kind,
+        isDefault: input.isDefault,
+      }),
     ),
   )
 
 /** Null when the company has no such saved text. */
-export const updateTextTemplate = (ctx: TenantContext, id: string, input: TextTemplateInput): Promise<TextTemplate | null> =>
+export const updateTextTemplate = (ctx: TenantContext, id: string, input: TextTemplateUpdate): Promise<TextTemplate | null> =>
   withTenantDb(ctx, async (tx) => {
-    const row = await updateQuoteTextTemplate(tx, ctx.effectiveCompanyId, id, { name: input.name, html: sanitizeRichText(input.html) })
+    const row = await updateQuoteTextTemplate(tx, ctx.effectiveCompanyId, id, { name: input.name, html: sanitizeRichText(input.html), isDefault: input.isDefault })
     return row ? toTextTemplate(row) : null
   })
 
 /** False when the company has no such saved text. */
 export const removeTextTemplate = (ctx: TenantContext, id: string): Promise<boolean> =>
   withTenantDb(ctx, (tx) => deleteQuoteTextTemplate(tx, ctx.effectiveCompanyId, id))
+
+// ── Activities ────────────────────────────────────────────────────────────────
+
+export const listActivityTemplates = (ctx: TenantContext): Promise<ActivityTemplate[]> =>
+  withTenantDb(ctx, async (tx) => (await listQuoteActivityTemplates(tx, ctx.effectiveCompanyId)).map(toActivityTemplate))
+
+export const createActivityTemplate = (ctx: TenantContext, input: ActivityTemplateInput): Promise<ActivityTemplate> =>
+  withTenantDb(ctx, async (tx) => toActivityTemplate(await insertQuoteActivityTemplate(tx, { companyId: ctx.effectiveCompanyId, ...input })))
+
+/** Null when the company has no such activity. */
+export const updateActivityTemplate = (ctx: TenantContext, id: string, input: ActivityTemplateInput): Promise<ActivityTemplate | null> =>
+  withTenantDb(ctx, async (tx) => {
+    const row = await updateQuoteActivityTemplate(tx, ctx.effectiveCompanyId, id, input)
+    return row ? toActivityTemplate(row) : null
+  })
+
+/** False when the company has no such activity. */
+export const removeActivityTemplate = (ctx: TenantContext, id: string): Promise<boolean> =>
+  withTenantDb(ctx, (tx) => deleteQuoteActivityTemplate(tx, ctx.effectiveCompanyId, id))

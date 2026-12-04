@@ -78,11 +78,18 @@ export const companyProfileResponseSchema = z.object({
 })
 export type CompanyProfileResponse = z.infer<typeof companyProfileResponseSchema>
 
-/** A saved text (intro or closing module) to start a new text module from. */
+/** Where a saved text is offered: a quote's opening (introduction) or its closing. */
+export const textKindSchema = z.enum(['opening', 'closing'])
+export type TextKind = z.infer<typeof textKindSchema>
+
+/** A saved opening or closing text (Settings → Texts) to start a quote's text from. */
 export const textTemplateSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
   html: z.string(),
+  kind: textKindSchema,
+  /** The text new quotes start with; one per kind at most. */
+  isDefault: z.boolean(),
   updatedAt: z.string().datetime(),
 })
 export type TextTemplate = z.infer<typeof textTemplateSchema>
@@ -90,8 +97,34 @@ export type TextTemplate = z.infer<typeof textTemplateSchema>
 export const textTemplateInputSchema = z.object({
   name: z.string().trim().min(1).max(200),
   html: z.string().max(1_000_000),
+  /** Needed when creating (an update keeps the text's kind). */
+  kind: textKindSchema.default('opening'),
+  isDefault: z.boolean().default(false),
 })
 export type TextTemplateInput = z.infer<typeof textTemplateInputSchema>
+
+/** PUT: the kind never changes, and a missing `isDefault` leaves the text's default flag as it is. */
+export const textTemplateUpdateSchema = z.object({
+  name: textTemplateInputSchema.shape.name,
+  html: textTemplateInputSchema.shape.html,
+  isDefault: z.boolean().optional(),
+})
+export type TextTemplateUpdate = z.infer<typeof textTemplateUpdateSchema>
+
+/** An activity new quotes list as included or not (Settings → Texts); a quote gets its own copy. */
+export const activityTemplateSchema = z.object({
+  id: z.string().uuid(),
+  description: z.string(),
+  included: z.boolean(),
+  sortOrder: z.number().int(),
+})
+export type ActivityTemplate = z.infer<typeof activityTemplateSchema>
+
+export const activityTemplateInputSchema = z.object({
+  description: z.string().trim().min(1).max(500),
+  included: z.boolean().default(true),
+})
+export type ActivityTemplateInput = z.infer<typeof activityTemplateInputSchema>
 
 /** PUT /api/company/sales-contacts/:userId — the phone printed next to a sales contact. */
 export const salesContactInputSchema = z.object({

@@ -100,7 +100,7 @@ export interface SpecificationRow {
  * "Dettagli & Specifiche": the family's product code and brand, then each option chosen on its
  * lines with the positions ("Pos") that have it — derived from the lines, never typed.
  */
-export const familySpecifications = (family: QuoteFamily, detail: ProductFamilyDetail | undefined, labels: { code: string; brand: string }): SpecificationRow[] => {
+export const familySpecifications = (family: QuoteFamily, detail: { family: { technicalName?: string | null; brand?: string | null } } | undefined, labels: { code: string; brand: string }): SpecificationRow[] => {
   const rows: SpecificationRow[] = []
   if (detail?.family.technicalName) rows.push({ kind: 'header', label: labels.code, positions: '', value: detail.family.technicalName })
   if (detail?.family.brand) rows.push({ kind: 'header', label: labels.brand, positions: '', value: detail.family.brand })

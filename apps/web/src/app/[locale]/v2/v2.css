@@ -346,3 +346,12 @@
 .v2 .prose thead:not(:has(th:not(:empty))){display:none}
 .v2 .prose thead:not(:has(th:not(:empty))) + tbody tr:first-child td{border-top:0}
 .v2 .prose input[type=checkbox]{margin-right:8px}
+
+/* The family's "Details & specifications": product code and brand, then each option with the positions that have it. */
+.v2 .v2-specs{border:1px solid var(--l2);border-radius:12px;overflow:hidden;font-size:13px}
+.v2 .v2-specs .sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);border-top:1px solid var(--l1)}
+.v2 .v2-specs .sr:first-child{border-top:0}
+.v2 .v2-specs .sr.header{grid-template-columns:minmax(0,1fr) minmax(0,3fr);font-weight:500}
+.v2 .v2-specs .sr>span{padding:9px 12px;border-left:1px solid var(--l1);min-width:0;overflow-wrap:anywhere}
+.v2 .v2-specs .sr>span:first-child{border-left:0}
+.v2 .v2-specs .sr.detail>span:nth-child(2){color:var(--fg2)}

@@ -1868,7 +1868,11 @@
       "area": "m²",
       "areaHint": "Superficie totale: quantità × larghezza × altezza.",
       "vatHeader": "IVA",
-      "hoursHint": "Ore di posa per pezzo."
+      "hoursHint": "Ore di posa per pezzo.",
+      "savedTexts": "Testi salvati",
+      "noSavedTexts": "Nessun testo salvato",
+      "replaceWithSaved": "Sostituisci con un testo salvato",
+      "replaceConfirm": "Sostituire questo testo con quello salvato?"
     },
     "print": {
       "title": "Anteprima preventivo",
@@ -1901,7 +1905,9 @@
       "payments": "Pagamenti",
       "zoomOut": "Riduci",
       "zoomIn": "Ingrandisci",
-      "openInNewTab": "Apri in una nuova scheda"
+      "openInNewTab": "Apri in una nuova scheda",
+      "specProductCode": "Codice prodotto",
+      "specBrand": "Marca"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -2130,6 +2136,7 @@
         "users": "Utenti",
         "access": "Diritti di accesso",
         "company": "Azienda",
+        "texts": "Testi",
         "audit": "Registro attività"
       },
       "users": {
@@ -2184,6 +2191,34 @@
           "users": "Utenti",
           "partners": "Partner"
         }
+      },
+      "texts": {
+        "title": "Testi",
+        "hint": "I testi di apertura e chiusura e le attività con cui parte ogni nuovo preventivo. Il preventivo riceve una propria copia: modificarla lì, o qui più tardi, non cambia l'altra.",
+        "opening": "Testi di apertura",
+        "openingHint": "L'introduzione del preventivo. Il testo predefinito viene copiato in ogni nuovo preventivo.",
+        "closing": "Testi di chiusura",
+        "closingHint": "Le condizioni in fondo al preventivo. Il testo predefinito viene copiato in ogni nuovo preventivo.",
+        "acts": "Attività",
+        "actsHint": "Elencate come incluse o non incluse in fondo a ogni nuovo preventivo.",
+        "add": "Aggiungi testo",
+        "addAct": "Aggiungi attività",
+        "none": "Nessun testo. I nuovi preventivi usano il testo integrato.",
+        "noneAct": "Nessuna attività. I nuovi preventivi usano l'elenco integrato.",
+        "default": "Predefinito",
+        "setDefault": "Usa come predefinito",
+        "name": "Nome",
+        "included": "Incluse",
+        "notIncluded": "Non incluse",
+        "desc": "Attività",
+        "deleteAct": "Elimina attività",
+        "deleteActQ": "Eliminare «{name}»? I preventivi già creati la mantengono.",
+        "editAct": "Modifica attività",
+        "addActT": "Aggiungi attività",
+        "pick": "Testi salvati",
+        "pickNone": "Nessun testo salvato",
+        "apply": "Sostituisci con un testo salvato",
+        "applyHint": "Sostituisce questo testo con una copia di quello salvato"
       }
     },
     "admin": {

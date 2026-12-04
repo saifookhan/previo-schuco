@@ -23,6 +23,7 @@ import { eq, inArray } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { getDb } from '../src/lib/db'
+import { createActivityTemplate, createTextTemplate, removeActivityTemplate, removeTextTemplate, updateTextTemplate } from '../src/services/company-profile-service'
 import {
   createNewVersionFromExcel,
   getProductFamilyDetail,
@@ -232,6 +233,27 @@ describe('createQuote', () => {
     expect(await getQuoteRevisions(ctx(), detail.quote.id, detail.version.id)).toEqual([
       expect.objectContaining({ revision: 1, changes: [], fromVersion: null }),
     ])
+  })
+
+  it("copies the company's default texts and activities from Settings → Texts into a new quote", async () => {
+    const opening = await createTextTemplate(ctx(), { name: 'Apertura', html: '<p>Apertura propria</p>', kind: 'opening', isDefault: true })
+    const closingText = await createTextTemplate(ctx(), { name: 'Chiusura', html: '<p>Chiusura propria</p>', kind: 'closing', isDefault: true })
+    const activity = await createActivityTemplate(ctx(), { description: 'Verniciatura', included: false })
+    try {
+      const detail = await newQuote('TEST-Q-SVC-DEFAULTS')
+      const { intro, closing } = detail.version.document
+      expect(intro.map((module) => module.html)).toEqual(['<p>Apertura propria</p>'])
+      const texts = closing.filter((block) => block.type === 'text')
+      expect(texts[texts.length - 1]).toMatchObject({ html: '<p>Chiusura propria</p>' })
+      const activities = closing.find((block) => block.type === 'activities')
+      expect(activities?.type === 'activities' && activities.rows.map((row) => [row.description, row.included])).toEqual([['Verniciatura', false]])
+      // Changing the setting later leaves the quote as it was made.
+      await updateTextTemplate(ctx(), opening.id, { name: 'Apertura', html: '<p>Nuova</p>', isDefault: true })
+    } finally {
+      await removeTextTemplate(ctx(), opening.id)
+      await removeTextTemplate(ctx(), closingText.id)
+      await removeActivityTemplate(ctx(), activity.id)
+    }
   })
 
   it('is refused for a company that is not a supplier (RLS)', async () => {
@@ -604,6 +626,15 @@ describe('printing', () => {
     expect(data.salesContact).toMatchObject({ id: actorUserId, name: 'Quote Tester', email: 'quote-svc-test-actor@example.com' })
     expect(data.familyImages).toEqual([])
     expect(await getQuotePrintData(ctx(), quote.quote.id, 9)).toBeNull()
+  })
+
+  it("gives the product code and brand of the families, for the specifications table", async () => {
+    const family = await importFreshFamily()
+    const quote = await newQuote('TEST-Q-SVC-PRINT-CODES')
+    const line = await matrixLineOf(family.id)
+    await save(quote, { families: [familyOf(family.id, [catalogLine(line.id)])] })
+    const data = (await getQuotePrintData(ctx(), quote.quote.id))!
+    expect(data.familyCodes).toEqual([{ productFamilyId: family.id, technicalName: expect.anything(), brand: expect.anything() }])
   })
 
   it('sends managed images with the family and extra images for the end of the document', async () => {

@@ -8,6 +8,7 @@ import {
   type ClosingBlock,
   type PaymentRow,
   type QuoteDocument,
+  type TextKind,
   type VatRate,
 } from '@schuco/contracts'
 import { useTranslations } from 'next-intl'
@@ -18,23 +19,28 @@ import { RichTextModule } from '@/components/quote-editor/rich-text-module'
 import { htmlPreview, newLocalId } from '@/components/quote-editor/shared'
 
 import { useEuro } from '../format'
+import { MenuButton } from '../menu-button'
 import { Check, Pencil, Plus, Text, Trash } from '../icons'
 import { V2Dialog } from './v2-dialogs'
 
 /** A text module as the design shows it: a soft card with its first words; the pencil opens the editor in place. */
 export const TextModuleCard = ({
   label,
+  kind,
   html,
   onChange,
   onDelete,
 }: {
   label: string
+  /** Which of the company's saved texts it can take: opening or closing. */
+  kind: TextKind
   html: string
   onChange: (html: string) => void
   onDelete?: () => void
 }) => {
   const t = useTranslations('v2.editor')
-  const { readOnly, saveTemplate } = useQuoteEditor()
+  const { readOnly, saveTemplate, templates } = useQuoteEditor()
+  const saved = templates.filter((template) => template.kind === kind)
   const [editing, setEditing] = useState(false)
   const preview = htmlPreview(html)
   return (
@@ -46,12 +52,40 @@ export const TextModuleCard = ({
         <span className="xs m">{label}</span>
         {editing ? (
           <div className="v2-rich">
-            <RichTextModule html={html} onChange={onChange} onDelete={onDelete} onSaveAsTemplate={saveTemplate} />
+            <RichTextModule html={html} onChange={onChange} onDelete={onDelete} onSaveAsTemplate={(value) => saveTemplate(value, kind)} />
           </div>
         ) : (
           <span style={{ lineHeight: 1.55, color: preview ? undefined : 'var(--fg3)' }}>{preview || t('emptyText')}</span>
         )}
       </div>
+      {readOnly || saved.length === 0 ? null : (
+        // The text is copied into the quote: editing it here, or in Settings later, leaves the other alone.
+        <MenuButton label={<Text size={15} />} className="btn g sm i" align="right" ariaLabel={t('replaceWithSaved')}>
+          {(close) => (
+            <div style={{ width: 280 }}>
+              <div className="xs m" style={{ padding: '8px 12px' }}>
+                {t('savedTexts')}
+              </div>
+              {saved.map((template) => (
+                <button
+                  key={template.id}
+                  type="button"
+                  role="menuitem"
+                  className="mi"
+                  style={{ width: '100%', border: 0, background: 'none', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}
+                  onClick={() => {
+                    close()
+                    if (preview && !window.confirm(t('replaceConfirm'))) return
+                    onChange(template.html)
+                  }}
+                >
+                  {template.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </MenuButton>
+      )}
       {readOnly ? null : (
         <button type="button" className="btn g sm i" aria-label={editing ? t('done') : t('editText')} aria-pressed={editing} onClick={() => setEditing((v) => !v)}>
           {editing ? <Check size={15} /> : <Pencil size={15} />}
@@ -203,6 +237,7 @@ export const V2Closing = ({ document, onChange }: { document: QuoteDocument; onC
         <TextModuleCard
           key={block.id}
           label={t('closingText')}
+          kind="closing"
           html={block.html}
           onChange={(html) => onChange(closing.map((b) => (b.id === block.id ? { ...block, html } : b)))}
           onDelete={() => onChange(closing.filter((b) => b.id !== block.id))}

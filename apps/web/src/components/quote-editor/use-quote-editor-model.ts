@@ -11,6 +11,7 @@ import {
   type QuoteStatus,
   type QuoteVariantRef,
   type SalesQuoteDetailResponse,
+  type TextKind,
   type TextTemplate,
 } from '@schuco/contracts'
 import { useTranslations } from 'next-intl'
@@ -308,13 +309,13 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
 
   // ── Saved texts ───────────────────────────────────────────────────────────
   const saveTemplate = useCallback(
-    async (html: string) => {
+    async (html: string, kind: TextKind = 'opening') => {
       const name = window.prompt(t('templateNamePrompt'))?.trim()
       if (!name) return
       const response = await fetch('/api/company/text-templates', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, html }),
+        body: JSON.stringify({ name, html, kind }),
       })
       if (!response.ok) {
         showToast(await errorMessage(response, t('templateSaveFailed')), 'error')

@@ -465,6 +465,7 @@ ALTER TABLE quotes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE quote_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE quote_revisions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE quote_text_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE quote_activity_templates ENABLE ROW LEVEL SECURITY;
 
 CREATE OR REPLACE FUNCTION app_owns_quote(target_quote_id uuid) RETURNS boolean AS $$
   SELECT app_is_super_admin() OR EXISTS (
@@ -506,6 +507,13 @@ CREATE POLICY quote_revisions_tenant ON quote_revisions
 
 -- A company's saved quote texts.
 DROP POLICY IF EXISTS quote_text_templates_tenant ON quote_text_templates;
+
+-- The activities a company's new quotes start with.
+DROP POLICY IF EXISTS quote_activity_templates_tenant ON quote_activity_templates;
+CREATE POLICY quote_activity_templates_tenant ON quote_activity_templates
+  FOR ALL
+  USING (app_is_super_admin() OR company_id = app_current_company_id())
+  WITH CHECK (app_is_super_admin() OR company_id = app_current_company_id());
 CREATE POLICY quote_text_templates_tenant ON quote_text_templates
   FOR ALL
   USING (app_is_super_admin() OR company_id = app_current_company_id())

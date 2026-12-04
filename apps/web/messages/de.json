@@ -1868,7 +1868,11 @@
       "area": "m²",
       "areaHint": "Gesamtfläche: Menge × Breite × Höhe.",
       "vatHeader": "MwSt",
-      "hoursHint": "Montagestunden pro Stück."
+      "hoursHint": "Montagestunden pro Stück.",
+      "savedTexts": "Gespeicherte Texte",
+      "noSavedTexts": "Keine gespeicherten Texte",
+      "replaceWithSaved": "Durch gespeicherten Text ersetzen",
+      "replaceConfirm": "Diesen Text durch den gespeicherten ersetzen?"
     },
     "print": {
       "title": "Angebotsvorschau",
@@ -1901,7 +1905,9 @@
       "payments": "Zahlungen",
       "zoomOut": "Verkleinern",
       "zoomIn": "Vergrößern",
-      "openInNewTab": "In neuem Tab öffnen"
+      "openInNewTab": "In neuem Tab öffnen",
+      "specProductCode": "Produktcode",
+      "specBrand": "Marke"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -2130,6 +2136,7 @@
         "users": "Benutzer",
         "access": "Zugriffsrechte",
         "company": "Firma",
+        "texts": "Texte",
         "audit": "Protokoll"
       },
       "users": {
@@ -2184,6 +2191,34 @@
           "users": "Benutzer",
           "partners": "Partner"
         }
+      },
+      "texts": {
+        "title": "Texte",
+        "hint": "Die Einleitungs- und Schlusstexte und die Leistungen, mit denen jedes neue Angebot startet. Das Angebot erhält eine eigene Kopie: Änderungen dort oder später hier wirken nicht auf die andere.",
+        "opening": "Einleitungstexte",
+        "openingHint": "Die Einleitung eines Angebots. Der Standardtext wird in jedes neue Angebot kopiert.",
+        "closing": "Schlusstexte",
+        "closingHint": "Die Bedingungen am Ende eines Angebots. Der Standardtext wird in jedes neue Angebot kopiert.",
+        "acts": "Leistungen",
+        "actsHint": "Am Ende jedes neuen Angebots als enthalten oder nicht enthalten aufgeführt.",
+        "add": "Text hinzufügen",
+        "addAct": "Leistung hinzufügen",
+        "none": "Noch keine Texte. Neue Angebote nutzen den eingebauten Text.",
+        "noneAct": "Noch keine Leistungen. Neue Angebote nutzen die eingebaute Liste.",
+        "default": "Standard",
+        "setDefault": "Als Standard verwenden",
+        "name": "Name",
+        "included": "Enthalten",
+        "notIncluded": "Nicht enthalten",
+        "desc": "Leistung",
+        "deleteAct": "Leistung löschen",
+        "deleteActQ": "„{name}“ löschen? Bereits erstellte Angebote behalten sie.",
+        "editAct": "Leistung bearbeiten",
+        "addActT": "Leistung hinzufügen",
+        "pick": "Gespeicherte Texte",
+        "pickNone": "Keine gespeicherten Texte",
+        "apply": "Durch gespeicherten Text ersetzen",
+        "applyHint": "Ersetzt diesen Text durch eine Kopie des gespeicherten"
       }
     },
     "admin": {

@@ -1,16 +1,15 @@
 'use client'
 
-import type { BusinessUnit, BusinessUnitInput, CompanyProfile, CompanyProfileResponse, TextTemplate } from '@schuco/contracts'
+import type { BusinessUnit, BusinessUnitInput, CompanyProfile, CompanyProfileResponse } from '@schuco/contracts'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { RichTextModule } from '@/components/quote-editor/rich-text-module'
 import { useAuth } from '@/hooks/use-auth'
-import { emptyUnit, readLogo, templatePreview, unitInput, useCompanySettings } from '@/hooks/use-company-settings'
+import { emptyUnit, readLogo, unitInput, useCompanySettings } from '@/hooks/use-company-settings'
 import { showToast } from '@/lib/toast'
 
 import { initials } from '../format'
-import { Building, More, Plus, Text } from '../icons'
+import { Building, More, Plus } from '../icons'
 import { MenuButton } from '../menu-button'
 import { V2Portal } from '../portal'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
@@ -22,7 +21,7 @@ type ProfileField = keyof CompanyProfile
 const CAPABILITIES = ['manufacturer', 'supplier', 'client'] as const
 
 /** A section of the page: its title and hint on the left, its content on the right. */
-const Section = ({ title, hint, first, children }: { title: string; hint: string; first?: boolean; children: React.ReactNode }) => (
+export const Section = ({ title, hint, first, children }: { title: string; hint: string; first?: boolean; children: React.ReactNode }) => (
   <section className="sec" style={first ? { borderTop: 0, paddingTop: 8 } : undefined}>
     <div className="col" style={{ gap: 4 }}>
       <h2 className="h3">{title}</h2>
@@ -35,7 +34,7 @@ const Section = ({ title, hint, first, children }: { title: string; hint: string
 )
 
 /** The ⋯ menu of a business unit or a saved text: Edit and Delete. */
-const RowMenu = ({ label, onEdit, onDelete }: { label: string; onEdit: () => void; onDelete: () => void }) => {
+export const RowMenu = ({ label, onEdit, onDelete }: { label: string; onEdit: () => void; onDelete: () => void }) => {
   const t = useTranslations('v2.settings.company')
   const item = (text: string, action: () => void, close: () => void, danger = false) => (
     <button
@@ -64,7 +63,7 @@ const RowMenu = ({ label, onEdit, onDelete }: { label: string; onEdit: () => voi
 }
 
 /** Asks before something is deleted. */
-const ConfirmDelete = ({ title, text, onCancel, onConfirm }: { title: string; text: string; onCancel: () => void; onConfirm: () => Promise<unknown> }) => {
+export const ConfirmDelete = ({ title, text, onCancel, onConfirm }: { title: string; text: string; onCancel: () => void; onConfirm: () => Promise<unknown> }) => {
   const t = useTranslations('v2.settings.company')
   const tc = useTranslations('settingsCompany')
   const [busy, setBusy] = useState(false)
@@ -227,79 +226,24 @@ const UnitDialog = ({
   )
 }
 
-/** Adding or changing a saved text: its name and the text itself. */
-const TemplateDialog = ({ template, onClose, onSave }: { template: TextTemplate | null; onClose: () => void; onSave: (value: { id: string | null; name: string; html: string }) => Promise<boolean> }) => {
-  const t = useTranslations('v2.settings.company')
-  const tc = useTranslations('settingsCompany')
-  const [name, setName] = useState(template?.name ?? '')
-  const [html, setHtml] = useState(template?.html ?? '')
-  const [saving, setSaving] = useState(false)
-  return (
-    <V2Portal>
-      <V2Dialog
-        title={template ? tc('editTemplate') : t('addTemplate')}
-        width={680}
-        onClose={() => !saving && onClose()}
-        footer={
-          <>
-            <button type="button" className="btn o" disabled={saving} onClick={onClose}>
-              {tc('cancel')}
-            </button>
-            <button type="submit" form="v2-template-form" className="btn p" disabled={saving || !name.trim()}>
-              {tc('save')}
-            </button>
-          </>
-        }
-      >
-        <form
-          id="v2-template-form"
-          className="col"
-          style={{ gap: 16 }}
-          onSubmit={(event) => {
-            event.preventDefault()
-            setSaving(true)
-            void onSave({ id: template?.id ?? null, name, html }).then((saved) => {
-              setSaving(false)
-              if (saved) onClose()
-            })
-          }}
-        >
-          <div className="fld">
-            <label htmlFor="v2-template-name">{tc('templateName')}</label>
-            <input id="v2-template-name" className="inp" required maxLength={200} value={name} onChange={(event) => setName(event.target.value)} />
-          </div>
-          <div className="v2-rich">
-            <RichTextModule html={html} onChange={setHtml} />
-          </div>
-        </form>
-      </V2Dialog>
-    </V2Portal>
-  )
-}
-
 /** The design's Settings → Company: profile, capabilities, business units, sales contacts and saved texts. */
 export const V2Company = ({
   initialProfile,
-  initialTemplates,
-  templatesFailed,
 }: {
   initialProfile: CompanyProfileResponse
-  initialTemplates: TextTemplate[]
-  templatesFailed: boolean
 }) => {
   const t = useTranslations('v2.settings.company')
   const tc = useTranslations('settingsCompany')
   const ta = useTranslations('adminCompanies.typeValue')
   const { user } = useAuth()
-  const settings = useCompanySettings(initialProfile, initialTemplates)
-  const { data, templates } = settings
+  const settings = useCompanySettings(initialProfile)
+  const { data } = settings
   // Only what was typed; everything else shows the saved value, so a reloaded profile or a new contact is never overwritten.
   const [profileEdits, setProfileEdits] = useState<Partial<Record<ProfileField, string>>>({})
   const [phoneEdits, setPhoneEdits] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [unitEditing, setUnitEditing] = useState<BusinessUnit | 'new' | null>(null)
-  const [templateEditing, setTemplateEditing] = useState<TextTemplate | 'new' | null>(null)
-  const [deleting, setDeleting] = useState<{ unit: BusinessUnit } | { template: TextTemplate } | null>(null)
+  const [deleting, setDeleting] = useState<BusinessUnit | null>(null)
 
   const profileValue = (key: ProfileField) => profileEdits[key] ?? data.profile[key] ?? ''
   const profileChanged = (Object.keys(profileEdits) as ProfileField[]).some((key) => profileEdits[key] !== (data.profile[key] ?? ''))
@@ -388,7 +332,7 @@ export const V2Company = ({
                   <span className="xs m ell">{[unit.address, unit.email, unit.phone].filter(Boolean).join(' · ') || '—'}</span>
                 </span>
                 <span className="s m">{tc('unitUsersCount', { count: unit.userIds.length })}</span>
-                <RowMenu label={tc('editUnit')} onEdit={() => setUnitEditing(unit)} onDelete={() => setDeleting({ unit })} />
+                <RowMenu label={tc('editUnit')} onEdit={() => setUnitEditing(unit)} onDelete={() => setDeleting(unit)} />
               </div>
             ))}
           </div>
@@ -425,35 +369,6 @@ export const V2Company = ({
           </div>
         </Section>
 
-        <Section title={tc('textTemplates')} hint={tc('textTemplatesHint')}>
-          {templatesFailed ? (
-            <div className="al er">
-              <div className="t">{t('templatesFailed')}</div>
-            </div>
-          ) : null}
-          <div className="lst">
-            {templates.length === 0 && !templatesFailed ? <div className="lr s m" style={{ minHeight: 52 }}>{tc('noTemplates')}</div> : null}
-            {templates.map((template) => (
-              <div key={template.id} className="lr" style={{ minHeight: 52 }}>
-                <span className="th" style={{ width: 32, height: 32 }}>
-                  <Text size={16} />
-                </span>
-                <span className="col sp" style={{ minWidth: 0 }}>
-                  <span className="ell">{template.name}</span>
-                  <span className="xs m ell" style={{ maxWidth: 420 }}>
-                    {templatePreview(template) || '—'}
-                  </span>
-                </span>
-                <RowMenu label={tc('editTemplate')} onEdit={() => setTemplateEditing(template)} onDelete={() => setDeleting({ template })} />
-              </div>
-            ))}
-          </div>
-          <button type="button" className="btn g sm" style={{ alignSelf: 'flex-start' }} onClick={() => setTemplateEditing('new')}>
-            <Plus size={15} />
-            {t('addTemplate')}
-          </button>
-        </Section>
-
         <div className="row" style={{ justifyContent: 'flex-end', gap: 8, paddingTop: 8 }}>
           <button type="button" className="btn g" disabled={!dirty || saving} onClick={discard}>
             {t('discard')}
@@ -472,16 +387,13 @@ export const V2Company = ({
           onSave={(input) => settings.saveUnit(unitEditing === 'new' ? null : unitEditing.id, input)}
         />
       ) : null}
-      {templateEditing ? (
-        <TemplateDialog template={templateEditing === 'new' ? null : templateEditing} onClose={() => setTemplateEditing(null)} onSave={settings.saveTemplate} />
-      ) : null}
       {deleting ? (
         <ConfirmDelete
-          title={'unit' in deleting ? tc('deleteUnit') : tc('deleteTemplate')}
-          text={'unit' in deleting ? tc('deleteUnitConfirm', { name: deleting.unit.name }) : tc('deleteTemplateConfirm', { name: deleting.template.name })}
+          title={tc('deleteUnit')}
+          text={tc('deleteUnitConfirm', { name: deleting.name })}
           onCancel={() => setDeleting(null)}
           onConfirm={async () => {
-            const removed = 'unit' in deleting ? await settings.removeUnit(deleting.unit) : await settings.removeTemplate(deleting.template)
+            const removed = await settings.removeUnit(deleting)
             if (removed) setDeleting(null)
           }}
         />

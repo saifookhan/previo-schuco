@@ -11,7 +11,7 @@ const errorMessage = async (response: Response, fallback: string): Promise<strin
   return body?.issues?.[0]?.message ?? body?.error ?? fallback
 }
 
-const send = async <T,>(url: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown): Promise<{ ok: true; data: T } | { ok: false; error: string }> => {
+export const send = async <T,>(url: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown): Promise<{ ok: true; data: T } | { ok: false; error: string }> => {
   try {
     const response = await fetch(url, {
       method,
@@ -55,7 +55,7 @@ export const templatePreview = (template: TextTemplate) => template.html.replace
  * The company profile the printed quotes take their header, footer and sales contact from, and the saved texts:
  * what is shown and each save, which reports itself with a toast and returns whether it worked.
  */
-export const useCompanySettings = (initialProfile: CompanyProfileResponse, initialTemplates: TextTemplate[]) => {
+export const useCompanySettings = (initialProfile: CompanyProfileResponse, initialTemplates: TextTemplate[] = []) => {
   const t = useTranslations('settingsCompany')
   const [data, setData] = useState(initialProfile)
   const [templates, setTemplates] = useState(initialTemplates)

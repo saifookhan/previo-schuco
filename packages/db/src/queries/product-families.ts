@@ -177,6 +177,18 @@ export const listFilledProductFamilyImages = async (
     .orderBy(asc(productFamilyImages.sortOrder), asc(productFamilyImages.createdAt))
 }
 
+/** The product code (technical name) and brand of families, for the printed quote's specifications. RLS hides families the caller cannot see. */
+export const listProductFamilyCodes = async (
+  db: DbLike,
+  familyIds: string[],
+): Promise<{ productFamilyId: string; technicalName: string | null; brand: string | null }[]> => {
+  if (familyIds.length === 0) return []
+  return db
+    .select({ productFamilyId: productFamilies.id, technicalName: productFamilies.technicalName, brand: productFamilies.brand })
+    .from(productFamilies)
+    .where(inArray(productFamilies.id, familyIds))
+}
+
 export interface ProductFamilySummary {
   id: string
   supplierCompanyId: string

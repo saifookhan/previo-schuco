@@ -1868,7 +1868,11 @@
       "area": "m²",
       "areaHint": "Total area: quantity × width × height.",
       "vatHeader": "VAT",
-      "hoursHint": "Installation hours per piece."
+      "hoursHint": "Installation hours per piece.",
+      "savedTexts": "Saved texts",
+      "noSavedTexts": "No saved texts",
+      "replaceWithSaved": "Replace with a saved text",
+      "replaceConfirm": "Replace this text with the saved one?"
     },
     "print": {
       "title": "Quote preview",
@@ -1901,7 +1905,9 @@
       "payments": "Payments",
       "zoomOut": "Zoom out",
       "zoomIn": "Zoom in",
-      "openInNewTab": "Open in new tab"
+      "openInNewTab": "Open in new tab",
+      "specProductCode": "Product code",
+      "specBrand": "Brand"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -2130,6 +2136,7 @@
         "users": "Users",
         "access": "Access rights",
         "company": "Company",
+        "texts": "Texts",
         "audit": "Audit log"
       },
       "users": {
@@ -2184,6 +2191,34 @@
           "users": "Users",
           "partners": "Partners"
         }
+      },
+      "texts": {
+        "title": "Texts",
+        "hint": "The opening and closing texts and the activities every new quote starts with. A quote gets its own copy: changing it there, or here later, does not touch the other.",
+        "opening": "Opening texts",
+        "openingHint": "The introduction of a quote. The default text is copied into every new quote.",
+        "closing": "Closing texts",
+        "closingHint": "The conditions at the end of a quote. The default text is copied into every new quote.",
+        "acts": "Activities",
+        "actsHint": "Listed as included or not included at the end of every new quote.",
+        "add": "Add text",
+        "addAct": "Add activity",
+        "none": "No texts yet. New quotes use the built-in text.",
+        "noneAct": "No activities yet. New quotes use the built-in list.",
+        "default": "Default",
+        "setDefault": "Use as default",
+        "name": "Name",
+        "included": "Included",
+        "notIncluded": "Not included",
+        "desc": "Activity",
+        "deleteAct": "Delete activity",
+        "deleteActQ": "Delete “{name}”? Quotes already made keep it.",
+        "editAct": "Edit activity",
+        "addActT": "Add activity",
+        "pick": "Saved texts",
+        "pickNone": "No saved texts",
+        "apply": "Replace with a saved text",
+        "applyHint": "Replaces this text with a copy of the saved one"
       }
     },
     "admin": {

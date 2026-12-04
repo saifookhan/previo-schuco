@@ -253,6 +253,13 @@
       "when": 1795766400005,
       "tag": "0036_audit_log_company_type_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1795766400006,
+      "tag": "0037_quote_text_template_kind",
+      "breakpoints": true
     }
   ]
 }

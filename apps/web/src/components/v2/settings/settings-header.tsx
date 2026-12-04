@@ -8,13 +8,14 @@ import { canAccess, PAGE_ACCESS, type GuardedPath } from '@/lib/auth/page-access
 
 import { useV2Crumbs } from '../v2-shell'
 
-export type SettingsTab = 'users' | 'access' | 'company' | 'audit'
+export type SettingsTab = 'users' | 'access' | 'company' | 'texts' | 'audit'
 
 /** Each tab's page and the access rule it shares with the current page. (The design's Roles tab: custom roles are switched off.) */
 const TABS: { key: SettingsTab; href: string; access: GuardedPath }[] = [
   { key: 'users', href: '/v2/settings/users', access: '/app/settings/users' },
   { key: 'access', href: '/v2/settings/access-rights', access: '/app/settings/access-rights' },
   { key: 'company', href: '/v2/settings/company', access: '/app/settings/company' },
+  { key: 'texts', href: '/v2/settings/texts', access: '/app/settings/company' },
   { key: 'audit', href: '/v2/settings/audit', access: '/app/settings/audit-log' },
 ]
 

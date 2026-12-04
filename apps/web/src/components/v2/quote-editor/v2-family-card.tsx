@@ -6,7 +6,7 @@ import { familyTotal, priceValidityToday, type QuoteFamily, type QuoteLine } fro
 import { useTranslations } from 'next-intl'
 import { useState, type HTMLAttributes } from 'react'
 
-import { newCatalogLine, newManualLine, nextLineCode } from '@/components/quote-editor/catalog'
+import { familySpecifications, newCatalogLine, newManualLine, nextLineCode } from '@/components/quote-editor/catalog'
 import { useQuoteEditor } from '@/components/quote-editor/context'
 import { newLocalId, reorderOnDrop, useDragSensors, useSortableItem } from '@/components/quote-editor/shared'
 import type { ProductLine } from '@/types/product-family'
@@ -94,15 +94,18 @@ interface V2FamilyCardProps {
 /** One product family: its header with validity and total, the lines table, and "Add line". */
 export const V2FamilyCard = ({ family, onChange, onDelete, onDuplicate, onMove, canMoveUp, canMoveDown, dragHandleProps }: V2FamilyCardProps) => {
   const t = useTranslations('v2.editor')
+  const tq = useTranslations('quoteEditor')
   const euro = useEuro()
   const sensors = useDragSensors()
   const { readOnly, catalog, familyStatus } = useQuoteEditor()
   const [collapsed, setCollapsed] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(true)
   const [renaming, setRenaming] = useState(false)
   const [addingLine, setAddingLine] = useState(false)
   const detail = family.productFamilyId ? catalog[family.productFamilyId] : undefined
   const status = familyStatus.find((entry) => entry.productFamilyId === family.productFamilyId)
   const hasAlternativeLines = family.lines.some((line) => line.isAlternative)
+  const specifications = familySpecifications(family, detail, { code: tq('specProductCode'), brand: tq('specBrand') })
 
   const setLines = (update: (lines: QuoteLine[]) => QuoteLine[]) => onChange({ ...family, lines: update(family.lines) })
 
@@ -191,6 +194,64 @@ export const V2FamilyCard = ({ family, onChange, onDelete, onDuplicate, onMove, 
       </div>
       {collapsed ? null : (
         <>
+          <div className="col" style={{ gap: 10, padding: '4px 14px 12px' }}>
+            <button
+              type="button"
+              className="row xs m"
+              aria-expanded={detailsOpen}
+              style={{ gap: 6, border: 0, background: 'none', font: 'inherit', textTransform: 'uppercase', letterSpacing: '.06em', cursor: 'pointer', padding: '6px 0' }}
+              onClick={() => setDetailsOpen((open) => !open)}
+            >
+              {tq('detailsAndSpecs')}
+              {detailsOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+            {detailsOpen ? (
+              <>
+                <input
+                  className="inp"
+                  value={family.category}
+                  disabled={readOnly}
+                  maxLength={200}
+                  placeholder={tq('categoryPlaceholder')}
+                  aria-label={tq('category')}
+                  onChange={(event) => onChange({ ...family, category: event.target.value })}
+                />
+                <textarea
+                  className="inp"
+                  rows={3}
+                  value={family.description}
+                  disabled={readOnly}
+                  maxLength={10_000}
+                  placeholder={tq('descriptionPlaceholder')}
+                  aria-label={tq('description')}
+                  style={{ height: 'auto', padding: '10px 12px', resize: 'vertical' }}
+                  onChange={(event) => onChange({ ...family, description: event.target.value })}
+                />
+                <textarea
+                  className="inp"
+                  rows={2}
+                  value={family.notes}
+                  disabled={readOnly}
+                  maxLength={10_000}
+                  placeholder={tq('notesPlaceholder')}
+                  aria-label={tq('notes')}
+                  style={{ height: 'auto', padding: '10px 12px', resize: 'vertical' }}
+                  onChange={(event) => onChange({ ...family, notes: event.target.value })}
+                />
+                {specifications.length > 0 ? (
+                  <div className="v2-specs" role="table" aria-label={tq('detailsAndSpecs')}>
+                    {specifications.map((row) => (
+                      <div key={`${row.kind}-${row.label}-${row.value}`} role="row" className={`sr ${row.kind}`}>
+                        <span role="cell">{row.label}</span>
+                        {row.kind === 'detail' ? <span role="cell">{row.positions}</span> : null}
+                        <span role="cell">{row.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </>
+            ) : null}
+          </div>
           {/* DndContext renders a live region <div>, so it wraps the table rather than sitting inside it. */}
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={(event) => setLines((lines) => reorderOnDrop(lines, event))}>
           <div className="qtw">

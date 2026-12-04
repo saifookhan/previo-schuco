@@ -261,6 +261,7 @@ export const V2QuoteEditor = ({ initialDetail, families, profile, initialTemplat
           <TextModuleCard
             key={module.id}
             label={t('introduction')}
+            kind="opening"
             html={module.html}
             onChange={(html) => model.setDocument((current) => ({ ...current, intro: current.intro.map((m) => (m.id === module.id ? { ...m, html } : m)) }))}
             onDelete={shown.intro.length > 1 ? () => model.setDocument((current) => ({ ...current, intro: current.intro.filter((m) => m.id !== module.id) })) : undefined}
