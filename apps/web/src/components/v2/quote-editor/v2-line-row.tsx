@@ -40,7 +40,8 @@ const NumberCell = ({
   const commit = () => {
     if (text === format(value)) return
     const next = parse(text)
-    setText(format(next))
+    // An emptied field that leaves the value as it was shows that value again, not "0.00".
+    setText(format(next === null ? value : next))
     if (next !== value) onCommit(next)
   }
   return (
@@ -77,6 +78,39 @@ const useOptionHint = () => {
 
 type LineOption = QuoteLine['options'][number]
 
+/** The columns of a characteristic row: its name, ... */
+const NAME_WIDTH = 200
+/** ... its value (a picker) ... */
+const VALUE_WIDTH = 230
+/** ... and what it adds per piece. The base row lines its amount up with these. */
+const PRICE_WIDTH = 130
+
+/** What a picked option adds per piece, typed over here: a typed one gets a pencil and a way back to the price list's. */
+const OptionPriceCell = ({ option, price, disabled, onPrice }: { option: LineOption; price: number; disabled: boolean; onPrice: (price: number | null) => void }) => {
+  const t = useTranslations('v2.editor')
+  const manual = option.manualPrice != null
+  return (
+    <span className="row" style={{ gap: 2, width: PRICE_WIDTH, justifyContent: 'flex-end', color: manual ? 'var(--ac)' : undefined }}>
+      {manual ? <Pencil size={11} /> : null}
+      <NumberCell
+        value={price}
+        format={formatPrice}
+        parse={(text) => (text.trim() === '' ? null : Math.max(0, parseDecimal(text) || 0))}
+        label={t('optionPrice', { name: option.name })}
+        disabled={disabled}
+        width={84}
+        className={manual ? 'v2-manual' : ''}
+        onCommit={onPrice}
+      />
+      {manual && !disabled ? (
+        <button type="button" className="btn g xs i" aria-label={t('backToListPrice')} title={t('backToListPrice')} onClick={() => onPrice(null)}>
+          <Restore size={13} />
+        </button>
+      ) : null}
+    </span>
+  )
+}
+
 /** The text of a characteristic or its value, typed over for this quote only. */
 const RenameInput = ({ text, label, onDone }: { text: string; label: string; onDone: (text: string | null) => void }) => {
   // Escape closes the input, and the blur that follows must not save what was typed.
@@ -109,16 +143,24 @@ const OptionPicker = ({
   main,
   values,
   option,
+  price,
+  priced,
   disabled,
   onPick,
   onRename,
+  onPrice,
 }: {
   main: Characteristic
   values: Characteristic[]
   option: LineOption | undefined
+  /** What the picked value adds per piece; null while the line's prices are not worked out. */
+  price: number | null
+  /** The line has its prices worked out (or on the way), so a picked value keeps a place for its price. */
+  priced: boolean
   disabled: boolean
   onPick: (subId: string | null) => void
   onRename: (patch: Partial<Pick<LineOption, 'name' | 'value'>>) => void
+  onPrice: (price: number | null) => void
 }) => {
   const t = useTranslations('v2.editor')
   const hint = useOptionHint()
@@ -161,7 +203,7 @@ const OptionPicker = ({
 
   return (
     <div className="row" style={{ gap: 12, flexWrap: 'wrap', minHeight: 36 }}>
-      <span className="row m" style={{ flex: '0 0 200px', gap: 2, minWidth: 0, color: renamedName ? 'var(--ac)' : undefined }}>
+      <span className="row m" style={{ flex: `0 0 ${NAME_WIDTH}px`, gap: 2, minWidth: 0, color: renamedName ? 'var(--ac)' : undefined }}>
         {editing === 'name' ? (
           <RenameInput text={name} label={`${t('rename')}: ${name}`} onDone={(text) => finish('name', text)} />
         ) : (
@@ -173,7 +215,7 @@ const OptionPicker = ({
           </>
         )}
       </span>
-      <span className="row" ref={ref} style={{ position: 'relative', gap: 2 }}>
+      <span className="row" ref={ref} style={{ position: 'relative', gap: 2, minWidth: VALUE_WIDTH }}>
         {editing === 'value' ? (
           <RenameInput text={value ?? ''} label={`${t('rename')}: ${value ?? ''}`} onDone={(text) => finish('value', text)} />
         ) : (
@@ -237,6 +279,8 @@ const OptionPicker = ({
           </div>
         ) : null}
       </span>
+      {option && price !== null ? <OptionPriceCell option={option} price={price} disabled={disabled} onPrice={onPrice} /> : null}
+      {option && price === null && priced ? <span style={{ width: PRICE_WIDTH }} /> : null}
     </div>
   )
 }
@@ -246,25 +290,39 @@ export const LinePickerDialog = ({
   detail,
   currentId,
   onPick,
+  onPickMany,
   onClose,
 }: {
   detail: ProductFamilyDetail
   currentId: string | null
-  onPick: (line: ProductLine) => void
+  /** Changing one line: it picks a single catalog line. */
+  onPick?: (line: ProductLine) => void
+  /** Adding lines: it ticks any number of catalog lines and adds them together. */
+  onPickMany?: (lines: ProductLine[]) => void
   onClose: () => void
 }) => {
   const t = useTranslations('v2.editor')
   const [query, setQuery] = useState('')
   const [chosen, setChosen] = useState<string | null>(currentId)
+  const [ticked, setTicked] = useState<string[]>([])
+  const multiple = onPickMany !== undefined
   const needle = query.trim().toLowerCase()
   const lines = useMemo(
     () => detail.lines.filter((line) => !needle || `${line.name} ${line.description ?? ''}`.toLowerCase().includes(needle)),
     [detail.lines, needle],
   )
   const confirm = () => {
+    if (multiple) {
+      // In the catalog's order, whatever order they were ticked in.
+      const picked = detail.lines.filter((candidate) => ticked.includes(candidate.id))
+      if (picked.length > 0) onPickMany(picked)
+      return
+    }
     const line = detail.lines.find((candidate) => candidate.id === chosen)
-    if (line) onPick(line)
+    if (line) onPick?.(line)
   }
+  const toggle = (id: string) => setTicked((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]))
+  const isChosen = (id: string) => (multiple ? ticked.includes(id) : chosen === id)
 
   return (
     <div className="scrim" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
@@ -292,18 +350,21 @@ export const LinePickerDialog = ({
               aria-label={t('searchLines')}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && lines.length === 1) onPick(lines[0]!)
+                if (event.key !== 'Enter' || lines.length !== 1) return
+                if (!multiple) return onPick?.(lines[0]!)
+                // The one match joins the lines already ticked.
+                onPickMany(detail.lines.filter((candidate) => ticked.includes(candidate.id) || candidate.id === lines[0]!.id))
               }}
               style={{ flex: 1, border: 0, outline: 0, background: 'none', font: 'inherit', color: 'var(--fg)', minWidth: 0 }}
             />
           </label>
-          <div className="lst" role="listbox" aria-label={t('pickLine')} style={{ overflow: 'auto', minHeight: 0, maxHeight: '52vh' }}>
+          <div className="lst" role="listbox" aria-multiselectable={multiple} aria-label={t('pickLine')} style={{ overflow: 'auto', minHeight: 0, maxHeight: '52vh' }}>
             {lines.map((line) => (
               <button
                 key={line.id}
                 type="button"
                 role="option"
-                aria-selected={chosen === line.id}
+                aria-selected={isChosen(line.id)}
                 className="lr"
                 style={{
                   minHeight: 56,
@@ -311,14 +372,18 @@ export const LinePickerDialog = ({
                   textAlign: 'left',
                   border: 0,
                   borderBottom: '1px solid var(--l1)',
-                  background: chosen === line.id ? 'var(--acs)' : 'none',
-                  borderRadius: chosen === line.id ? 12 : 0,
+                  background: isChosen(line.id) ? 'var(--acs)' : 'none',
+                  borderRadius: isChosen(line.id) ? 12 : 0,
                   cursor: 'pointer',
                 }}
-                onClick={() => setChosen(line.id)}
-                onDoubleClick={() => onPick(line)}
+                onClick={() => (multiple ? toggle(line.id) : setChosen(line.id))}
+                onDoubleClick={multiple ? undefined : () => onPick?.(line)}
               >
-                <span className={`rd${chosen === line.id ? ' on' : ''}`} />
+                {multiple ? (
+                  <span className={`cb${isChosen(line.id) ? ' on' : ''}`}>{isChosen(line.id) ? <Check size={13} /> : null}</span>
+                ) : (
+                  <span className={`rd${isChosen(line.id) ? ' on' : ''}`} />
+                )}
                 <span className="col sp" style={{ minWidth: 0 }}>
                   <span className="ell">{line.name}</span>
                   {line.description ? <span className="xs m ell">{line.description}</span> : null}
@@ -334,8 +399,8 @@ export const LinePickerDialog = ({
           <button type="button" className="btn o" onClick={onClose}>
             {t('cancel')}
           </button>
-          <button type="button" className="btn p" disabled={!chosen} onClick={confirm}>
-            {t('useLine')}
+          <button type="button" className="btn p" disabled={multiple ? ticked.length === 0 : !chosen} onClick={confirm}>
+            {multiple ? t('addLines', { count: ticked.length }) : t('useLine')}
           </button>
         </div>
       </div>
@@ -343,26 +408,43 @@ export const LinePickerDialog = ({
   )
 }
 
+type BreakdownEntry = ReturnType<typeof useQuoteEditor>['breakdowns'][string]
+
+/** The price breakdown worked out for the line as it is now (not an earlier state, or the draft behind an old revision). */
+const useLineBreakdown = (line: QuoteLine, productFamilyId: string | undefined): BreakdownEntry | undefined => {
+  const { breakdowns } = useQuoteEditor()
+  const entry = breakdowns[line.id]
+  const current = productFamilyId && entry?.key === catalogPricingKey(productFamilyId, line) ? entry : undefined
+  // While an edit is being priced the last worked-out breakdown stays, so the rows do not jump; but only
+  // for the same catalog line and size (another line's prices would be wrong for this one).
+  const shape = JSON.stringify([productFamilyId, line.productLineId, line.widthMm, line.heightMm])
+  const lastGood = useRef<{ shape: string; entry: BreakdownEntry } | undefined>(undefined)
+  if (current && !('error' in current)) lastGood.current = { shape, entry: current }
+  return current ?? (lastGood.current?.shape === shape ? lastGood.current.entry : undefined)
+}
+
+/** What a picked option adds per piece: the amount typed in for it, else the price list's. */
+const optionAmount = (breakdown: { options: { subCharacteristicId: string; price: number }[] }, option: QuoteLine['options'][number]): number | null =>
+  option.manualPrice ?? breakdown.options.find((listed) => listed.subCharacteristicId === option.subCharacteristicId)?.price ?? null
+
 /**
- * "Price per piece": the line's own price plus what each option adds, as the price list gives it.
- * Any option's amount can be typed over (client point 3); a typed one gets a pencil and a way back.
+ * The line's price worked out in words: the base and what each option adds (their amounts are on the
+ * characteristic rows above, where they can be typed over), then the row's quantity, extra and discount,
+ * ending on the row's own total.
  */
 const PriceBreakdown = ({
   line,
-  productFamilyId,
+  entry,
   disabled,
   onChange,
 }: {
   line: QuoteLine
-  productFamilyId: string
+  entry: BreakdownEntry | undefined
   disabled: boolean
   onChange: (patch: Partial<QuoteLine>) => void
 }) => {
   const t = useTranslations('v2.editor')
   const euro = useEuro()
-  const { breakdowns } = useQuoteEditor()
-  // Only one worked out for the line as it is now (not an earlier state, or the draft behind an old revision).
-  const entry = breakdowns[line.id]?.key === catalogPricingKey(productFamilyId, line) ? breakdowns[line.id] : undefined
   const strip = { gap: 8, marginTop: 12, flexWrap: 'wrap', padding: '10px 12px', borderRadius: 10, background: 'var(--raise)', boxShadow: 'inset 0 0 0 1px var(--l1)' } as const
 
   if (line.priceMode === 'manual') {
@@ -388,39 +470,17 @@ const PriceBreakdown = ({
   }
   const { breakdown } = entry
 
-  const setOptionPrice = (subId: string, manualPrice: number | null) =>
-    onChange({ options: line.options.map((option) => (option.subCharacteristicId === subId ? { ...option, manualPrice } : option)) })
-
   return (
     <div className="row s" style={strip}>
       <span className="m">{t('pricePerPiece')}</span>
       <span className="m">{t('base')}</span>
       <span className="num">{euro(breakdown.line)}</span>
       {line.options.map((option) => {
-        const listed = breakdown.options.find((o) => o.subCharacteristicId === option.subCharacteristicId)
-        const manual = option.manualPrice != null
+        const amount = optionAmount(breakdown, option)
         return (
           <span key={option.subCharacteristicId} className="row" style={{ gap: 6 }}>
             <span className="m">+ {option.name}</span>
-            <span className="row" style={{ gap: 2, color: manual ? 'var(--ac)' : undefined }}>
-              {manual ? <Pencil size={11} /> : null}
-              <NumberCell
-                value={option.manualPrice ?? listed?.price ?? null}
-                format={formatPrice}
-                // An emptied field goes back to the price list's price rather than to € 0.
-                parse={(text) => (text.trim() === '' ? null : Math.max(0, parseDecimal(text) || 0))}
-                label={t('optionPrice', { name: option.name })}
-                disabled={disabled}
-                width={84}
-                className={manual ? 'v2-manual' : ''}
-                onCommit={(value) => setOptionPrice(option.subCharacteristicId, value)}
-              />
-              {manual && !disabled ? (
-                <button type="button" className="btn g xs i" aria-label={t('backToListPrice')} title={t('backToListPrice')} onClick={() => setOptionPrice(option.subCharacteristicId, null)}>
-                  <Restore size={13} />
-                </button>
-              ) : null}
-            </span>
+            <span className="num">{amount === null ? '—' : euro(amount)}</span>
           </span>
         )
       })}
@@ -428,11 +488,14 @@ const PriceBreakdown = ({
       <b className="num" style={{ fontWeight: 500 }}>
         {euro(line.unitPrice)}
       </b>
-      {disabled ? null : (
-        <span className="xs m" style={{ flexBasis: '100%' }}>
-          {t('breakdownHint')}
-        </span>
-      )}
+      <span className="m">
+        × {t('qty')} <span className="num">{line.quantity}</span> · {t('markup')} <span className="num">{formatMarkup(line.extraMarkupPct)}</span> · {t('discount')}{' '}
+        <span className="num">{formatPercent(line.discountPct)}</span> =
+      </span>
+      <span className="m">{t('total')}</span>
+      <b className="num" style={{ fontWeight: 500 }}>
+        {euro(lineTotal(line))}
+      </b>
     </div>
   )
 }
@@ -537,6 +600,16 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
     const name = line.options.find((option) => option.characteristicId === main.id)?.name ?? main.name
     update({ options: sub ? [...others, { characteristicId: main.id, subCharacteristicId: sub.id, name, value: sub.name }] : others })
   }
+  const entry = useLineBreakdown(line, detail?.family.id)
+  const priced = fromCatalog && !!line.widthMm && !!line.heightMm
+  const breakdown = priced && line.priceMode === 'catalog' && entry && !('error' in entry) ? entry.breakdown : undefined
+  // An option whose characteristic the catalog no longer lists has no row of its own, so its price sits in the fallback row.
+  const fallbackPrice = (worked: NonNullable<typeof breakdown>, option: LineOption) => {
+    const amount = optionAmount(worked, option)
+    return amount === null ? null : <OptionPriceCell option={option} price={amount} disabled={disabled} onPrice={(price) => setOptionPrice(option.characteristicId, price)} />
+  }
+  const setOptionPrice = (characteristicId: string, manualPrice: number | null) =>
+    update({ options: line.options.map((option) => (option.characteristicId === characteristicId ? { ...option, manualPrice } : option)) })
   const renameOption = (characteristicId: string, patch: Partial<Pick<QuoteLine['options'][number], 'name' | 'value'>>) =>
     update({ options: line.options.map((option) => (option.characteristicId === characteristicId ? { ...option, ...patch } : option)) })
 
@@ -695,30 +768,49 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
           <td />
           <td colSpan={9} style={{ padding: '0 10px 16px' }}>
             <div className="col" style={{ gap: 4 }}>
-              {characteristics.map(({ main, values }) => (
-                <OptionPicker
-                  key={main.id}
-                  main={main}
-                  values={values}
-                  option={line.options.find((option) => option.characteristicId === main.id)}
-                  disabled={disabled}
-                  onPick={(subId) => chooseOption(main, values, subId)}
-                  onRename={(patch) => renameOption(main.id, patch)}
-                />
-              ))}
+              {breakdown ? (
+                <div className="row" style={{ gap: 12, flexWrap: 'wrap', minHeight: 36 }}>
+                  <span className="m" style={{ flex: `0 0 ${NAME_WIDTH}px` }}>
+                    {t('base')}
+                  </span>
+                  <span style={{ minWidth: VALUE_WIDTH }} />
+                  <span className="num" style={{ width: PRICE_WIDTH, textAlign: 'right', paddingRight: 10 }}>
+                    {euro(breakdown.line)}
+                  </span>
+                </div>
+              ) : null}
+              {characteristics.map(({ main, values }) => {
+                const picked = line.options.find((option) => option.characteristicId === main.id)
+                return (
+                  <OptionPicker
+                    key={main.id}
+                    main={main}
+                    values={values}
+                    option={picked}
+                    price={breakdown && picked ? optionAmount(breakdown, picked) : null}
+                    priced={breakdown !== undefined}
+                    disabled={disabled}
+                    onPick={(subId) => chooseOption(main, values, subId)}
+                    onRename={(patch) => renameOption(main.id, patch)}
+                    onPrice={(price) => setOptionPrice(main.id, price)}
+                  />
+                )
+              })}
               {characteristics.length === 0
                 ? line.options.map((option) => (
-                    <div key={option.characteristicId} className="row" style={{ gap: 12, minHeight: 36 }}>
-                      <span className="m" style={{ flex: '0 0 200px' }}>
+                    <div key={option.characteristicId} className="row" style={{ gap: 12, flexWrap: 'wrap', minHeight: 36 }}>
+                      <span className="m" style={{ flex: `0 0 ${NAME_WIDTH}px` }}>
                         {option.name}
                       </span>
-                      {option.value}
+                      <span style={{ minWidth: VALUE_WIDTH }}>{option.value}</span>
+                      {breakdown ? fallbackPrice(breakdown, option) : null}
                     </div>
                   ))
                 : null}
+              {breakdown && !disabled ? <span className="xs m">{t('breakdownHint')}</span> : null}
             </div>
             {fromCatalog && detail && line.widthMm && line.heightMm ? (
-              <PriceBreakdown line={line} productFamilyId={detail.family.id} disabled={disabled} onChange={update} />
+              <PriceBreakdown line={line} entry={entry} disabled={disabled} onChange={update} />
             ) : null}
           </td>
         </tr>

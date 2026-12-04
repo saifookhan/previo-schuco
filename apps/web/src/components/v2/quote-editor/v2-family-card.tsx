@@ -110,11 +110,15 @@ export const V2FamilyCard = ({ family, onChange, onDelete, onDuplicate, onMove, 
     if (detail && detail.lines.length > 0) setAddingLine(true)
     else setLines((lines) => [...lines, newManualLine(nextLineCode(family))])
   }
-  const addCatalogLine = (catalogLine: ProductLine) => {
+  const addCatalogLines = (catalogLines: ProductLine[]) => {
     setAddingLine(false)
     if (!detail) return
-    const line = newCatalogLine({ ...detail, lines: [catalogLine] }, nextLineCode(family))
-    setLines((lines) => [...lines, line])
+    // Each new line takes the next free position, after the ones just added.
+    setLines((lines) => {
+      const all = [...lines]
+      for (const catalogLine of catalogLines) all.push(newCatalogLine({ ...detail, lines: [catalogLine] }, nextLineCode({ ...family, lines: all })))
+      return all
+    })
   }
 
   const meta = [family.category || detail?.family.category, detail ? `v${detail.family.version}` : null, t('linesCount', { count: family.lines.length })]
@@ -243,7 +247,7 @@ export const V2FamilyCard = ({ family, onChange, onDelete, onDuplicate, onMove, 
       )}
       {addingLine && detail ? (
         <V2Portal>
-          <LinePickerDialog detail={detail} currentId={null} onPick={addCatalogLine} onClose={() => setAddingLine(false)} />
+          <LinePickerDialog detail={detail} currentId={null} onPickMany={addCatalogLines} onClose={() => setAddingLine(false)} />
         </V2Portal>
       ) : null}
     </div>

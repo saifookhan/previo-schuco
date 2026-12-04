@@ -1864,7 +1864,8 @@
       "markedUp": "With extra",
       "markedUpHint": "€/pc with the extra markup, before the discount.",
       "rename": "Rename in this quote",
-      "resetName": "Back to the catalog name"
+      "resetName": "Back to the catalog name",
+      "addLines": "Add {count, plural, one {# line} other {# lines}}"
     },
     "print": {
       "title": "Quote preview",

@@ -1864,7 +1864,8 @@
       "markedUp": "Mit Aufschlag",
       "markedUpHint": "€/Stk mit dem zusätzlichen Aufschlag, vor dem Rabatt.",
       "rename": "In diesem Angebot umbenennen",
-      "resetName": "Zurück zum Katalognamen"
+      "resetName": "Zurück zum Katalognamen",
+      "addLines": "{count, plural, one {# Position} other {# Positionen}} hinzufügen"
     },
     "print": {
       "title": "Angebotsvorschau",

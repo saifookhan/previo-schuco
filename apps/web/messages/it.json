@@ -1864,7 +1864,8 @@
       "markedUp": "Con ricarico",
       "markedUpHint": "€/pz con il ricarico extra, prima dello sconto.",
       "rename": "Rinomina in questo preventivo",
-      "resetName": "Torna al nome del catalogo"
+      "resetName": "Torna al nome del catalogo",
+      "addLines": "Aggiungi {count, plural, one {# riga} other {# righe}}"
     },
     "print": {
       "title": "Anteprima preventivo",
