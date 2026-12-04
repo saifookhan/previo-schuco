@@ -66,11 +66,6 @@ export const inviteUserRequestSchema = z.object({
     .transform((ids) => [...new Set(ids)]),
   companyId: z.string().uuid().optional(),
   businessUnitIds: z.array(z.string().uuid()).optional(),
-  /**
-   * Super-admin only, and only for this dev project. A temporary password the
-   * person can sign in with immediately. Omitted: the usual invite email is sent.
-   */
-  password: z.string().min(10).optional(),
 })
 
 export type InviteUserRequest = z.infer<typeof inviteUserRequestSchema>

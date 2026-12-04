@@ -5,17 +5,9 @@ title: Demo logins
 
 # Demo logins
 
-The database is seeded with demo companies and one user per role. On the login page, under
-**"Dev seed login"**, pick one of the emails below and press the button — **no password is needed**.
-
-![Login page with the demo login section](/img/screens/login.png)
-
-:::warning
-The demo login shortcut is controlled by `ALLOW_DEV_LOGIN`. It is on for local dev
-(`NEXT_PUBLIC_ALLOW_DEV_LOGIN=true` in `.env.local`) and **off** on the public web
-container unless you set `ALLOW_DEV_LOGIN=true`. With the flag off the login section
-is hidden and `POST /api/auth/dev-login` answers 403 — only email + password works.
-:::
+The database is seeded with demo companies and one user per role. There is no password-less login: to
+sign in as one, open **Forgot password** on the login page with that email and set a password from the email
+(in local dev it lands in [Mailpit](./email-mailpit.mdx)).
 
 ## Demo companies
 

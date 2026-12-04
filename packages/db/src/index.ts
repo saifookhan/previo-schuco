@@ -25,7 +25,6 @@ export {
   getUserByEmail,
   getUserByEmailInCompany,
   getUserProfileByCognitoSub,
-  getUserProfileByEmail,
   getUserProfileById,
   listUserRoleIds,
   listUsers,

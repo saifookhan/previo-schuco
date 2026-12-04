@@ -1,15 +1,8 @@
 import { jwtVerify } from 'jose'
 
 export interface SessionJwtPayload {
-  /** The user's own `users.id` for a normal session. A demo-login session puts the email here instead. */
+  /** The user's own `users.id`. */
   sub: string
-  /** Sign-in email. Demo login resolves the user from this claim. */
-  email?: string
-  /**
-   * Set by apps/web's password-less demo login. Only honoured while
-   * `ALLOW_DEV_LOGIN` is on (see requireAuth), which then loads the user by email.
-   */
-  isDevLogin: boolean
 }
 
 const getSecretKey = (): Uint8Array => {
@@ -42,11 +35,7 @@ export const verifySessionJwt = async (token: string): Promise<SessionJwtPayload
     if (typeof payload.sub !== 'string' || !payload.sub) {
       return null
     }
-    return {
-      sub: payload.sub,
-      email: typeof payload.email === 'string' ? payload.email : undefined,
-      isDevLogin: payload.isDevLogin === true,
-    }
+    return { sub: payload.sub }
   } catch {
     return null
   }

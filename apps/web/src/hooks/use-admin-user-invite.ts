@@ -8,26 +8,17 @@ import { useRouter } from '@/i18n/navigation'
 import { showToast } from '@/lib/toast'
 import type { UserDto } from '@schuco/contracts'
 
-const PASSWORD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
-
-/** A readable temporary password, always longer than the 10-character minimum. */
-export const generateTemporaryPassword = (): string => {
-  const bytes = new Uint8Array(14)
-  crypto.getRandomValues(bytes)
-  return Array.from(bytes, (byte) => PASSWORD_ALPHABET[byte % PASSWORD_ALPHABET.length]).join('')
-}
-
 /** A company or role offered in the Add user form. */
 export interface AdminInviteOption {
   id: string
   name: string
 }
 
-const EMPTY = { email: '', name: '', companyId: '', roleId: '', password: '' }
+const EMPTY = { email: '', name: '', companyId: '', roleId: '' }
 export type AdminInviteForm = typeof EMPTY
 
 /**
- * The super-admin's "Add user": company, role, email, name and an optional temporary password; invites at once
+ * The super-admin's "Add user": company, role, email, name; invites at once
  * (POST /api/admin/invites), with no approval step. The dialog closes once the user exists.
  */
 export const useAdminUserInvite = () => {
@@ -60,9 +51,7 @@ export const useAdminUserInvite = () => {
         ? t('companyRequired')
         : !form.roleId
           ? t('roleRequired')
-          : form.password && form.password.length < 10
-            ? t('passwordTooShort')
-            : null
+          : null
     if (invalid) {
       setError(invalid)
       return
@@ -78,7 +67,6 @@ export const useAdminUserInvite = () => {
           name: form.name.trim() || undefined,
           companyId: form.companyId,
           roleIds: [form.roleId],
-          ...(form.password ? { password: form.password } : {}),
         }),
       })
       const data = (await response.json().catch(() => ({}))) as { user?: UserDto; error?: string }

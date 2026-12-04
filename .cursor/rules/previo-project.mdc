@@ -42,7 +42,7 @@ Define demo users in `packages/db/src/demo-users.ts` only. Seed via `packages/db
 
 - Client UI: import from `@schuco/db/demo-users` (never `@schuco/db` in client components — pulls Postgres)
 - Server routes: may import from `@schuco/db`
-- Do not duplicate user lists in dev-login, login form, or settings fixtures
+- Do not duplicate user lists in the login form or settings fixtures
 
 ## Local dev
 
@@ -51,7 +51,6 @@ docker compose up -d   # Postgres + API + migrate/seed
 pnpm dev               # Web (API on :3001 via Docker)
 ```
 
-Dev login uses seed emails when Cognito is not configured.
 
 ## Commits
 

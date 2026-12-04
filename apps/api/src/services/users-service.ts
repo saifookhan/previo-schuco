@@ -11,7 +11,6 @@ import {
   resetInvitePending,
   lockActiveCompanyAdminIds,
   setUserRoles,
-  setUserPassword,
   updateUserDetails,
   type DbLike,
   type UserListRow,
@@ -23,8 +22,7 @@ import type { RolePermissionMatrix } from '@schuco/contracts'
 import { logger } from '../lib/logger'
 import { canGrantByPermissions, canGrantRoles } from '../lib/role-hierarchy'
 import { withTenantDb, type TenantContext } from '../lib/tenant-db'
-import { hashPassword, isPasswordStrongEnough } from '../lib/password'
-import { issueInviteToken, WeakPasswordError } from './auth-service'
+import { issueInviteToken, issuePasswordResetToken } from './auth-service'
 import { recordAuditEvent } from './audit-service'
 import { getEffectiveRolePermissions } from './role-permissions-service'
 
@@ -92,8 +90,6 @@ export interface InviteUserInput {
   name?: string
   roleIds: string[]
   businessUnitIds?: string[]
-  /** Super-admin dev shortcut. Ignored when the invite still needs approval. */
-  password?: string
 }
 
 export interface InviteActor {
@@ -146,12 +142,6 @@ export const inviteUser = async (
   input: InviteUserInput,
   requiresApproval: boolean,
 ): Promise<UserProfile> => {
-  // A super-admin password is applied after the row exists. Reject a short one
-  // first so a 400 does not leave an invited user behind. Approval requests ignore it.
-  if (input.password && !requiresApproval && !isPasswordStrongEnough(input.password)) {
-    throw new WeakPasswordError('Password must be at least 10 characters')
-  }
-
   const matrix = await getEffectiveRolePermissions()
   await withTenantDb(ctx, (tx) => assertRolesGrantable(tx, actor.callerRoleIds, input.roleIds, matrix))
 
@@ -215,21 +205,6 @@ export const inviteUser = async (
   // A password on that path is ignored: the account stays pending until approval.
   if (wasPendingApproval) {
     return created
-  }
-
-  if (input.password) {
-    const passwordHash = await hashPassword(input.password)
-    const activated = await withTenantDb(ctx, async (tx) => {
-      await setUserPassword(tx, created.id, passwordHash)
-      await recordAuditEvent(tx, auditActor, companyId, {
-        action: 'auth.password_set',
-        resourceType: 'user',
-        resourceId: created.id,
-        metadata: { purpose: 'temporary' },
-      })
-      return getUserProfileById(tx, created.id)
-    })
-    return activated ?? { ...created, status: 'active' }
   }
 
   try {
@@ -453,3 +428,68 @@ export const rejectInvite = async (ctx: TenantContext, actor: ApprovalActor, use
 /** Lists every user currently awaiting super-admin approval, across all companies. */
 export const listPendingApprovalUsers = (ctx: TenantContext): Promise<UserListRow[]> =>
   withTenantDb(ctx, (tx) => listUsers(tx, undefined, 'pending_approval'))
+
+/** What `sendAccessEmail` sent: the invite link (account not set up yet) or a password-reset link (active account). */
+export type AccessEmailKind = 'invite' | 'reset'
+
+/** The mail provider refused the email; nothing reached the user. */
+export class AccessEmailSendError extends Error {}
+
+/** The user can't get an access email: still awaiting approval, or deactivated. */
+export class AccessEmailNotAllowedError extends Error {}
+
+/**
+ * Sends a user their way in again, from the admin's list: the invite email again while the
+ * account isn't set up yet (`'invited'`/`'invite_failed'`), a password-reset email once it's `'active'`.
+ * Either way the user sets their own password; the admin never sees it. Only a super-admin may
+ * send it to a super-admin. Each send invalidates the link sent before.
+ * @param ctx - Tenant context: the caller's company (or the user's own company for a super-admin, see the admin route)
+ * @throws {UserNotFoundError} no such user in that company
+ * @throws {RoleNotGrantableError} a non-super-admin targeting a super-admin
+ * @throws {AccessEmailNotAllowedError} pending approval or inactive
+ * @throws {AccessEmailSendError} the invite email could not be sent (the user is marked `invite_failed`)
+ */
+export const sendAccessEmail = async (ctx: TenantContext, actor: InviteActor, userId: string): Promise<AccessEmailKind> => {
+  const user = await withTenantDb(ctx, (tx) => getUserProfileById(tx, userId))
+  if (!user || user.company.id !== ctx.effectiveCompanyId) {
+    throw new UserNotFoundError('User not found')
+  }
+  if (user.roles.some((role) => role.id === 'super-admin') && !actor.callerRoleIds.includes('super-admin')) {
+    throw new RoleNotGrantableError('Only a super-admin can send this to a super-admin')
+  }
+
+  const auditActor = { actorUserId: actor.actorUserId, actorCompanyId: actor.actorCompanyId, requestId: actor.requestId }
+  if (user.status === 'active') {
+    try {
+      await issuePasswordResetToken(user.id, user.company.id, user.email, auditActor)
+    } catch (error) {
+      logger.error({ err: error, email: user.email, userId: user.id, requestId: actor.requestId }, 'password reset email failed')
+      throw new AccessEmailSendError('The email could not be sent')
+    }
+    return 'reset'
+  }
+  if (user.status !== 'invited' && user.status !== 'invite_failed') {
+    throw new AccessEmailNotAllowedError(`A ${user.status} user cannot be sent this email`)
+  }
+
+  // Audit first (the admin did ask), then send; a failed send marks the invite failed, as `inviteUser` does.
+  await withTenantDb(ctx, (tx) =>
+    recordAuditEvent(tx, { actorType: 'user', ...auditActor }, user.company.id, {
+      action: 'user.invite.resend',
+      resourceType: 'user',
+      resourceId: user.id,
+      metadata: { email: user.email },
+    }),
+  )
+  try {
+    await issueInviteToken(user.id, user.email, user.name)
+  } catch (error) {
+    logger.error({ err: error, email: user.email, userId: user.id, requestId: actor.requestId }, 'invite email failed on resend')
+    await withTenantDb(ctx, (tx) => markInviteFailed(tx, user.id))
+    throw new AccessEmailSendError('The email could not be sent')
+  }
+  if (user.status === 'invite_failed') {
+    await withTenantDb(ctx, (tx) => resetInvitePending(tx, user.id))
+  }
+  return 'invite'
+}

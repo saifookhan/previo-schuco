@@ -1,8 +1,7 @@
 import type { Context, Next } from 'hono'
 import { computePermissions, type Permission } from '@schuco/contracts'
-import { getCompanyById, getUserProfileByEmail, getUserProfileById, withSystemTransaction, type UserProfile } from '@schuco/db'
+import { getCompanyById, getUserProfileById, withSystemTransaction, type UserProfile } from '@schuco/db'
 
-import { isDevLoginAllowed } from '@schuco/env/dev-login'
 
 import { getDb } from '../lib/db'
 import { isUuid } from '../lib/uuid'
@@ -46,14 +45,8 @@ export const requireAuth = async (c: Context, next: Next): Promise<Response | vo
     return c.json({ error: 'Unauthorized — set Authorization Bearer' }, 401)
   }
   const payload = await verifySessionJwt(bearerToken)
-  if (!payload) {
-    return c.json({ error: 'Invalid token' }, 401)
-  }
-  // A demo-login session is still a JWT signed with AUTH_SECRET (only apps/web
-  // can mint one), and it stops working as soon as ALLOW_DEV_LOGIN is off.
-  // There is no unsigned header shortcut: anyone who could reach this port
-  // could have sent it.
-  if (payload.isDevLogin && !isDevLoginAllowed()) {
+  // `sub` is a user id; a leftover demo-login cookie carries an email there and would reach the uuid column.
+  if (!payload || !isUuid(payload.sub)) {
     return c.json({ error: 'Invalid token' }, 401)
   }
   // Identity resolution (JWT sub -> profile) necessarily runs before we
@@ -64,13 +57,7 @@ export const requireAuth = async (c: Context, next: Next): Promise<Response | vo
   // isn't one anymore) and not the raw pooled `db` (which the
   // restricted app DB role can't read from at all under RLS with no
   // GUCs set).
-  profile = await withSystemTransaction(db, (tx) => {
-    if (payload.isDevLogin) {
-      const email = payload.email?.toLowerCase()
-      return email ? getUserProfileByEmail(tx, email) : Promise.resolve(null)
-    }
-    return getUserProfileById(tx, payload.sub)
-  })
+  profile = await withSystemTransaction(db, (tx) => getUserProfileById(tx, payload.sub))
 
   if (!profile) {
     return c.json({ error: 'User not provisioned in PREVIO' }, 403)

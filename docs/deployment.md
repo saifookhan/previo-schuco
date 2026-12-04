@@ -59,7 +59,6 @@ Full step-by-step (Docker install, read-only deploy key, `.env`, first `up`, HTT
 | `APP_PUBLIC_URL` | The public URL, e.g. `https://<domain>` — also what invite / password-reset email links point to |
 | `DOMAIN` | Domain pointing at the server; enables Caddy's automatic HTTPS |
 | `COOKIE_SECURE` | `true` once served over HTTPS |
-| `ALLOW_DEV_LOGIN` | `false` for anything real customers use (it enables the password-less demo-user shortcut) |
 | `APP_DB_PASSWORD` | A real password for the restricted `previo_app` database role (the app never connects as the owner — [ADR 0007](adr/0007-application-db-role.md)) |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | Real outbound email. Without a key, mail goes to Mailpit (not delivered) |
 | `MAILPIT_UI_AUTH`, `MAILPIT_BIND`, `MAILPIT_DOMAIN` | Only if you expose Mailpit's UI — see the README. `MAILPIT_DOMAIN` is also what the handbook's Mailpit links use |
@@ -163,7 +162,6 @@ Real users are invited from the admin panel and set a password through the email
 ## Production checklist
 
 - [ ] `AUTH_SECRET` is a generated secret (not the placeholder)
-- [ ] `ALLOW_DEV_LOGIN=false`
 - [ ] `APP_DB_PASSWORD` changed from `previo_app`
 - [ ] `DOMAIN` set, `COOKIE_SECURE=true`, ports 80/443 open
 - [ ] `RESEND_API_KEY` set (or Mailpit deliberately exposed behind a login)

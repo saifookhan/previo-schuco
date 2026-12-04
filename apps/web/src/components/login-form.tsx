@@ -1,6 +1,5 @@
 'use client'
 
-import { ACTIVE_DEMO_USER_EMAILS } from '@/lib/demo-users'
 import { Building2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -12,17 +11,13 @@ import { Label } from '@/components/ui/label'
 import { useSignIn } from '@/hooks/use-sign-in'
 import { Link } from '@/i18n/navigation'
 
-const DEV_USERS = ACTIVE_DEMO_USER_EMAILS
-
-/** Email+password login, with an optional dev-login shortcut for seeded demo users below it. */
-export const LoginForm = ({ devLoginEnabled }: { devLoginEnabled: boolean }) => {
+/** Email+password login. */
+export const LoginForm = () => {
   const t = useTranslations('login')
-  const devMode = devLoginEnabled
-  const { loading, error, devEmail: devSigningIn, signIn, devSignIn } = useSignIn('/app/dashboard')
+  const { loading, error, signIn } = useSignIn('/app/dashboard')
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [devEmail, setDevEmail] = useState('admin@schuco-demo.it')
 
   return (
     <Card className="w-full max-w-md">
@@ -66,33 +61,6 @@ export const LoginForm = ({ devLoginEnabled }: { devLoginEnabled: boolean }) => 
           </Button>
         </form>
 
-        {devMode ? (
-          <div className="border-t border-slate-100 pt-4">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400">{t('devSectionTitle')}</p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                void devSignIn(devEmail)
-              }}
-              className="space-y-2"
-            >
-              <Input
-                type="email"
-                value={devEmail}
-                onChange={(e) => setDevEmail(e.target.value)}
-                list="dev-users"
-              />
-              <datalist id="dev-users">
-                {DEV_USERS.map((userEmail) => (
-                  <option key={userEmail} value={userEmail} />
-                ))}
-              </datalist>
-              <Button type="submit" variant="outline" className="w-full" disabled={devSigningIn !== null}>
-                {devSigningIn ? t('signingIn') : t('devSignIn')}
-              </Button>
-            </form>
-          </div>
-        ) : null}
       </CardContent>
     </Card>
   )

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-import { authConfig, isDevLoginAllowed } from '@/lib/auth/config'
+import { authConfig } from '@/lib/auth/config'
 import { getSession, getSessionToken } from '@/lib/auth/session'
 
 /**
@@ -9,12 +9,6 @@ import { getSession, getSessionToken } from '@/lib/auth/session'
 export const buildAuthHeaders = async (): Promise<Record<string, string> | null> => {
   const session = await getSession()
   if (!session) {
-    return null
-  }
-
-  // A dev-login cookie must not keep working after the shortcut is turned off
-  // (the API refuses it too).
-  if (session.isDevLogin && !isDevLoginAllowed()) {
     return null
   }
 

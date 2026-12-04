@@ -23,7 +23,7 @@ const adminApiForbidden = async (request: NextRequest): Promise<NextResponse | n
     return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
   }
 
-  // The API verifies the token (and refuses a demo-login one once ALLOW_DEV_LOGIN is off).
+  // The API verifies the token.
   const headers = { Accept: 'application/json', Authorization: `Bearer ${token}` }
 
   try {

@@ -183,10 +183,6 @@ export const getUserProfileByCognitoSub = async (
 export const getUserProfileById = async (db: DbLike, id: string): Promise<UserProfile | null> =>
   getUserProfileByWhere(db, eq(users.id, id))
 
-/** Load a profile by sign-in email. Demo login uses this; password login resolves the id first. */
-export const getUserProfileByEmail = async (db: DbLike, email: string): Promise<UserProfile | null> =>
-  getUserProfileByWhere(db, eq(users.email, email.toLowerCase()))
-
 /**
  * Upsert user on first login (lazy Cognito sync).
  * @param db - Drizzle client

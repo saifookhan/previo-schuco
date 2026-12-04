@@ -171,7 +171,7 @@
     "decisionFailedUnreachable": "Ihre Entscheidung konnte nicht gespeichert werden — Server nicht erreichbar",
     "addUser": "Benutzer hinzufügen",
     "addUserTitle": "Benutzer hinzufügen",
-    "addUserHint": "Wählen Sie die Firma und den Benutzertyp. Legen Sie ein temporäres Passwort fest, oder lassen Sie es leer, um eine Einladung zu senden.",
+    "addUserHint": "Wählen Sie die Firma und den Benutzertyp. Die Person erhält eine E-Mail, um ihr eigenes Passwort festzulegen.",
     "companyLabel": "Firma",
     "roleLabel": "Benutzertyp",
     "selectCompany": "Firma auswählen",
@@ -186,11 +186,7 @@
     "adding": "Wird hinzugefügt…",
     "close": "Schließen",
     "noCompanies": "Noch keine aktive Firma. Legen Sie zuerst eine unter Unternehmen an.",
-    "optionsLoadFailed": "Firmen oder Rollen konnten nicht geladen werden — aktualisieren und erneut versuchen",
-    "password": "Temporäres Passwort",
-    "generatePassword": "Erzeugen",
-    "passwordTemporaryNotice": "Temporär, nur für dieses Entwicklungsprojekt. Die Person kann sich damit sofort anmelden und sollte es später ändern. Leer lassen, um stattdessen eine Einladung zu senden.",
-    "passwordTooShort": "Das Passwort muss mindestens 10 Zeichen haben"
+    "optionsLoadFailed": "Firmen oder Rollen konnten nicht geladen werden — aktualisieren und erneut versuchen"
   },
   "settingsUsers": {
     "title": "Benutzer",
@@ -369,9 +365,7 @@
     "signIn": "Anmelden",
     "signingIn": "Anmeldung läuft…",
     "errorLoginFailed": "Ungültige E-Mail oder Passwort",
-    "errorUnreachable": "Server nicht erreichbar",
-    "devSectionTitle": "Dev-Demo-Login",
-    "devSignIn": "Als Demo anmelden"
+    "errorUnreachable": "Server nicht erreichbar"
   },
   "productFamilies": {
     "title": "Produktfamilien",
@@ -1666,8 +1660,8 @@
       },
       "showVariants": "Varianten von {reference} anzeigen",
       "variantsSummary": "{variants, plural, one {# Variante} other {# Varianten}} · {versions, plural, one {# Version} other {# Versionen}} × {alternatives, plural, one {# Alternative} other {# Alternativen}}",
-      "variantsHint": "Über eine Variante fahren, um sie zu öffnen, zu markieren oder in die nächste Version zu kopieren",
-      "final": "Final",
+      "variantsHint": "Über eine Variante fahren, um sie zu öffnen, zu markieren, als bevorzugt festzulegen oder in die nächste Version zu kopieren",
+      "final": "Bevorzugt",
       "open": "Öffnen",
       "empty": "Leer",
       "copyHere": "{code} hierher kopieren",
@@ -1693,7 +1687,10 @@
         "customerCity": "Ort",
         "projectLocation": "Projekt / Baustelle"
       },
-      "emptyList": "Noch keine Angebote"
+      "emptyList": "Noch keine Angebote",
+      "makePreferred": "Als bevorzugt festlegen",
+      "makePreferredTitle": "{code} im Dashboard zählen",
+      "pinPreferred": "Standardmäßig ist die neueste Variante bevorzugt. Klicken, damit diese bevorzugt bleibt."
     },
     "editor": {
       "quotes": "Angebote",
@@ -1751,7 +1748,7 @@
       "familyTotal": "Summe Familie",
       "favorite": "Zu Favoriten",
       "unfavorite": "Aus Favoriten entfernen",
-      "final": "Final",
+      "final": "Bevorzugt",
       "header": {
         "customerName": "Kunde",
         "customerFiscalCode": "USt-IdNr. / Steuernummer",
@@ -1775,8 +1772,8 @@
       "included": "Inklusive",
       "notIncluded": "Nicht inklusive",
       "introduction": "Einleitung",
-      "isFinal": "{code} ist die finale Variante",
-      "markFinal": "{code} als final markieren",
+      "isFinal": "{code} ist die bevorzugte Variante",
+      "markFinal": "{code} als bevorzugt markieren",
       "line": "Position",
       "lineActions": "Positionsaktionen",
       "lineName": "Name der Position in diesem Angebot",
@@ -1829,7 +1826,7 @@
       },
       "size": "B × H mm",
       "statusAfterSaving": "Status von {code} nach dem Speichern",
-      "statusListNote": "Die Liste zeigt den Status der finalen Variante, sonst der neuesten.",
+      "statusListNote": "Die Liste zeigt den Status der bevorzugten Variante: der markierten, sonst der neuesten.",
       "statusOf": "Status von {code}",
       "statusHint": {
         "draft": "In Arbeit. Positionen und Preise können sich noch ändern.",
@@ -1849,7 +1846,7 @@
       "updateLockedHint": "Nicht möglich: diese Version ist nicht mehr in Bearbeitung.",
       "uploadNewVersion": "Neue Version hochladen",
       "useLine": "Diese Linie verwenden",
-      "variantsNote": "Eine neue Version kopiert nur die Zelle, von der Sie ausgehen. Jede Variante hat ihren eigenen Status; das Angebot zeigt den der finalen Variante.",
+      "variantsNote": "Eine neue Version kopiert nur die Zelle, von der Sie ausgehen. Jede Variante hat ihren eigenen Status; das Angebot zeigt den der bevorzugten Variante.",
       "variantsSubtitle": "Versionen untereinander, Alternativen nebeneinander.",
       "variantsTitle": "Versionen und Alternativen",
       "vat": "MwSt. {rate}",
@@ -1909,7 +1906,7 @@
         "afternoon": "Guten Tag, {name}",
         "evening": "Guten Abend, {name}"
       },
-      "subtitle": "Beträge ohne MwSt. Jedes Angebot zählt mit seiner als final markierten Variante, sonst mit der neuesten.",
+      "subtitle": "Beträge ohne MwSt. Jedes Angebot zählt mit seiner bevorzugten Variante: der markierten, sonst der neuesten.",
       "period": "Zeitraum",
       "periods": {
         "week": "Diese Woche",
@@ -2204,7 +2201,6 @@
     },
     "auth": {
       "signInSubtitle": "Angebote und Produktfamilien für Schüco-Partner.",
-      "devTitle": "Demo-Anmeldung · nur lokal, ohne Passwort",
       "passwordRule": "Mindestens {count} Zeichen"
     },
     "partners": {
@@ -2216,6 +2212,14 @@
         "pending": "Ausstehend",
         "notConnected": "Nicht verbunden"
       }
+    },
+    "accessEmail": {
+      "resend": "Einladung erneut senden",
+      "reset": "E-Mail zum Zurücksetzen des Passworts senden",
+      "resendSent": "Einladung erneut an {email} gesendet",
+      "resetSent": "E-Mail zum Zurücksetzen des Passworts an {email} gesendet",
+      "failed": "E-Mail konnte nicht gesendet werden",
+      "unreachable": "Server nicht erreichbar"
     }
   }
 }

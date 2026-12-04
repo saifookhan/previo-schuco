@@ -9,18 +9,15 @@ import { Link } from '@/i18n/navigation'
 
 import { AuthFrame } from './auth-frame'
 
-/** A seed user for the dev shortcut, with what it shows ("company-admin · supplier"). */
-export type DevUser = { email: string; role: string }
-
-/** The design's Sign in: email + password, and on local dev the seed users, one click each. */
-export const V2Login = ({ devUsers }: { devUsers: DevUser[] | null }) => {
+/** The design's Sign in: email + password. */
+export const V2Login = () => {
   const t = useTranslations('login')
   const tv = useTranslations('v2.auth')
   const searchParams = useSearchParams()
-  const { loading, error, devEmail, signIn, devSignIn } = useSignIn(afterSignIn(searchParams.get('next'), '/v2/dashboard'))
+  const { loading, error, signIn } = useSignIn(afterSignIn(searchParams.get('next'), '/v2/dashboard'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const busy = loading || devEmail !== null
+  const busy = loading
 
   return (
     <AuthFrame title={t('signIn')} subtitle={tv('signInSubtitle')}>
@@ -66,27 +63,6 @@ export const V2Login = ({ devUsers }: { devUsers: DevUser[] | null }) => {
           {loading ? t('signingIn') : t('signIn')}
         </button>
       </form>
-      {devUsers && devUsers.length > 0 ? (
-        <div className="soft" style={{ padding: '12px 14px' }}>
-          <div className="xs m" style={{ paddingBottom: 6 }}>
-            {tv('devTitle')}
-          </div>
-          {devUsers.map((user) => (
-            <button
-              key={user.email}
-              type="button"
-              className="row"
-              disabled={busy}
-              aria-label={`${t('devSignIn')}: ${user.email}`}
-              style={{ width: '100%', height: 40, padding: '0 4px', border: 0, borderTop: '1px solid var(--l1)', background: 'none', font: 'inherit', color: 'inherit', textAlign: 'left', cursor: busy ? 'wait' : 'pointer' }}
-              onClick={() => void devSignIn(user.email)}
-            >
-              <span className="s sp ell">{devEmail === user.email ? t('signingIn') : user.email}</span>
-              <span className="xs m">{user.role}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
     </AuthFrame>
   )
 }

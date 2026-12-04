@@ -11,7 +11,7 @@ User-facing app for sales staff and admins: login, preventivo (quote) editor, se
 | Path | Description |
 |------|-------------|
 | `/` | Public home |
-| `/login` | Cognito OIDC or dev login |
+| `/login` | Email + password login |
 | `/app/dashboard` | Stats overview (auth required) |
 | `/app/invoice` | PREVIO preventivo editor |
 | `/app/settings/*` | Role-gated company, roles, access-rights screens |
@@ -31,7 +31,7 @@ Locale prefix: `/en`, `/it` (next-intl).
 | Package | Role |
 |---------|------|
 | `@schuco/contracts` | Shared API types |
-| `@schuco/db/demo-users` | Dev login user list (client-safe subpath) |
+| `@schuco/db/demo-users` | Demo user seed list (client-safe subpath) |
 | `@schuco/calculation` | Client-side quote preview (where used) |
 
 Do **not** import `@schuco/db` in client components — it pulls the Postgres driver.

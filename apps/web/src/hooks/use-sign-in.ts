@@ -18,14 +18,12 @@ export const afterSignIn = (next: string | null, home: string) => {
   }
 }
 
-/** The sign-in forms' state and requests: email + password, and the dev seed-user shortcut when it's on. */
+/** The sign-in forms' state and requests: email + password. */
 export const useSignIn = (target: string) => {
   const t = useTranslations('login')
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // The seed user being signed in with the dev shortcut.
-  const [devEmail, setDevEmail] = useState<string | null>(null)
 
   const enter = () => {
     router.push(target)
@@ -55,30 +53,7 @@ export const useSignIn = (target: string) => {
     }
   }
 
-  const devSignIn = async (email: string) => {
-    setDevEmail(email)
-    setError(null)
-    try {
-      const response = await fetch('/api/auth/dev-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      })
-      if (!response.ok) {
-        const data = (await response.json().catch(() => ({}))) as { error?: string }
-        setError(data.error ?? t('errorLoginFailed'))
-        setDevEmail(null)
-        return
-      }
-      // Stays busy until the next page replaces this one: another seed user can't overwrite the session.
-      enter()
-    } catch {
-      setError(t('errorUnreachable'))
-      setDevEmail(null)
-    }
-  }
-
-  return { loading, error, devEmail, signIn, devSignIn }
+  return { loading, error, signIn }
 }
 
 /** Asks for a password-reset email. It always ends as "sent": whether the address exists is never revealed. */

@@ -38,7 +38,6 @@ Production is a single self-hosted server running Docker Compose. See [deploymen
 | Permissions | ✅ Editable role × permission matrix | Effective permissions = roles' permissions ∩ the company's capabilities (manufacturer / supplier / client / platform) |
 | Super-admin tenant override (`X-Tenant-Id`) | ✅ | [ADR 0008](./adr/0008-super-admin-tenant-override-header.md) |
 | Audit log | ✅ | Append-only, written in the same transaction as the change ([ADR 0010](./adr/0010-tenant-aware-audit-logging.md)) |
-| Demo-user login shortcut | Off on the public web container unless `ALLOW_DEV_LOGIN=true` | The login form and `POST /api/auth/dev-login` both read that flag at request time. The API has no unsigned header shortcut: a demo session is a JWT only the web app can sign. The `api` container defaults the flag to `true` when unset (local `pnpm dev`); set `ALLOW_DEV_LOGIN=false` in the server `.env` to have it refuse old demo sessions too. Postgres, Redis and the API are published on 127.0.0.1 only. |
 
 ## Email
 
@@ -59,7 +58,7 @@ Production is a single self-hosted server running Docker Compose. See [deploymen
 
 | Item | Status | Notes |
 |---|---|---|
-| Testing handbook | ✅ `/help` in `apps/web` (EN/IT/DE, same language cookie as the app) | Signed-in users only. Lists demo logins — those only work while `ALLOW_DEV_LOGIN=true` |
+| Testing handbook | ✅ `/help` in `apps/web` (EN/IT/DE, same language cookie as the app) | Signed-in users only. Lists the demo users |
 | API reference | ✅ Swagger UI at `https://<DOMAIN>/docs`, spec at `/openapi.json` | Routed by Caddy to `api`; public, read-only (data endpoints still need a session) |
 | Demo data | ✅ `seed:demo-family` after every deploy | Imports + publishes *Demo Window W70* for the seeded Suppli company, shares it with Technometal at 10%. Idempotent. Remove from `deploy.yml` once the server holds only real customers |
 

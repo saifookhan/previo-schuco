@@ -1,16 +1,23 @@
 import { adminUsersListResponseSchema, inviteUserResponseSchema } from '@schuco/contracts'
+import { getUserProfileById } from '@schuco/db'
 import type { Context } from 'hono'
 import { Hono } from 'hono'
 
 import { profileToUserDto, toAdminUserDto } from '../../lib/user-dto'
 import {
+  AccessEmailNotAllowedError,
+  AccessEmailSendError,
   NotPendingApprovalError,
+  RoleNotGrantableError,
+  UserNotFoundError,
   approveInvite,
   listAllUsers,
   listPendingApprovalUsers,
   rejectInvite,
+  sendAccessEmail,
   type ApprovalActor,
 } from '../../services/users-service'
+import { withTenantDb } from '../../lib/tenant-db'
 import { rejectNonUuidParams } from '../../lib/uuid'
 import type { AuthVariables } from '../../middleware/auth'
 import { requireAuth, requireRoles } from '../../middleware/auth'
@@ -95,6 +102,31 @@ adminUsers.post('/:id/reject', rejectNonUuidParams, requireAuth, requireRoles(['
     if (error instanceof NotPendingApprovalError) {
       return c.json({ error: error.message }, 404)
     }
+    throw error
+  }
+})
+
+/**
+ * Sends any user on the platform the invite email again (account not set up yet) or a
+ * password-reset email (active account); they choose their own password from the link.
+ */
+adminUsers.post('/:id/access-email', rejectNonUuidParams, requireAuth, requireRoles(['super-admin']), async (c) => {
+  const id = c.req.param('id') ?? ''
+  try {
+    // Cross-tenant: the user's own company is the scope, as it is for approvals.
+    const target = await withTenantDb(ctxFrom(c), (tx) => getUserProfileById(tx, id))
+    if (!target) return c.json({ error: 'User not found' }, 404)
+    const kind = await sendAccessEmail(
+      { effectiveCompanyId: target.company.id, isSuperAdmin: true },
+      { ...actorFrom(c), callerRoleIds: c.get('user').roles.map((role) => role.id) },
+      id,
+    )
+    return c.json({ kind })
+  } catch (error) {
+    if (error instanceof UserNotFoundError) return c.json({ error: error.message }, 404)
+    if (error instanceof RoleNotGrantableError) return c.json({ error: error.message }, 403)
+    if (error instanceof AccessEmailNotAllowedError) return c.json({ error: error.message }, 409)
+    if (error instanceof AccessEmailSendError) return c.json({ error: error.message }, 502)
     throw error
   }
 })

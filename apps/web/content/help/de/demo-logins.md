@@ -5,17 +5,9 @@ title: Demo-Anmeldungen
 
 # Demo-Anmeldungen
 
-Die Datenbank enthält Demo-Unternehmen und einen Benutzer pro Rolle. Auf der Anmeldeseite unter
-**„Dev seed login“** eine der E-Mails unten wählen und auf den Button klicken — **kein Passwort nötig**.
-
-![Anmeldeseite mit dem Demo-Anmeldebereich](/img/screens/login.png)
-
-:::warning
-Die Demo-Anmeldung wird über `ALLOW_DEV_LOGIN` gesteuert. Lokal ist sie an
-(`NEXT_PUBLIC_ALLOW_DEV_LOGIN=true`); auf dem öffentlichen Web-Container ist sie **aus**,
-solange `ALLOW_DEV_LOGIN` nicht `true` ist. Ist das Flag aus, verschwindet der Abschnitt
-und `POST /api/auth/dev-login` antwortet mit 403 — es bleibt nur E-Mail + Passwort.
-:::
+Die Datenbank enthält Demo-Unternehmen und einen Benutzer pro Rolle. Eine Anmeldung ohne Passwort gibt es
+nicht: Um sich als einer davon anzumelden, auf der Anmeldeseite **Passwort vergessen** mit dieser E-Mail öffnen
+und über die E-Mail ein Passwort setzen (lokal landet sie in [Mailpit](./email-mailpit.mdx)).
 
 ## Demo-Unternehmen
 

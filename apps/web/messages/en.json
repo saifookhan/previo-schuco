@@ -171,7 +171,7 @@
     "decisionFailedUnreachable": "Could not record your decision — could not reach the server",
     "addUser": "Add user",
     "addUserTitle": "Add user",
-    "addUserHint": "Pick the company and the user type. Set a temporary password, or leave it blank to send an invite email.",
+    "addUserHint": "Pick the company and the user type. The user gets an email to set their own password.",
     "companyLabel": "Company",
     "roleLabel": "User type",
     "selectCompany": "Select a company",
@@ -186,11 +186,7 @@
     "adding": "Adding…",
     "close": "Close",
     "noCompanies": "No active companies yet. Create one under Companies first.",
-    "optionsLoadFailed": "Could not load companies or roles — refresh and try again",
-    "password": "Temporary password",
-    "generatePassword": "Generate",
-    "passwordTemporaryNotice": "Temporary, for this dev project. The person can sign in with it now and should change it later. Leave it blank to send an invite email instead.",
-    "passwordTooShort": "Password must be at least 10 characters"
+    "optionsLoadFailed": "Could not load companies or roles — refresh and try again"
   },
   "settingsUsers": {
     "title": "Users",
@@ -369,9 +365,7 @@
     "signIn": "Sign in",
     "signingIn": "Signing in…",
     "errorLoginFailed": "Invalid email or password",
-    "errorUnreachable": "Could not reach the server",
-    "devSectionTitle": "Dev seed login",
-    "devSignIn": "Dev sign in"
+    "errorUnreachable": "Could not reach the server"
   },
   "productFamilies": {
     "title": "Product families",
@@ -1666,8 +1660,8 @@
       },
       "showVariants": "Show variants of {reference}",
       "variantsSummary": "{variants, plural, one {# variant} other {# variants}} · {versions, plural, one {# version} other {# versions}} × {alternatives, plural, one {# alternative} other {# alternatives}}",
-      "variantsHint": "Hover a variant to open it, star it, or copy it into the next version",
-      "final": "Final",
+      "variantsHint": "Hover a variant to open it, star it, make it preferred or copy it into the next version",
+      "final": "Preferred",
       "open": "Open",
       "empty": "Empty",
       "copyHere": "Copy {code} here",
@@ -1693,7 +1687,10 @@
         "customerCity": "City",
         "projectLocation": "Project / Site"
       },
-      "emptyList": "No quotes yet"
+      "emptyList": "No quotes yet",
+      "makePreferred": "Make preferred",
+      "makePreferredTitle": "Count {code} on the dashboard",
+      "pinPreferred": "The most recent variant is preferred by default. Click to keep this one preferred."
     },
     "editor": {
       "quotes": "Quotes",
@@ -1751,7 +1748,7 @@
       "familyTotal": "Family total",
       "favorite": "Add to favorites",
       "unfavorite": "Remove from favorites",
-      "final": "Final",
+      "final": "Preferred",
       "header": {
         "customerName": "Customer",
         "customerFiscalCode": "VAT / fiscal code",
@@ -1775,8 +1772,8 @@
       "included": "Included",
       "notIncluded": "Not included",
       "introduction": "Introduction",
-      "isFinal": "{code} is the final variant",
-      "markFinal": "Mark {code} as final",
+      "isFinal": "{code} is the preferred variant",
+      "markFinal": "Mark {code} as preferred",
       "line": "Line",
       "lineActions": "Line actions",
       "lineName": "Line name in this quote",
@@ -1829,7 +1826,7 @@
       },
       "size": "W × H mm",
       "statusAfterSaving": "Status of {code} after saving",
-      "statusListNote": "The quote list shows the status of the final variant, or the latest one if none is final.",
+      "statusListNote": "The quote list shows the status of the preferred variant: the one marked, or the most recent.",
       "statusOf": "Status of {code}",
       "statusHint": {
         "draft": "Being written. Lines and prices can still change.",
@@ -1849,7 +1846,7 @@
       "updateLockedHint": "Not possible: this version is no longer in progress.",
       "uploadNewVersion": "Upload a new version",
       "useLine": "Use this line",
-      "variantsNote": "A new version copies only the cell you start from. Each variant has its own status; the quote shows its final variant’s.",
+      "variantsNote": "A new version copies only the cell you start from. Each variant has its own status; the quote shows its preferred variant’s.",
       "variantsSubtitle": "Versions down the side, alternatives across.",
       "variantsTitle": "Versions and alternatives",
       "vat": "VAT {rate}",
@@ -1909,7 +1906,7 @@
         "afternoon": "Good afternoon, {name}",
         "evening": "Good evening, {name}"
       },
-      "subtitle": "Totals exclude VAT. Each quote counts its variant marked final, else its latest one.",
+      "subtitle": "Totals exclude VAT. Each quote counts its preferred variant: the one marked, else the most recent.",
       "period": "Period",
       "periods": {
         "week": "This week",
@@ -2204,7 +2201,6 @@
     },
     "auth": {
       "signInSubtitle": "Quotes and product families for Schüco partners.",
-      "devTitle": "Dev seed login · local only, no password",
       "passwordRule": "At least {count} characters"
     },
     "partners": {
@@ -2216,6 +2212,14 @@
         "pending": "Pending",
         "notConnected": "Not connected"
       }
+    },
+    "accessEmail": {
+      "resend": "Resend invite",
+      "reset": "Send password reset email",
+      "resendSent": "Invite sent again to {email}",
+      "resetSent": "Password reset email sent to {email}",
+      "failed": "Could not send the email",
+      "unreachable": "Could not reach the server"
     }
   }
 }

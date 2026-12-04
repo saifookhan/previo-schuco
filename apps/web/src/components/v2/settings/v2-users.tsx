@@ -9,6 +9,7 @@ import { useUserInvite } from '@/hooks/use-user-invite'
 import type { BusinessUnit, CompanyProfileResponse, UserDto } from '@schuco/contracts'
 
 import { displayName, initials, USER_STATUS_TONE, USER_STATUSES } from '../format'
+import { AccessEmailButton, canSendAccessEmail } from '../access-email-button'
 import { Info, Pencil } from '../icons'
 import { SearchInput } from '../search-input'
 import { V2Portal } from '../portal'
@@ -149,6 +150,9 @@ const UserRow = ({ user }: { user: UserDto }) => {
           <i />
           {tu(`statusValue.${user.status}`)}
         </span>
+      </span>
+      <span style={{ width: 28 }}>
+        {edit.canEdit && canSendAccessEmail(user.status) ? <AccessEmailButton endpoint={`/api/users/${user.id}/access-email`} email={user.email} status={user.status} /> : null}
       </span>
       <span style={{ width: 28 }}>
         {edit.canEdit ? (
@@ -307,6 +311,7 @@ export const V2Users = ({ users, loadFailed }: { users: UserDto[]; loadFailed: b
               <span className="sp">{tu('name')}</span>
               <span style={{ width: 160 }}>{tu('role')}</span>
               <span style={{ width: 210 }}>{tu('status')}</span>
+              <span style={{ width: 28 }} />
               <span style={{ width: 28 }} />
             </div>
             {shown.map((user) => (

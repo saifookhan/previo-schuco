@@ -171,7 +171,7 @@
     "decisionFailedUnreachable": "Impossibile registrare la tua decisione — server non raggiungibile",
     "addUser": "Aggiungi utente",
     "addUserTitle": "Aggiungi utente",
-    "addUserHint": "Scegli l'azienda e il tipo di utente. Imposta una password temporanea, oppure lasciala vuota per inviare l'email di invito.",
+    "addUserHint": "Scegli l'azienda e il tipo di utente. L'utente riceve un'email per impostare la propria password.",
     "companyLabel": "Azienda",
     "roleLabel": "Tipo di utente",
     "selectCompany": "Seleziona un'azienda",
@@ -186,11 +186,7 @@
     "adding": "Aggiunta…",
     "close": "Chiudi",
     "noCompanies": "Nessuna azienda attiva. Creane una in Aziende.",
-    "optionsLoadFailed": "Impossibile caricare aziende o ruoli — aggiorna e riprova",
-    "password": "Password temporanea",
-    "generatePassword": "Genera",
-    "passwordTemporaryNotice": "Temporanea, per questo progetto di sviluppo. La persona può accedere subito e dovrebbe cambiarla in seguito. Lasciala vuota per inviare invece l'email di invito.",
-    "passwordTooShort": "La password deve avere almeno 10 caratteri"
+    "optionsLoadFailed": "Impossibile caricare aziende o ruoli — aggiorna e riprova"
   },
   "settingsUsers": {
     "title": "Utenti",
@@ -369,9 +365,7 @@
     "signIn": "Accedi",
     "signingIn": "Accesso in corso…",
     "errorLoginFailed": "Email o password non validi",
-    "errorUnreachable": "Impossibile raggiungere il server",
-    "devSectionTitle": "Login dev demo",
-    "devSignIn": "Accedi come demo"
+    "errorUnreachable": "Impossibile raggiungere il server"
   },
   "productFamilies": {
     "title": "Famiglie di prodotto",
@@ -1666,8 +1660,8 @@
       },
       "showVariants": "Mostra le varianti di {reference}",
       "variantsSummary": "{variants, plural, one {# variante} other {# varianti}} · {versions, plural, one {# versione} other {# versioni}} × {alternatives, plural, one {# alternativa} other {# alternative}}",
-      "variantsHint": "Passa sopra una variante per aprirla, metterla tra i preferiti o copiarla nella versione successiva",
-      "final": "Finale",
+      "variantsHint": "Passa sopra una variante per aprirla, metterla tra i preferiti, renderla principale o copiarla nella versione successiva",
+      "final": "Principale",
       "open": "Apri",
       "empty": "Vuota",
       "copyHere": "Copia {code} qui",
@@ -1693,7 +1687,10 @@
         "customerCity": "Città",
         "projectLocation": "Progetto / Cantiere"
       },
-      "emptyList": "Ancora nessun preventivo"
+      "emptyList": "Ancora nessun preventivo",
+      "makePreferred": "Imposta come principale",
+      "makePreferredTitle": "Conta {code} nel cruscotto",
+      "pinPreferred": "Per impostazione predefinita è principale la variante più recente. Clicca per mantenere questa come principale."
     },
     "editor": {
       "quotes": "Preventivi",
@@ -1751,7 +1748,7 @@
       "familyTotal": "Totale famiglia",
       "favorite": "Aggiungi ai preferiti",
       "unfavorite": "Togli dai preferiti",
-      "final": "Finale",
+      "final": "Principale",
       "header": {
         "customerName": "Cliente",
         "customerFiscalCode": "P. IVA / codice fiscale",
@@ -1775,8 +1772,8 @@
       "included": "Incluse",
       "notIncluded": "Non incluse",
       "introduction": "Introduzione",
-      "isFinal": "{code} è la variante finale",
-      "markFinal": "Segna {code} come finale",
+      "isFinal": "{code} è la variante principale",
+      "markFinal": "Segna {code} come principale",
       "line": "Riga",
       "lineActions": "Azioni riga",
       "lineName": "Nome della riga in questo preventivo",
@@ -1829,7 +1826,7 @@
       },
       "size": "L × H mm",
       "statusAfterSaving": "Stato di {code} dopo il salvataggio",
-      "statusListNote": "L'elenco mostra lo stato della variante finale, o dell'ultima se nessuna è finale.",
+      "statusListNote": "L'elenco mostra lo stato della variante principale: quella segnata, altrimenti la più recente.",
       "statusOf": "Stato di {code}",
       "statusHint": {
         "draft": "In scrittura. Righe e prezzi possono ancora cambiare.",
@@ -1849,7 +1846,7 @@
       "updateLockedHint": "Non possibile: questa versione non è più in inserimento.",
       "uploadNewVersion": "Carica una nuova versione",
       "useLine": "Usa questa linea",
-      "variantsNote": "Una nuova versione copia solo la cella da cui parti. Ogni variante ha il suo stato; il preventivo mostra quello della variante finale.",
+      "variantsNote": "Una nuova versione copia solo la cella da cui parti. Ogni variante ha il suo stato; il preventivo mostra quello della variante principale.",
       "variantsSubtitle": "Versioni in verticale, alternative in orizzontale.",
       "variantsTitle": "Versioni e alternative",
       "vat": "IVA {rate}",
@@ -1909,7 +1906,7 @@
         "afternoon": "Buon pomeriggio, {name}",
         "evening": "Buonasera, {name}"
       },
-      "subtitle": "Totali IVA esclusa. Ogni preventivo conta la variante segnata come finale, altrimenti l'ultima.",
+      "subtitle": "Totali IVA esclusa. Ogni preventivo conta la sua variante principale: quella segnata, altrimenti la più recente.",
       "period": "Periodo",
       "periods": {
         "week": "Questa settimana",
@@ -2204,7 +2201,6 @@
     },
     "auth": {
       "signInSubtitle": "Preventivi e famiglie di prodotti per i partner Schüco.",
-      "devTitle": "Accesso utenti demo · solo in locale, senza password",
       "passwordRule": "Almeno {count} caratteri"
     },
     "partners": {
@@ -2216,6 +2212,14 @@
         "pending": "In attesa",
         "notConnected": "Non connessi"
       }
+    },
+    "accessEmail": {
+      "resend": "Invia di nuovo l'invito",
+      "reset": "Invia email di reset password",
+      "resendSent": "Invito inviato di nuovo a {email}",
+      "resetSent": "Email di reset password inviata a {email}",
+      "failed": "Impossibile inviare l'email",
+      "unreachable": "Impossibile raggiungere il server"
     }
   }
 }

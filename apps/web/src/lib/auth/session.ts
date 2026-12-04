@@ -7,12 +7,10 @@ import { authConfig } from './config'
 const SESSION_COOKIE = 'previo_session'
 
 export interface SessionPayload {
-  /** The user's own `users.id` for a password session. Demo login puts the email here; the API loads that user by the `email` claim. */
+  /** The user's own `users.id`. */
   sub: string
   email: string
   name?: string
-  /** True for the seeded dev-login users (see /api/auth/dev-login). The API only accepts the session while ALLOW_DEV_LOGIN is on. */
-  isDevLogin: boolean
   exp: number
 }
 

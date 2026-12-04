@@ -51,7 +51,7 @@ pnpm dev                          # Web on :3000 — MUST be `pnpm dev`, not `pn
 - **Testing handbook** (features, URLs, demo logins, Mailpit): http://localhost:3000/help — signed-in users only, same language picker as the app (Italian by default). Source in [`apps/web/content/help`](apps/web/content/help)
 - **Demo product family** for testers: `pnpm --filter @schuco/api seed:demo-family` (idempotent; the server runs it on every deploy)
 - **Mailpit (local email inbox):** http://localhost:8025 — invite and password-reset emails land here instead of a real inbox (no `RESEND_API_KEY` needed for local dev); apps/api is already pointed at it by default (see `.env.example`)
-- Login: go to `/login` and sign in as one of the seeded demo users via the "dev seed login" shortcut (no password needed for these — real accounts go through email+password, invited from the admin panel and set via the `/set-password` link that shows up in Mailpit):
+- Login: go to `/login` and sign in with email + password. Seeded demo users have no password yet: use "Forgot password" with their email and set one from the link that shows up in Mailpit (invited users do the same through `/set-password`):
 
   | Email | Role | Company |
   |---|---|---|
@@ -66,7 +66,7 @@ pnpm dev                          # Web on :3000 — MUST be `pnpm dev`, not `pn
 
 - **"Not authenticated" errors, especially right after upload/save actions** — almost always one of:
   1. `AUTH_SECRET` is still blank in `.env.local` (see above) — regenerate it and restart `pnpm dev`. Next.js only reads `.env.local` at process startup, so changing it requires a restart, not just a save.
-  2. `AUTH_SECRET` is set in `.env.local` but **not** in the root `.env` file (or the two values don't match) — apps/web (host, reading `.env.local`) and the dockerized apps/api (reading `.env`) are then signing/verifying with different secrets, so every real (non-dev-login) session fails verification even though login itself appears to succeed. Dev-login is unaffected (it doesn't use a JWT at all — see below), which is why this one can look confusing: seed-user login keeps working while real email+password login doesn't.
+  2. `AUTH_SECRET` is set in `.env.local` but **not** in the root `.env` file (or the two values don't match) — apps/web (host, reading `.env.local`) and the dockerized apps/api (reading `.env`) are then signing/verifying with different secrets, so every session fails verification even though login itself appears to succeed.
   3. You ran `pnpm build && pnpm start` instead of `pnpm dev`. Production mode marks the session cookie `Secure`, which browsers silently drop over plain `http://localhost` — the login screen appears to work but nothing after it does. Use `pnpm dev` for local work; production builds are for the Docker/self-host paths below, which set `COOKIE_SECURE` explicitly.
   4. `docker compose up -d` hadn't finished yet — the `migrate` container (schema + seed data) must complete before the demo login users exist. Check with `docker compose ps` (everything should show `running`/`healthy`, and `migrate` should show `exited (0)` — that's success, it's a one-shot job) or `docker compose logs migrate`.
 - **Import/upload silently fails or times out** — confirm the `api` container is actually up: `curl http://localhost:3001/health` should return `{"status":"ok",...}`. If not, `docker compose logs api`.
@@ -111,7 +111,7 @@ docker compose --profile selfhost up -d --build
 That's it — the whole app (Postgres, Redis, Mailpit, API, worker, web) comes up, and the browser only ever talks to the `web` container (every `/api/*` route in `apps/web` proxies to the `api` service over Docker's internal network — nothing but port 3000 needs to be reachable from outside).
 
 - App: `http://<server-ip>:3000`
-- Login: email + password. The password-less seeded shortcut is **off** unless `ALLOW_DEV_LOGIN=true` (see below) — the login form and `POST /api/auth/dev-login` share that flag.
+- Login: email + password only; there is no password-less shortcut.
 
 **Env vars this profile reads** (all have sane defaults for an IP-only demo box; override by exporting them before `docker compose up`, or in a `.env` file next to `docker-compose.yml`):
 
@@ -120,7 +120,6 @@ That's it — the whole app (Postgres, Redis, Mailpit, API, worker, web) comes u
 | `AUTH_SECRET` | *(insecure placeholder — always override this one)* | Always — `openssl rand -base64 32`. Shared by the `web` and `api` services (same var, same value — apps/web signs sessions, apps/api verifies them) |
 | `COOKIE_SECURE` | `false` | Set to `true` once this sits behind HTTPS (a reverse proxy with a real cert) — otherwise leave `false`, or logins won't persist over plain HTTP |
 | `APP_PUBLIC_URL` | `http://localhost:3000` | Set to `http://<server-ip>:3000` (or your domain) once you're not just hitting it from the same box — also what invite/reset-password email links point at |
-| `ALLOW_DEV_LOGIN` | `false` on the public `web` container; `true` on the `api` container when unset | Set to `true` to enable the password-less seed-user shortcut (login form and `POST /api/auth/dev-login`). Set to `false` to turn it off for both containers; the API then also refuses existing demo-login sessions. Local `pnpm dev` follows `NEXT_PUBLIC_ALLOW_DEV_LOGIN` in `.env.local` when this is unset |
 | `APP_DB_PASSWORD` | `previo_app` | Change for anything beyond a throwaway demo |
 | `RESEND_API_KEY` | *(unset)* | A [Resend](https://resend.com) API key for real outbound email — takes priority over the `mailpit` catcher below whenever it's set. Set this for any deployment real customers will use |
 | `RESEND_FROM_EMAIL` | `PREVIO <onboarding@resend.dev>` | Resend's shared test sender works until you verify your own domain with them |

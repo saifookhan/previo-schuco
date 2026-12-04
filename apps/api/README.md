@@ -33,7 +33,6 @@ Deployed to **AWS ECS Fargate** in dev/prod; runs in **Docker** locally via `doc
 ## Auth
 
 - `Authorization: Bearer <session JWT>`, signed by apps/web with `AUTH_SECRET`.
-- The password-less demo login is the same kind of JWT, marked `isDevLogin`; the API accepts it only while `ALLOW_DEV_LOGIN=true`.
 
 ## Scripts
 

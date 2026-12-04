@@ -13,10 +13,13 @@ import {
   InviteConflictError,
   RoleNotGrantableError,
   UnknownRoleError,
+  AccessEmailNotAllowedError,
+  AccessEmailSendError,
   UserNotFoundError,
   UserUpdateRejectedError,
   inviteUser,
   listUsersForCompany,
+  sendAccessEmail,
   updateCompanyUser,
 } from '../services/users-service'
 import { isUuid } from '../lib/uuid'
@@ -150,4 +153,35 @@ users.patch('/:id', requireAuth, requireRoles(['company-admin', 'super-admin']),
     return c.json({ error: 'Internal response validation failed' }, 500)
   }
   return c.json(parsed.data)
+})
+
+/**
+ * Sends a user of the caller's company the invite email again (account not set up yet) or a
+ * password-reset email (active account); they choose their own password from the link.
+ */
+users.post('/:id/access-email', requireAuth, requireRoles(['company-admin', 'super-admin']), requirePermission('users.manage'), async (c) => {
+  const id = c.req.param('id') ?? ''
+  if (!isUuid(id)) {
+    return c.json({ error: 'User not found' }, 404)
+  }
+
+  try {
+    const kind = await sendAccessEmail(
+      { effectiveCompanyId: c.get('effectiveCompanyId'), isSuperAdmin: c.get('isSuperAdmin') },
+      {
+        actorUserId: c.get('actorUserId'),
+        actorCompanyId: c.get('user').company.id,
+        callerRoleIds: c.get('user').roles.map((role) => role.id),
+        requestId: c.get('requestId'),
+      },
+      id,
+    )
+    return c.json({ kind })
+  } catch (error) {
+    if (error instanceof UserNotFoundError) return c.json({ error: error.message }, 404)
+    if (error instanceof RoleNotGrantableError) return c.json({ error: error.message }, 403)
+    if (error instanceof AccessEmailNotAllowedError) return c.json({ error: error.message }, 409)
+    if (error instanceof AccessEmailSendError) return c.json({ error: error.message }, 502)
+    throw error
+  }
 })

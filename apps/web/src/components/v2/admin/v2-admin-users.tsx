@@ -5,13 +5,14 @@ import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 
 import { LoadingRegion, LoadingRegionProvider } from '@/components/ui/loading-region'
-import { generateTemporaryPassword, useAdminUserInvite, type AdminInviteForm, type AdminInviteOption as Option } from '@/hooks/use-admin-user-invite'
+import { useAdminUserInvite, type AdminInviteForm, type AdminInviteOption as Option } from '@/hooks/use-admin-user-invite'
 import { useAdminUsersFilter } from '@/hooks/use-admin-users-filter'
 import { usePendingApprovals } from '@/hooks/use-pending-approvals'
 import type { AdminUserDto } from '@schuco/contracts'
 
+import { AccessEmailButton, canSendAccessEmail } from '../access-email-button'
 import { displayName, initials, USER_STATUS_TONE, USER_STATUSES } from '../format'
-import { Plus, Refresh } from '../icons'
+import { Plus } from '../icons'
 import { SearchInput } from '../search-input'
 import { V2Portal } from '../portal'
 import { V2Dialog } from '../quote-editor/v2-dialogs'
@@ -23,7 +24,7 @@ type AdminUsersTab = 'all' | 'pending'
 
 const rolesOf = (user: AdminUserDto) => user.roles.map((role) => role.name).join(', ') || user.role.name
 
-/** "Add user" (super-admin): invites into any company at once, or with a temporary password; no approval step. */
+/** "Add user" (super-admin): invites into any company at once, the user sets their own password from the email; no approval step. */
 const AddUserButton = ({ companies, roles, optionsFailed }: { companies: Option[]; roles: Option[]; optionsFailed: boolean }) => {
   const t = useTranslations('adminUsers')
   const { form, saving, error, open, close, update, create } = useAdminUserInvite()
@@ -95,25 +96,6 @@ const AddUserButton = ({ companies, roles, optionsFailed }: { companies: Option[
               <div className="fld">
                 <label htmlFor="v2-admin-invite-name">{t('name')}</label>
                 <input id="v2-admin-invite-name" className="inp" value={form.name} onChange={(event) => update({ name: event.target.value })} />
-              </div>
-              <div className="fld">
-                <label htmlFor="v2-admin-invite-password">{t('password')}</label>
-                <span className="row" style={{ gap: 8 }}>
-                  <input
-                    id="v2-admin-invite-password"
-                    className="inp sp"
-                    autoComplete="off"
-                    value={form.password}
-                    onChange={(event) => update({ password: event.target.value })}
-                  />
-                  <button type="button" className="btn o" onClick={() => update({ password: generateTemporaryPassword() })}>
-                    <Refresh size={14} />
-                    {t('generatePassword')}
-                  </button>
-                </span>
-              </div>
-              <div className="al wa">
-                <div className="t">{t('passwordTemporaryNotice')}</div>
               </div>
               {error ? <span className="s" style={{ color: 'var(--er)' }}>{error}</span> : null}
             </form>
@@ -202,6 +184,7 @@ const Directory = ({ users }: { users: AdminUserDto[] }) => {
           <span style={{ width: 180 }}>{t('company')}</span>
           <span style={{ width: 160 }}>{t('role')}</span>
           <span style={{ width: 130 }}>{t('status')}</span>
+          <span style={{ width: 28 }} />
         </div>
         {filtered.length === 0 ? <div className="lr s m">{filtering ? t('noUsersMatch') : t('noUsersFound')}</div> : null}
         {filtered.map((user) => (
@@ -224,6 +207,9 @@ const Directory = ({ users }: { users: AdminUserDto[] }) => {
                 <i />
                 {ts(user.status)}
               </span>
+            </span>
+            <span style={{ width: 28 }}>
+              {canSendAccessEmail(user.status) ? <AccessEmailButton endpoint={`/api/admin/users/${user.id}/access-email`} email={user.email} status={user.status} /> : null}
             </span>
           </div>
         ))}

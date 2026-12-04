@@ -1,12 +1,12 @@
 'use client'
 
-import { Loader2, Plus, RefreshCw, X } from 'lucide-react'
+import { Loader2, Plus, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { generateTemporaryPassword, useAdminUserInvite, type AdminInviteOption } from '@/hooks/use-admin-user-invite'
+import { useAdminUserInvite, type AdminInviteOption } from '@/hooks/use-admin-user-invite'
 
 const SELECT_CLASS =
   'flex h-9 w-full rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand disabled:cursor-not-allowed disabled:opacity-50'
@@ -126,23 +126,6 @@ export const AdminUserInviteButton = ({ companies, roles, optionsFailed }: Admin
                   value={form.name}
                   onChange={(e) => update({ name: e.target.value })}
                 />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="admin-invite-password">{t('password')}</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="admin-invite-password"
-                    type="text"
-                    autoComplete="off"
-                    value={form.password}
-                    onChange={(e) => update({ password: e.target.value })}
-                  />
-                  <Button type="button" variant="outline" className="shrink-0 gap-1.5" onClick={() => update({ password: generateTemporaryPassword() })}>
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    {t('generatePassword')}
-                  </Button>
-                </div>
-                <p className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs text-amber-800">{t('passwordTemporaryNotice')}</p>
               </div>
             </div>
 

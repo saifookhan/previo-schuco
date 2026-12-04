@@ -5,17 +5,9 @@ title: Accessi demo
 
 # Accessi demo
 
-Il database contiene aziende demo e un utente per ogni ruolo. Nella pagina di login, nella sezione
-**"Dev seed login"**, scegli una delle email qui sotto e premi il pulsante — **non serve la password**.
-
-![Pagina di login con la sezione di accesso demo](/img/screens/login.png)
-
-:::warning
-L'accesso demo è controllato da `ALLOW_DEV_LOGIN`. In locale è attivo
-(`NEXT_PUBLIC_ALLOW_DEV_LOGIN=true`); sul container web pubblico è **spento**
-finché non si imposta `ALLOW_DEV_LOGIN=true`. Con il flag spento la sezione sparisce
-e `POST /api/auth/dev-login` risponde 403 — resta solo email + password.
-:::
+Il database contiene aziende demo e un utente per ogni ruolo. Non esiste un accesso senza password: per
+entrare come uno di loro apri **Password dimenticata** nella pagina di login con quell'email e imposta una
+password dall'email (in locale arriva in [Mailpit](./email-mailpit.mdx)).
 
 ## Aziende demo
 

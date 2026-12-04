@@ -85,7 +85,7 @@ export const buildOpenApiDocument = (options: OpenApiOptions): OpenApiDocument =
         'Try it out uses that host (a relative server URL), not a localhost port.',
         '',
         '**Authentication**',
-        '- `Authorization: Bearer <session JWT>` (a demo-login session too, while `ALLOW_DEV_LOGIN=true`)',
+        '- `Authorization: Bearer <session JWT>`',
       ].join('\n'),
     },
     servers: [{ url: apiUrl, description: 'This server' }],

@@ -156,7 +156,7 @@ Authentication, authorization and tenancy are separate concerns:
 
 ### Auth flow
 
-1. **Login** — email + password at `/login` (a password-less demo-user shortcut exists for seeded users when `ALLOW_DEV_LOGIN` is on)
+1. **Login** — email + password at `/login`
 2. **Session** — `apps/web` signs a session JWT (`AUTH_SECRET`) into a cookie; middleware protects `/app/*` and `/admin/*`
 3. **API call** — web's server-side proxy sends the JWT as a bearer token on every request
 4. **Verify** — `apps/api` verifies the signature and expiry, loads the user's roles and company

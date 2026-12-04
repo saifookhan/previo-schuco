@@ -37,7 +37,6 @@ export const POST = async (request: Request): Promise<NextResponse> => {
     sub: data.user.id,
     email: data.user.email,
     name: data.user.name ?? undefined,
-    isDevLogin: false,
   })
 
   return NextResponse.json({ ok: true })

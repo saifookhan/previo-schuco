@@ -210,24 +210,38 @@ export const requestPasswordReset = async (email: string, context: AuthRequestCo
     return
   }
 
+  await issuePasswordResetToken(row.id, row.companyId, row.email, { actorUserId: null, actorCompanyId: null, requestId: context.requestId })
+}
+
+/**
+ * Issues a fresh password-reset token for `userId` and emails it (only the newest link works).
+ * Shared by the public "forgot password" form (no actor) and the admins' "send reset email" button.
+ */
+export const issuePasswordResetToken = async (
+  userId: string,
+  companyId: string,
+  email: string,
+  actor: { actorUserId: string | null; actorCompanyId: string | null; requestId?: string | null },
+): Promise<void> => {
+  const db = getDb()
   const rawToken = generateRawToken()
   await withSystemTransaction(db, async (tx) => {
-    await invalidatePendingAuthTokens(tx, row.id, 'password_reset')
+    await invalidatePendingAuthTokens(tx, userId, 'password_reset')
     await insertAuthToken(tx, {
-      userId: row.id,
+      userId,
       tokenHash: hashToken(rawToken),
       purpose: 'password_reset',
       expiresAt: new Date(Date.now() + AUTH_TOKEN_TTL_MS.password_reset),
     })
-    await recordAuditEvent(tx, { actorType: 'user', actorUserId: null, actorCompanyId: null, requestId: context.requestId }, row.companyId, {
+    await recordAuditEvent(tx, { actorType: 'user', ...actor }, companyId, {
       action: 'auth.password_reset_requested',
       resourceType: 'user',
-      resourceId: row.id,
+      resourceId: userId,
     })
   })
 
   await sendPasswordResetEmail({
-    to: row.email,
+    to: email,
     resetUrl: `${appPublicUrl()}/set-password?token=${rawToken}`,
   })
 }
