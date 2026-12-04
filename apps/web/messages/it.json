@@ -1860,7 +1860,11 @@
       "optionPrice": "Prezzo di {name} al pezzo",
       "breakdownLoading": "Calcolo del prezzo…",
       "breakdownManualLine": "Il €/pz di questa riga è inserito a mano, quindi i prezzi delle opzioni non vengono usati.",
-      "breakdownHint": "Clicca l'importo di un'opzione per scrivere il tuo. I prezzi inseriti a mano hanno una matita e restano finché non scegli “Torna al prezzo di listino”."
+      "breakdownHint": "Clicca l'importo di un'opzione per scrivere il tuo. I prezzi inseriti a mano hanno una matita e restano finché non scegli “Torna al prezzo di listino”.",
+      "markedUp": "Con ricarico",
+      "markedUpHint": "€/pz con il ricarico extra, prima dello sconto.",
+      "rename": "Rinomina in questo preventivo",
+      "resetName": "Torna al nome del catalogo"
     },
     "print": {
       "title": "Anteprima preventivo",

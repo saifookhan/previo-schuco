@@ -121,12 +121,14 @@ export const familySpecifications = (family: QuoteFamily, detail: ProductFamilyD
 
 /**
  * The family moved onto a newer version of its catalog family: each line keeps its catalog line
- * and options by name; a line the newer version no longer has keeps its price as typed in
+ * and options by their catalog names (a name or value typed over in the quote is kept); a line the newer version no longer has keeps its price as typed in
  * ("manual"), and is reported.
  */
 export const switchFamilyVersion = (
   family: QuoteFamily,
   newer: ProductFamilyDetail,
+  /** The version the family is on now: its names, not the quote's own wording, find the options again. */
+  current?: ProductFamilyDetail,
 ): { family: QuoteFamily; unmatched: string[] } => {
   const unmatched: string[] = []
   const lines = family.lines.map((line): QuoteLine => {
@@ -138,10 +140,20 @@ export const switchFamilyVersion = (
     }
     const options: QuoteLineOption[] = []
     for (const option of line.options) {
-      const main = newer.characteristics.find((c) => !c.parentId && c.name === option.name)
-      const sub = main && newer.characteristics.find((c) => c.parentId === main.id && c.name === option.value)
+      const oldMain = current?.characteristics.find((c) => c.id === option.characteristicId)
+      const oldSub = current?.characteristics.find((c) => c.id === option.subCharacteristicId)
+      const catalogName = oldMain?.name ?? option.name
+      const catalogValue = oldSub?.name ?? option.value
+      const main = newer.characteristics.find((c) => !c.parentId && c.name === catalogName)
+      const sub = main && newer.characteristics.find((c) => c.parentId === main.id && c.name === catalogValue)
       if (main && sub) {
-        options.push({ characteristicId: main.id, subCharacteristicId: sub.id, name: main.name, value: sub.name, manualPrice: option.manualPrice })
+        options.push({
+          characteristicId: main.id,
+          subCharacteristicId: sub.id,
+          name: option.name === catalogName ? main.name : option.name,
+          value: option.value === catalogValue ? sub.name : option.value,
+          manualPrice: option.manualPrice,
+        })
       } else {
         unmatched.push(`${[line.code, line.name].filter(Boolean).join(' ')} — ${option.name}: ${option.value}`)
       }

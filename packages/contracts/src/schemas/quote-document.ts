@@ -187,9 +187,12 @@ export type QuoteDocument = z.infer<typeof quoteDocumentSchema>
 
 // ── Calculations (the client's calculations.ts) ───────────────────────────────
 
+/** €/pz with the extra markup, before the discount. */
+export const lineMarkedUpUnitPrice = (line: Pick<QuoteLine, 'unitPrice' | 'extraMarkupPct'>): number => line.unitPrice * (1 + line.extraMarkupPct / 100)
+
 /** Netto €: €/pz with the extra markup, then the discount. */
 export const lineNetUnitPrice = (line: Pick<QuoteLine, 'unitPrice' | 'extraMarkupPct' | 'discountPct'>): number =>
-  line.unitPrice * (1 + line.extraMarkupPct / 100) * (1 - line.discountPct / 100)
+  lineMarkedUpUnitPrice(line) * (1 - line.discountPct / 100)
 
 export const lineTotal = (line: Pick<QuoteLine, 'quantity' | 'unitPrice' | 'extraMarkupPct' | 'discountPct'>): number =>
   line.quantity * lineNetUnitPrice(line)

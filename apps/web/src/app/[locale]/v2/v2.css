@@ -286,7 +286,7 @@
 .v2 .g4 .stat:nth-child(n+3){box-shadow:0 -1px 0 var(--l1)}
 .v2 .g4 .stat:nth-child(4){box-shadow:-1px 0 0 var(--l1),0 -1px 0 var(--l1)}
 .v2 .qtw{overflow-x:auto;padding-bottom:260px;margin-bottom:-260px}
-.v2 .qtw .qt{min-width:640px}
+.v2 .qtw .qt{min-width:820px}
 .v2 .fh{flex-wrap:wrap}
 .v2 .fh>.col.sp{flex:1 1 140px}
 .v2 .g2,.v2 .ovw,.v2 .cls{grid-template-columns:minmax(0,1fr)}

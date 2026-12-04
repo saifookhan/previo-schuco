@@ -1,8 +1,8 @@
 'use client'
 
-import { lineTotal, type QuoteLine } from '@schuco/contracts'
+import { lineMarkedUpUnitPrice, lineTotal, type QuoteLine } from '@schuco/contracts'
 import { useTranslations } from 'next-intl'
-import { useEffect, useMemo, useState, type HTMLAttributes } from 'react'
+import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react'
 
 import { catalogPricingKey, lineCharacteristics } from '@/components/quote-editor/catalog'
 import { useQuoteEditor } from '@/components/quote-editor/context'
@@ -75,93 +75,169 @@ const useOptionHint = () => {
     value.pricingMatrixId ? t('priceTable') : !Number(value.value ?? 0) ? t('included') : `+ ${euro(value.value ?? 0)}`
 }
 
-/** One characteristic of a line: its value, and a searchable list of the others (client point 2c). */
+type LineOption = QuoteLine['options'][number]
+
+/** The text of a characteristic or its value, typed over for this quote only. */
+const RenameInput = ({ text, label, onDone }: { text: string; label: string; onDone: (text: string | null) => void }) => {
+  // Escape closes the input, and the blur that follows must not save what was typed.
+  const cancelled = useRef(false)
+  return (
+    <input
+      className="inp f"
+      autoFocus
+      maxLength={300}
+      defaultValue={text}
+      aria-label={label}
+      style={{ height: 30, fontSize: 13, minWidth: 0, width: 190 }}
+      onBlur={(event) => onDone(cancelled.current ? null : event.target.value.trim() || null)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') (event.target as HTMLInputElement).blur()
+        if (event.key === 'Escape') {
+          cancelled.current = true
+          ;(event.target as HTMLInputElement).blur()
+        }
+      }}
+    />
+  )
+}
+
+/**
+ * One characteristic of a line on its own row: its name, then its value with a searchable list of the
+ * others (client point 2c). The name and the value can each be renamed for this quote, and set back.
+ */
 const OptionPicker = ({
   main,
   values,
-  selectedId,
+  option,
   disabled,
   onPick,
+  onRename,
 }: {
   main: Characteristic
   values: Characteristic[]
-  selectedId: string | undefined
+  option: LineOption | undefined
   disabled: boolean
   onPick: (subId: string | null) => void
+  onRename: (patch: Partial<Pick<LineOption, 'name' | 'value'>>) => void
 }) => {
   const t = useTranslations('v2.editor')
   const hint = useOptionHint()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [editing, setEditing] = useState<'name' | 'value' | null>(null)
   const ref = useDismiss<HTMLSpanElement>(open, () => setOpen(false))
+  const selectedId = option?.subCharacteristicId
   const selected = values.find((value) => value.id === selectedId)
   const needle = query.trim().toLowerCase()
   const shown = values.filter((value) => !needle || value.name.toLowerCase().includes(needle))
+  const name = option?.name ?? main.name
+  const value = option?.value ?? selected?.name
+  const renamedName = option !== undefined && option.name !== main.name
+  const renamedValue = option !== undefined && selected !== undefined && option.value !== selected.name
 
   const pick = (subId: string | null) => {
     onPick(subId)
     setOpen(false)
     setQuery('')
   }
+  const finish = (field: 'name' | 'value', text: string | null) => {
+    setEditing(null)
+    if (text !== null && text !== (field === 'name' ? name : value)) onRename({ [field]: text })
+  }
+  // A rename lives on the picked option, so there is nothing to rename before a value is chosen.
+  const controls = (field: 'name' | 'value', renamed: boolean, original: string | undefined) =>
+    disabled || !option ? null : (
+      <>
+        <button type="button" className="btn g xs i" aria-label={`${t('rename')}: ${field === 'name' ? name : value}`} title={t('rename')} onClick={() => setEditing(field)}>
+          <Pencil size={12} />
+        </button>
+        {renamed && original !== undefined ? (
+          <button type="button" className="btn g xs i" aria-label={`${t('resetName')}: ${original}`} title={`${t('resetName')}: ${original}`} onClick={() => onRename({ [field]: original })}>
+            <Restore size={12} />
+          </button>
+        ) : null}
+      </>
+    )
 
   return (
-    <span className="chr" ref={ref}>
-      <span className="m">{main.name}</span>
-      <button
-        type="button"
-        className={`chsel${open ? ' on' : ''}`}
-        style={selected ? undefined : { color: 'var(--fg3)' }}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        disabled={disabled}
-        onClick={() => setOpen((value) => !value)}
-      >
-        {selected?.name ?? '—'}
-        <ChevronDown size={13} />
-      </button>
-      {open ? (
-        <div className="menu" role="listbox" aria-label={main.name} style={{ position: 'absolute', top: 40, left: 0, width: 340, zIndex: 20 }}>
-          <div className="mlab">{t('appliesToLine', { name: main.name })}</div>
-          {values.length > 6 ? (
-            <label className="search sm" style={{ margin: '2px 4px 6px', height: 36 }}>
-              <Search size={15} />
-              <input
-                autoFocus
-                value={query}
-                placeholder={t('searchValues')}
-                aria-label={t('searchValues')}
-                onChange={(event) => setQuery(event.target.value)}
-                style={{ flex: 1, border: 0, outline: 0, background: 'none', font: 'inherit', color: 'var(--fg)', minWidth: 0 }}
-              />
-            </label>
-          ) : null}
-          <div style={{ maxHeight: 280, overflow: 'auto' }}>
-            {needle ? null : (
-              <button type="button" role="option" aria-selected={!selected} className="mi" style={{ width: '100%', border: 0, background: 'none', textAlign: 'left' }} onClick={() => pick(null)}>
-                <span className="sp">—</span>
-                <span style={{ width: 16, color: 'var(--ac)' }}>{selected ? null : <Check size={15} />}</span>
-              </button>
-            )}
-            {shown.map((value) => (
-              <button
-                key={value.id}
-                type="button"
-                role="option"
-                aria-selected={value.id === selectedId}
-                className={`mi${value.id === selectedId ? ' on' : ''}`}
-                style={{ width: '100%', border: 0, background: value.id === selectedId ? undefined : 'none', textAlign: 'left' }}
-                onClick={() => pick(value.id)}
-              >
-                <span className="sp">{value.name}</span>
-                <span className="r2 num">{hint(value)}</span>
-                <span style={{ width: 16, color: 'var(--ac)' }}>{value.id === selectedId ? <Check size={15} /> : null}</span>
-              </button>
-            ))}
-            {shown.length === 0 ? <div className="xs m" style={{ padding: '8px 10px' }}>{t('noValues')}</div> : null}
+    <div className="row" style={{ gap: 12, flexWrap: 'wrap', minHeight: 36 }}>
+      <span className="row m" style={{ flex: '0 0 200px', gap: 2, minWidth: 0, color: renamedName ? 'var(--ac)' : undefined }}>
+        {editing === 'name' ? (
+          <RenameInput text={name} label={`${t('rename')}: ${name}`} onDone={(text) => finish('name', text)} />
+        ) : (
+          <>
+            <span className="ell" title={name}>
+              {name}
+            </span>
+            {controls('name', renamedName, main.name)}
+          </>
+        )}
+      </span>
+      <span className="row" ref={ref} style={{ position: 'relative', gap: 2 }}>
+        {editing === 'value' ? (
+          <RenameInput text={value ?? ''} label={`${t('rename')}: ${value ?? ''}`} onDone={(text) => finish('value', text)} />
+        ) : (
+          <>
+            <button
+              type="button"
+              className={`chsel${open ? ' on' : ''}`}
+              style={value ? (renamedValue ? { color: 'var(--ac)' } : undefined) : { color: 'var(--fg3)' }}
+              aria-haspopup="listbox"
+              aria-expanded={open}
+              aria-label={name}
+              disabled={disabled}
+              onClick={() => setOpen((current) => !current)}
+            >
+              {value ?? '—'}
+              <ChevronDown size={13} />
+            </button>
+            {controls('value', renamedValue, selected?.name)}
+          </>
+        )}
+        {open ? (
+          <div className="menu" role="listbox" aria-label={main.name} style={{ position: 'absolute', top: 36, left: 0, width: 340, zIndex: 20 }}>
+            <div className="mlab">{t('appliesToLine', { name })}</div>
+            {values.length > 6 ? (
+              <label className="search sm" style={{ margin: '2px 4px 6px', height: 36 }}>
+                <Search size={15} />
+                <input
+                  autoFocus
+                  value={query}
+                  placeholder={t('searchValues')}
+                  aria-label={t('searchValues')}
+                  onChange={(event) => setQuery(event.target.value)}
+                  style={{ flex: 1, border: 0, outline: 0, background: 'none', font: 'inherit', color: 'var(--fg)', minWidth: 0 }}
+                />
+              </label>
+            ) : null}
+            <div style={{ maxHeight: 280, overflow: 'auto' }}>
+              {needle ? null : (
+                <button type="button" role="option" aria-selected={!selected} className="mi" style={{ width: '100%', border: 0, background: 'none', textAlign: 'left' }} onClick={() => pick(null)}>
+                  <span className="sp">—</span>
+                  <span style={{ width: 16, color: 'var(--ac)' }}>{selected ? null : <Check size={15} />}</span>
+                </button>
+              )}
+              {shown.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="option"
+                  aria-selected={item.id === selectedId}
+                  className={`mi${item.id === selectedId ? ' on' : ''}`}
+                  style={{ width: '100%', border: 0, background: item.id === selectedId ? undefined : 'none', textAlign: 'left' }}
+                  onClick={() => pick(item.id)}
+                >
+                  <span className="sp">{item.name}</span>
+                  <span className="r2 num">{hint(item)}</span>
+                  <span style={{ width: 16, color: 'var(--ac)' }}>{item.id === selectedId ? <Check size={15} /> : null}</span>
+                </button>
+              ))}
+              {shown.length === 0 ? <div className="xs m" style={{ padding: '8px 10px' }}>{t('noValues')}</div> : null}
+            </div>
           </div>
-        </div>
-      ) : null}
-    </span>
+        ) : null}
+      </span>
+    </div>
   )
 }
 
@@ -314,15 +390,12 @@ const PriceBreakdown = ({
 
   const setOptionPrice = (subId: string, manualPrice: number | null) =>
     onChange({ options: line.options.map((option) => (option.subCharacteristicId === subId ? { ...option, manualPrice } : option)) })
-  const total = breakdown.line + line.options.reduce((sum, option) => sum + (option.manualPrice ?? breakdown.options.find((o) => o.subCharacteristicId === option.subCharacteristicId)?.price ?? 0), 0)
 
   return (
     <div className="row s" style={strip}>
       <span className="m">{t('pricePerPiece')}</span>
       <span className="m">{t('base')}</span>
-      <span className="cell num" style={{ minWidth: 0, padding: '0 8px' }}>
-        {euro(breakdown.line)}
-      </span>
+      <span className="num">{euro(breakdown.line)}</span>
       {line.options.map((option) => {
         const listed = breakdown.options.find((o) => o.subCharacteristicId === option.subCharacteristicId)
         const manual = option.manualPrice != null
@@ -353,7 +426,7 @@ const PriceBreakdown = ({
       })}
       <span className="m">=</span>
       <b className="num" style={{ fontWeight: 500 }}>
-        {euro(total)}
+        {euro(line.unitPrice)}
       </b>
       {disabled ? null : (
         <span className="xs m" style={{ flexBasis: '100%' }}>
@@ -460,8 +533,12 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
   const chooseOption = (main: Characteristic, values: Characteristic[], subId: string | null) => {
     const others = line.options.filter((option) => option.characteristicId !== main.id)
     const sub = values.find((value) => value.id === subId)
-    update({ options: sub ? [...others, { characteristicId: main.id, subCharacteristicId: sub.id, name: main.name, value: sub.name }] : others })
+    // A characteristic renamed in this quote keeps its name when another value is picked.
+    const name = line.options.find((option) => option.characteristicId === main.id)?.name ?? main.name
+    update({ options: sub ? [...others, { characteristicId: main.id, subCharacteristicId: sub.id, name, value: sub.name }] : others })
   }
+  const renameOption = (characteristicId: string, patch: Partial<Pick<QuoteLine['options'][number], 'name' | 'value'>>) =>
+    update({ options: line.options.map((option) => (option.characteristicId === characteristicId ? { ...option, ...patch } : option)) })
 
   const canExpand = characteristics.length > 0 || line.options.length > 0
 
@@ -593,6 +670,7 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
             onCommit={(value) => update({ extraMarkupPct: value ?? 0 })}
           />
         </td>
+        <td className="rt num s m">{euro(lineMarkedUpUnitPrice(line))}</td>
         <td className="rt num">
           <NumberCell
             value={line.discountPct}
@@ -615,24 +693,27 @@ export const V2LineRow = ({ line, detail, onChange, onDelete, onDuplicate, dragH
         <tr className="ex-panel">
           <td />
           <td />
-          <td colSpan={8} style={{ padding: '0 10px 16px' }}>
-            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <td colSpan={9} style={{ padding: '0 10px 16px' }}>
+            <div className="col" style={{ gap: 4 }}>
               {characteristics.map(({ main, values }) => (
                 <OptionPicker
                   key={main.id}
                   main={main}
                   values={values}
-                  selectedId={line.options.find((option) => option.characteristicId === main.id)?.subCharacteristicId}
+                  option={line.options.find((option) => option.characteristicId === main.id)}
                   disabled={disabled}
                   onPick={(subId) => chooseOption(main, values, subId)}
+                  onRename={(patch) => renameOption(main.id, patch)}
                 />
               ))}
               {characteristics.length === 0
                 ? line.options.map((option) => (
-                    <span key={option.characteristicId} className="chr" style={{ paddingRight: 10 }}>
-                      <span className="m">{option.name}</span>
+                    <div key={option.characteristicId} className="row" style={{ gap: 12, minHeight: 36 }}>
+                      <span className="m" style={{ flex: '0 0 200px' }}>
+                        {option.name}
+                      </span>
                       {option.value}
-                    </span>
+                    </div>
                   ))
                 : null}
             </div>

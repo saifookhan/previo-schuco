@@ -1860,7 +1860,11 @@
       "optionPrice": "Preis von {name} pro Stück",
       "breakdownLoading": "Preis wird berechnet…",
       "breakdownManualLine": "Der €/Stk dieser Position ist von Hand eingegeben, daher werden die Optionspreise nicht verwendet.",
-      "breakdownHint": "Klicken Sie auf den Betrag einer Option, um Ihren eigenen einzugeben. Von Hand gesetzte Preise erhalten einen Stift und bleiben, bis Sie „Zurück zum Listenpreis“ wählen."
+      "breakdownHint": "Klicken Sie auf den Betrag einer Option, um Ihren eigenen einzugeben. Von Hand gesetzte Preise erhalten einen Stift und bleiben, bis Sie „Zurück zum Listenpreis“ wählen.",
+      "markedUp": "Mit Aufschlag",
+      "markedUpHint": "€/Stk mit dem zusätzlichen Aufschlag, vor dem Rabatt.",
+      "rename": "In diesem Angebot umbenennen",
+      "resetName": "Zurück zum Katalognamen"
     },
     "print": {
       "title": "Angebotsvorschau",

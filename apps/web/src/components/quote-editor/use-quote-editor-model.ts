@@ -121,7 +121,7 @@ export const useQuoteEditorModel = ({ initialDetail, initialTemplates, quotePath
         const status = targets.find((s) => s.productFamilyId === family.productFamilyId)
         const newer = status?.replacement ? details[status.replacement.id] : undefined
         if (!status?.replacement || !newer) return family
-        const switched = switchFamilyVersion(family, newer)
+        const switched = switchFamilyVersion(family, newer, family.productFamilyId ? details[family.productFamilyId] : undefined)
         messages.push(t('switchedFamily', { name: family.name, version: status.replacement.version }))
         if (switched.unmatched.length > 0) messages.push(t('switchedUnmatched', { name: family.name, items: switched.unmatched.join('; ') }))
         return switched.family

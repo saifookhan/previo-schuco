@@ -202,6 +202,9 @@ export const V2FamilyCard = ({ family, onChange, onDelete, onDuplicate, onMove, 
                 <th className="rt" title={t('markupHint')}>
                   {t('markup')}
                 </th>
+                <th className="rt" title={t('markedUpHint')}>
+                  {t('markedUp')}
+                </th>
                 <th className="rt">{t('discount')}</th>
                 <th className="rt">{t('total')}</th>
                 <th />

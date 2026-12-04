@@ -1860,7 +1860,11 @@
       "optionPrice": "Price of {name} per piece",
       "breakdownLoading": "Working out the price…",
       "breakdownManualLine": "The €/pc of this line is typed in by hand, so the option prices aren't used.",
-      "breakdownHint": "Click any option amount to type your own. Hand-set prices get a pencil and stay until you choose “Back to the price list price”."
+      "breakdownHint": "Click any option amount to type your own. Hand-set prices get a pencil and stay until you choose “Back to the price list price”.",
+      "markedUp": "With extra",
+      "markedUpHint": "€/pc with the extra markup, before the discount.",
+      "rename": "Rename in this quote",
+      "resetName": "Back to the catalog name"
     },
     "print": {
       "title": "Quote preview",
